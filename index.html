@@ -707,12 +707,12 @@
     .dot-purple { width: 11px; height: 11px; border-radius: 4px; background: #a855f7; border: 1.5px solid #4c1d95; }
     .dot-blue { width: 11px; height: 11px; border-radius: 4px; background: #38bdf8; border: 1.5px solid #0c4a6e; }
 
-    /* ================= 任務卡片與左右滑動容器 ================= */
+    /* ================= 3D 滾輪景深聚焦任務清單舞台 ================= */
     .section-heading {
       font-size: 1.05rem;
       font-weight: 900;
       color: var(--journal-ink);
-      margin: 14px 0 12px;
+      margin: 14px 0 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -724,6 +724,16 @@
       background: linear-gradient(transparent 58%, rgba(253, 186, 116, 0.55) 58%);
       padding: 0 6px;
       border-radius: 4px;
+    }
+
+    .wheel-hint-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--journal-ink-soft);
+      background: rgba(255, 253, 248, 0.85);
+      border: 1px dashed rgba(92, 64, 51, 0.32);
+      padding: 2px 9px;
+      border-radius: 999px;
     }
 
     .preview-notice-banner {
@@ -741,10 +751,75 @@
       gap: 8px;
     }
 
+    /* 滾輪外框舞台（上下漸層暗角遮罩 + 中央聚焦高亮槽） */
+    .task-wheel-stage {
+      position: relative;
+      border-radius: 18px 22px 19px 21px;
+      background: radial-gradient(ellipse at center, rgba(255, 253, 248, 0.92) 0%, rgba(244, 232, 214, 0.45) 100%);
+      border: 1.8px solid rgba(92, 64, 51, 0.25);
+      box-shadow: inset 0 12px 24px rgba(92, 64, 51, 0.06), inset 0 -12px 24px rgba(92, 64, 51, 0.06);
+      overflow: hidden;
+    }
+
+    /* 中央滾輪聚焦指示區（對齊正中央最亮項目） */
+    .task-wheel-focus-band {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 50%;
+      height: 94px;
+      transform: translateY(-50%);
+      border-top: 1.5px dashed rgba(243, 156, 56, 0.55);
+      border-bottom: 1.5px dashed rgba(243, 156, 56, 0.55);
+      border-radius: 16px;
+      background: radial-gradient(ellipse at center, rgba(255, 247, 237, 0.72) 0%, transparent 78%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* 上下邊緣柔焦漸層（營造滾輪往上下兩端淡出遠離的景深） */
+    .task-wheel-fade-top,
+    .task-wheel-fade-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 54px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .task-wheel-fade-top {
+      top: 0;
+      background: linear-gradient(to bottom, rgba(253, 250, 242, 0.94) 0%, rgba(253, 250, 242, 0) 100%);
+    }
+    .task-wheel-fade-bottom {
+      bottom: 0;
+      background: linear-gradient(to top, rgba(253, 250, 242, 0.94) 0%, rgba(253, 250, 242, 0) 100%);
+    }
+
     .task-list {
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+
+    /* 待辦清單滾輪捲動區：上下預留置中緩衝內距，讓第一項與最後一項都能捲進正中央 */
+    #pendingTaskList.task-wheel-list {
+      position: relative;
+      z-index: 2;
+      max-height: 390px;
+      overflow-y: auto;
+      padding: 105px 14px;
+      gap: 14px;
+      scroll-snap-type: y proximity;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    #pendingTaskList.task-wheel-list::-webkit-scrollbar {
+      display: none;
+    }
+    #pendingTaskList.task-wheel-list.is-empty {
+      padding: 22px 14px;
+      max-height: none;
     }
 
     .swipe-wrapper {
@@ -752,6 +827,14 @@
       border-radius: 15px 18px 16px 19px;
       overflow: hidden;
       user-select: none;
+      scroll-snap-align: center;
+      transform-origin: center center;
+      will-change: transform, opacity, filter;
+    }
+
+    /* 位於滾輪正中央的卡片強化光澤與立體陰影 */
+    .swipe-wrapper.is-center-focus .task-card {
+      box-shadow: 0 8px 20px rgba(92, 64, 51, 0.16), 3px 4px 0px var(--journal-border);
     }
 
     .swipe-bg {
@@ -1688,7 +1771,7 @@
     </div>
   </header>
 
-  <!-- ================= 前台視圖：清爽工作任務清單 ================= -->
+  <!-- ================= 前台視圖：3D 滾輪景深聚焦任務清單 ================= -->
   <main class="frontend-view">
     <div class="container">
       <!-- 上一班交班留言自動顯示區（手帳便利貼） -->
@@ -1717,11 +1800,18 @@
         <button class="btn-sketch" onclick="switchToCurrentRealShift()" style="font-size:0.75rem; padding:2px 8px;">回到當下值班時段</button>
       </div>
 
-      <!-- 待辦任務清冊（已移除重複的右下角下拉選單，版面更俐落） -->
+      <!-- 待辦任務清冊（3D 滾輪聚焦景深視窗） -->
       <div class="section-heading">
         <span class="highlighter-title">✏️ 本時段待辦任務（<span id="pendingCount">0</span>）</span>
+        <span class="wheel-hint-tag">🎡 上下滑動聚焦中央項目</span>
       </div>
-      <div id="pendingTaskList" class="task-list"></div>
+
+      <div id="taskWheelStage" class="task-wheel-stage">
+        <div class="task-wheel-focus-band" aria-hidden="true"></div>
+        <div class="task-wheel-fade-top" aria-hidden="true"></div>
+        <div id="pendingTaskList" class="task-list task-wheel-list"></div>
+        <div class="task-wheel-fade-bottom" aria-hidden="true"></div>
+      </div>
 
       <!-- 已處理清單 -->
       <div id="completedSection" style="display:none; margin-top: 24px;">
@@ -2004,6 +2094,7 @@
     let expandedTaskIds = new Set();
     let syncTimer = null;
     let introFinished = false;
+    let wheelRafPending = false;
 
     /* 兩階段時段選單狀態 */
     let isShiftPopoverOpen = false;
@@ -2054,8 +2145,60 @@
         splash.classList.add("fade-out");
         setTimeout(() => {
           splash.style.display = "none";
+          updateTaskWheelFocus();
         }, 280);
       }
+    }
+
+    /* ================= 3D 滾輪景深聚焦計算（正中央最大最亮，其餘漸小變暗） ================= */
+    function requestTaskWheelUpdate() {
+      if (wheelRafPending) return;
+      wheelRafPending = true;
+      requestAnimationFrame(() => {
+        wheelRafPending = false;
+        updateTaskWheelFocus();
+      });
+    }
+
+    function updateTaskWheelFocus() {
+      const stage = document.getElementById("taskWheelStage");
+      const listEl = document.getElementById("pendingTaskList");
+      if (!stage || !listEl) return;
+
+      const items = listEl.querySelectorAll(".swipe-wrapper");
+      if (items.length === 0) return;
+
+      const stageRect = stage.getBoundingClientRect();
+      if (stageRect.height === 0) return;
+
+      const stageCenterY = stageRect.top + stageRect.height / 2;
+      const halfSpan = Math.max(120, stageRect.height * 0.46);
+
+      items.forEach(item => {
+        const rect = item.getBoundingClientRect();
+        const itemCenterY = rect.top + rect.height / 2;
+        const rawNorm = (itemCenterY - stageCenterY) / halfSpan;
+        const clampedNorm = Math.max(-1.15, Math.min(1.15, rawNorm));
+        const absNorm = Math.min(1, Math.abs(clampedNorm));
+
+        // 中心最大 (1.035) -> 兩側漸小 (0.84)
+        const scale = 1.035 - absNorm * 0.195;
+        // 中心最亮 (opacity 1.0, brightness 1.04) -> 兩側較黯淡 (opacity 0.42, brightness 0.76)
+        const opacity = 1 - absNorm * 0.58;
+        const brightness = 1.04 - absNorm * 0.28;
+        // 模擬滾輪弧度微傾角
+        const rotateX = clampedNorm * -18;
+
+        item.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        item.style.opacity = opacity.toFixed(3);
+        item.style.filter = `brightness(${brightness.toFixed(3)})`;
+
+        if (absNorm < 0.22) {
+          item.classList.add("is-center-focus");
+        } else {
+          item.classList.remove("is-center-focus");
+        }
+      });
     }
 
     /* ================= 網址與圖片連結自動轉換（支援 Google Drive） ================= */
@@ -2126,6 +2269,13 @@
       if (localLogs) {
         try { shiftLogs = JSON.parse(localLogs); } catch (e) {}
       }
+
+      // 綁定滾輪清單捲動與視窗縮放事件
+      const pendingListEl = document.getElementById("pendingTaskList");
+      if (pendingListEl) {
+        pendingListEl.addEventListener("scroll", requestTaskWheelUpdate, { passive: true });
+      }
+      window.addEventListener("resize", requestTaskWheelUpdate, { passive: true });
 
       cleanOldLogsOver30Days();
       renderAll();
@@ -2377,6 +2527,8 @@
       swipeUndoStack = [];
       updateClockAndCheckShift();
       renderAll();
+      const listEl = document.getElementById("pendingTaskList");
+      if (listEl) listEl.scrollTop = 0;
       showToast("已切換至目前最新時段");
     }
 
@@ -2385,6 +2537,8 @@
       swipeUndoStack = [];
       updateClockAndCheckShift();
       renderAll();
+      const listEl = document.getElementById("pendingTaskList");
+      if (listEl) listEl.scrollTop = 0;
       showToast(`已切換至 ${SHIFT_NAMES[val].slice(0, 6)}`);
     }
 
@@ -2442,6 +2596,7 @@
 
       const pendingListEl = document.getElementById("pendingTaskList");
       const completedListEl = document.getElementById("completedTaskList");
+      const prevScrollTop = pendingListEl.scrollTop;
       pendingListEl.innerHTML = "";
       completedListEl.innerHTML = "";
 
@@ -2511,10 +2666,20 @@
       document.getElementById("completedCount").textContent = doneCount;
       document.getElementById("completedSection").style.display = doneCount > 0 ? "block" : "none";
 
+      const focusBand = document.querySelector(".task-wheel-focus-band");
       if (pendingCount === 0 && totalCount > 0) {
+        pendingListEl.classList.add("is-empty");
+        if (focusBand) focusBand.style.display = "none";
         pendingListEl.innerHTML = `<div style="text-align:center; padding:24px; background:#fffdf8; border-radius:14px; border:2px dashed #d9a05b; color:#6d5342; font-weight:700;">🎉 本時段任務已全數處理完畢！下班前記得點擊下方「填寫交班留言」喔。</div>`;
       } else if (totalCount === 0) {
+        pendingListEl.classList.add("is-empty");
+        if (focusBand) focusBand.style.display = "none";
         pendingListEl.innerHTML = `<div style="text-align:center; padding:24px; background:#fffdf8; border-radius:14px; border:2px dashed #d9a05b; color:#6d5342; font-weight:700;">📭 此時段目前尚未排定任務，可點右上角「管理排班」勾選指派。</div>`;
+      } else {
+        pendingListEl.classList.remove("is-empty");
+        if (focusBand) focusBand.style.display = "block";
+        pendingListEl.scrollTop = prevScrollTop;
+        requestTaskWheelUpdate();
       }
 
       const pct = totalCount === 0 ? 0 : Math.round((doneCount / totalCount) * 100);
@@ -2820,6 +2985,7 @@
       } else {
         updateClockAndCheckShift();
         renderAll();
+        requestTaskWheelUpdate();
       }
     }
 
