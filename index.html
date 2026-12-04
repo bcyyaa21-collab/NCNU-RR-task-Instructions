@@ -3,33 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>資源教室 - 待辦任務（Dock 魚眼波浪版）</title>
+  <title>資源教室 - 待辦任務</title>
   <style>
     :root {
-      --bg-paper: #fcf9f2;
-      --grid-line: #efe9dc;
-      --ink-dark: #4a3b2c;
-      --ink-muted: #7d6d5d;
-      --border-brown: #5c4938;
-      --viewport-bg: #f6f1e7;
-      --viewport-border: #d5cbb8;
+      --bg-paper: #fdfbf7;
+      --grid-line: #f1ece1;
+      --ink-main: #3f3226;
+      --ink-muted: #7d6f60;
+      --border-soft: #cfc5b6;
+      --border-strong: #6b5a49;
+      --viewport-bg: #f7f3ea;
+      --viewport-border: #dfd6c7;
 
-      /* 狀態色系 */
-      --gold-dot: #f59e0b;
-      --gold-bg: #fef7e6;
-      --gold-border: #eab308;
+      /* 狀態柔和色票（精緻手帳風格） */
+      --overdue-bg: #ede7f9;
+      --overdue-border: #9e84e2;
+      --overdue-dot: #8b5cf6;
+      --overdue-text: #5b36b8;
 
-      --purple-dot: #8b5cf6;
-      --purple-bg: #ede7f8;
-      --purple-border: #9b7ede;
+      --current-bg: #fdf5df;
+      --current-border: #e6ab3c;
+      --current-dot: #f59e0b;
+      --current-text: #9a5b13;
 
-      --blue-dot: #3b82f6;
-      --blue-bg: #eaf3fe;
-      --blue-border: #7cb3f5;
+      --upcoming-bg: #eaf3fd;
+      --upcoming-border: #78aee9;
+      --upcoming-dot: #3b82f6;
+      --upcoming-text: #1e56a0;
 
-      --green-btn: #65c294;
-      --green-btn-border: #3d8b64;
-      --skip-btn: #f3efe6;
+      --done-bg: #67c296;
+      --done-border: #4ea57b;
+      --skip-bg: #f4efe6;
+      --skip-border: #b8ac9c;
     }
 
     * {
@@ -40,14 +45,14 @@
 
     body {
       margin: 0;
-      padding: 14px 16px 20px;
-      font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
-      color: var(--ink-dark);
+      padding: 0;
+      font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", -apple-system, sans-serif;
+      color: var(--ink-main);
       background-color: var(--bg-paper);
       background-image:
         linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
         linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-      background-size: 22px 22px;
+      background-size: 24px 24px;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -55,153 +60,180 @@
       overflow-x: hidden;
     }
 
-    .app-shell {
+    /* 頂部白色精緻工具列 */
+    .top-navbar {
       width: 100%;
-      max-width: 1040px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(6px);
+      border-bottom: 1.5px solid #e6dfd3;
+      padding: 10px 20px;
       display: flex;
-      flex-direction: column;
-      gap: 14px;
+      justify-content: center;
+      position: sticky;
+      top: 0;
+      z-index: 60;
     }
 
-    /* 頂部狀態列 */
-    .top-bar {
+    .top-navbar-inner {
+      width: 100%;
+      max-width: 1060px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
       gap: 12px;
       flex-wrap: wrap;
     }
 
-    .top-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .brand-badge {
+    .brand-group {
       display: inline-flex;
       align-items: center;
       gap: 8px;
+      font-size: 16.5px;
       font-weight: 800;
-      font-size: 17px;
-      color: var(--ink-dark);
+      color: var(--ink-main);
+      letter-spacing: 0.3px;
     }
 
-    .brand-circle {
-      width: 30px;
-      height: 30px;
+    .brand-logo {
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      border: 2px solid var(--border-brown);
-      background: #fff;
+      border: 1.5px solid var(--border-strong);
+      background: #fffdf9;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 900;
-      box-shadow: 0 2px 0 var(--border-brown);
+      color: var(--ink-main);
     }
 
-    .shift-pill {
+    .shift-selector-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 14px;
+      padding: 5px 14px;
       border-radius: 999px;
-      border: 2px solid var(--border-brown);
+      border: 1.5px solid #8c7b6b;
       background: #fffdf9;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
-      box-shadow: 0 2px 0 var(--border-brown);
+      color: var(--ink-main);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .live-dot {
-      width: 9px;
-      height: 9px;
+    .shift-selector-pill:hover {
+      background: #f8f3e8;
+      border-color: var(--border-strong);
+    }
+
+    .status-live-dot {
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: #38b27c;
-      box-shadow: 0 0 0 3px rgba(56, 178, 124, 0.2);
+      box-shadow: 0 0 0 3px rgba(56, 178, 124, 0.18);
     }
 
-    .progress-wrap {
+    .nav-progress {
       display: flex;
       align-items: center;
       gap: 10px;
       flex: 1;
-      max-width: 320px;
-      min-width: 180px;
+      max-width: 300px;
+      min-width: 160px;
     }
 
-    .progress-track {
+    .progress-bar-track {
       flex: 1;
-      height: 12px;
+      height: 10px;
       border-radius: 999px;
-      border: 2px solid var(--border-brown);
-      background: #fff;
+      border: 1.5px solid #8c7b6b;
+      background: #ffffff;
       overflow: hidden;
     }
 
-    .progress-fill {
+    .progress-bar-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #65c294, #4aa879);
+      background: linear-gradient(90deg, #67c296, #4ca87b);
+      border-radius: 999px;
       transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .progress-text {
-      font-size: 14px;
+    .progress-label {
+      font-size: 13.5px;
       font-weight: 800;
+      color: #b7791f;
       min-width: 36px;
     }
 
-    .top-actions {
+    .nav-actions {
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .btn-pill {
-      padding: 6px 14px;
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 14px;
       border-radius: 999px;
-      border: 2px solid var(--border-brown);
-      background: #fffdf9;
-      color: var(--ink-dark);
+      border: 1.5px solid #b8ad9e;
+      background: #ffffff;
+      color: var(--ink-main);
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 2px 0 var(--border-brown);
-      transition: transform 0.12s ease, background 0.15s ease;
+      transition: all 0.15s ease;
     }
 
-    .btn-pill:hover:not(:disabled) {
-      background: #f7efe1;
-      transform: translateY(-1px);
+    .nav-btn:hover:not(:disabled) {
+      background: #f8f4ec;
+      border-color: #8c7b6b;
     }
 
-    .btn-pill:active:not(:disabled) {
-      transform: translateY(1px);
-      box-shadow: 0 0 0 var(--border-brown);
+    .nav-btn:active:not(:disabled) {
+      transform: scale(0.98);
     }
 
-    .btn-pill:disabled {
-      opacity: 0.45;
+    .nav-btn:disabled {
+      opacity: 0.42;
       cursor: not-allowed;
     }
 
-    /* 清單標題列（已改名為「待辦任務」） */
+    .nav-btn.is-primary {
+      border-color: #7d6d5d;
+      background: #fffdf8;
+    }
+
+    /* 主內容區塊 */
+    .main-container {
+      width: 100%;
+      max-width: 1060px;
+      padding: 16px 20px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 標題列 */
     .section-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 2px 4px;
+      padding: 0 2px;
       flex-wrap: wrap;
-    }
-
-    .section-title-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
     }
 
     .section-title {
@@ -209,93 +241,91 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 18px;
-      font-weight: 900;
-      color: var(--ink-dark);
-      padding: 2px 10px 4px 6px;
+      font-size: 17.5px;
+      font-weight: 800;
+      color: var(--ink-main);
+      padding: 2px 10px 3px 4px;
       z-index: 1;
     }
 
     .section-title::after {
       content: "";
       position: absolute;
-      left: 0;
-      right: 0;
+      left: 2px;
+      right: 2px;
       bottom: 2px;
-      height: 11px;
-      background: rgba(251, 191, 118, 0.45);
+      height: 10px;
+      background: rgba(249, 191, 118, 0.48);
       border-radius: 6px;
       z-index: -1;
     }
 
-    .header-right-tools {
+    .section-tools {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
 
-    .tap-guide-hint {
+    .subtle-hint {
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--ink-muted);
-      background: rgba(255, 255, 255, 0.75);
-      border: 1px dashed #c8bba6;
       padding: 4px 10px;
       border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px dashed #d5cbb8;
     }
 
-    .fisheye-badge {
+    .fisheye-pill {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 5px 12px;
+      padding: 4px 12px;
       border-radius: 999px;
-      border: 1.5px solid #cbbfa8;
-      background: #fffdf9;
+      border: 1px solid #d5cbb8;
+      background: #ffffff;
       font-size: 12.5px;
       font-weight: 700;
-      color: var(--ink-dark);
-      box-shadow: 0 2px 6px rgba(92, 73, 56, 0.06);
+      color: var(--ink-main);
+      box-shadow: 0 1px 4px rgba(92, 75, 59, 0.05);
       transition: all 0.2s ease;
     }
 
-    .fisheye-badge.is-wave {
-      border-color: #8b5cf6;
-      background: #f5f0ff;
-      color: #5b3cc4;
+    .fisheye-pill.is-wave {
+      border-color: #a78bfa;
+      background: #f6f2ff;
+      color: #5b36b8;
     }
 
-    /* 任務清冊主容器 */
+    /* 任務清冊主容器（精緻柔和外框） */
     .viewport-wrapper {
       position: relative;
       width: 100%;
-      border-radius: 22px;
-      border: 2px solid var(--viewport-border);
-      background: radial-gradient(circle at 50% 45%, #fcfaf5 0%, var(--viewport-bg) 100%);
+      border-radius: 20px;
+      border: 1.5px solid var(--viewport-border);
+      background: radial-gradient(circle at 50% 45%, #fcfaf4 0%, var(--viewport-bg) 100%);
       box-shadow:
-        inset 0 4px 14px rgba(92, 73, 56, 0.06),
-        0 4px 16px rgba(92, 73, 56, 0.04);
+        inset 0 2px 10px rgba(92, 75, 59, 0.045),
+        0 3px 14px rgba(92, 75, 59, 0.035);
       overflow: hidden;
     }
 
     .task-viewport {
       position: relative;
       width: 100%;
-      height: 500px;
+      height: 510px;
       overflow-y: auto;
-      padding: 26px 56px 46px;
-      scroll-behavior: auto;
+      padding: 26px 48px 54px;
       scrollbar-width: thin;
-      scrollbar-color: #d2c5b0 transparent;
+      scrollbar-color: #d6cbb9 transparent;
 
-      /* 預設上下微霧化遮罩（任務多時導引視覺至波浪區） */
       -webkit-mask-image: linear-gradient(
         to bottom,
         transparent 0%,
         rgba(0, 0, 0, 0.88) 7%,
-        #000 16%,
-        #000 84%,
+        #000 15%,
+        #000 85%,
         rgba(0, 0, 0, 0.88) 93%,
         transparent 100%
       );
@@ -303,17 +333,16 @@
         to bottom,
         transparent 0%,
         rgba(0, 0, 0, 0.88) 7%,
-        #000 16%,
-        #000 84%,
+        #000 15%,
+        #000 85%,
         rgba(0, 0, 0, 0.88) 93%,
         transparent 100%
       );
     }
 
-    /* 少筆任務時取消上下霧化，避免卡片灰濛濛 */
     .task-viewport.is-short-list {
       height: auto;
-      min-height: 330px;
+      min-height: 320px;
       max-height: 520px;
       -webkit-mask-image: none;
       mask-image: none;
@@ -322,20 +351,20 @@
     .task-list-inner {
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      max-width: 820px;
+      gap: 15px;
+      max-width: 840px;
       margin: 0 auto;
     }
 
-    /* 融入任務清冊內的「狀態分組說明條」 */
+    /* 嵌入清冊內的狀態群組說明條 */
     .status-group-header {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-top: 8px;
-      margin-bottom: -2px;
-      padding: 4px 6px;
-      will-change: transform;
+      margin-top: 10px;
+      margin-bottom: -3px;
+      padding: 2px 4px;
+      will-change: transform, opacity;
       transform-origin: center center;
     }
 
@@ -343,67 +372,62 @@
       margin-top: 0;
     }
 
-    .status-pill-tag {
+    .status-badge {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 4px 12px;
+      gap: 6px;
+      padding: 3px 11px;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 800;
-      border: 1.5px solid transparent;
-      background: #fff;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
       white-space: nowrap;
     }
 
     .status-dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
-      border: 1.5px solid var(--border-brown);
+      border: 1px solid rgba(63, 50, 38, 0.45);
       flex-shrink: 0;
     }
 
-    .status-group-line {
+    .status-line {
       flex: 1;
-      height: 1.5px;
-      border-radius: 2px;
+      height: 1px;
       opacity: 0.45;
     }
 
-    .status-group-count {
-      font-size: 12px;
-      font-weight: 700;
-      opacity: 0.8;
+    /* 1. 已過時提醒 */
+    .group-overdue .status-badge {
+      background: #f5f1fc;
+      border-color: #c8b6f2;
+      color: var(--overdue-text);
     }
+    .group-overdue .status-dot { background: var(--overdue-dot); }
+    .group-overdue .status-line { background: linear-gradient(90deg, #c8b6f2, transparent); }
 
-    /* 三種狀態分組配色 */
-    .group-golden .status-pill-tag {
-      background: var(--gold-bg);
-      border-color: var(--gold-border);
-      color: #92400e;
+    /* 2. 當下代辦 */
+    .group-current .status-badge {
+      background: #fef8e8;
+      border-color: #f0c975;
+      color: var(--current-text);
     }
-    .group-golden .status-dot { background: var(--gold-dot); }
-    .group-golden .status-group-line { background: linear-gradient(90deg, var(--gold-border), transparent); }
+    .group-current .status-dot { background: var(--current-dot); }
+    .group-current .status-line { background: linear-gradient(90deg, #f0c975, transparent); }
 
-    .group-overdue .status-pill-tag {
-      background: var(--purple-bg);
-      border-color: var(--purple-border);
-      color: #5b21b6;
+    /* 3. 未開始／彈性／預覽 */
+    .group-upcoming .status-badge {
+      background: #eff6fe;
+      border-color: #aed0f5;
+      color: var(--upcoming-text);
     }
-    .group-overdue .status-dot { background: var(--purple-dot); }
-    .group-overdue .status-group-line { background: linear-gradient(90deg, var(--purple-border), transparent); }
+    .group-upcoming .status-dot { background: var(--upcoming-dot); }
+    .group-upcoming .status-line { background: linear-gradient(90deg, #aed0f5, transparent); }
 
-    .group-upcoming .status-pill-tag {
-      background: var(--blue-bg);
-      border-color: var(--blue-border);
-      color: #1e40af;
-    }
-    .group-upcoming .status-dot { background: var(--blue-dot); }
-    .group-upcoming .status-group-line { background: linear-gradient(90deg, var(--blue-border), transparent); }
-
-    /* 任務卡片本體 */
+    /* 任務卡片（精緻輕盈手帳框） */
     .task-card {
       position: relative;
       display: flex;
@@ -411,62 +435,51 @@
       justify-content: space-between;
       gap: 14px;
       padding: 13px 18px;
-      border-radius: 18px 22px 16px 20px; /* 微手繪不對稱圓角 */
-      border: 2px solid var(--purple-border);
-      background: var(--purple-bg);
-      box-shadow: 0 3px 0 rgba(92, 73, 56, 0.12);
-      cursor: pointer;
+      border-radius: 16px;
+      border: 1.5px solid var(--overdue-border);
+      background: var(--overdue-bg);
+      box-shadow: 0 2px 6px rgba(92, 75, 59, 0.05);
+      cursor: grab;
+      touch-action: pan-y;
       will-change: transform, opacity;
       transform-origin: center center;
       transition: box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
     }
 
-    .task-card[data-status="golden"] {
-      background: #fdf5e2;
-      border-color: #eab308;
+    .task-card:active {
+      cursor: grabbing;
     }
 
     .task-card[data-status="overdue"] {
-      background: #ede7f8;
-      border-color: #9b7ede;
+      background: var(--overdue-bg);
+      border-color: var(--overdue-border);
+    }
+
+    .task-card[data-status="current"] {
+      background: var(--current-bg);
+      border-color: var(--current-border);
     }
 
     .task-card[data-status="upcoming"] {
-      background: #eaf2fd;
-      border-color: #7cb3f5;
+      background: var(--upcoming-bg);
+      border-color: var(--upcoming-border);
     }
 
-    /* 波浪聚焦高光狀態 */
+    /* 波浪聚焦高光（細緻光暈而非厚重陰影） */
     .task-card.is-wave-focused {
       box-shadow:
-        0 10px 24px -6px rgba(92, 73, 56, 0.22),
-        0 3px 0 rgba(92, 73, 56, 0.18);
+        0 8px 20px -6px rgba(92, 75, 59, 0.16),
+        0 2px 6px rgba(92, 75, 59, 0.06);
     }
 
-    .task-card[data-status="golden"].is-wave-focused { border-color: #d97706; }
     .task-card[data-status="overdue"].is-wave-focused { border-color: #7c3aed; }
+    .task-card[data-status="current"].is-wave-focused { border-color: #d97706; }
     .task-card[data-status="upcoming"].is-wave-focused { border-color: #2563eb; }
-
-    /* 左右滑動背景提示底層 */
-    .swipe-feedback {
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 22px;
-      font-weight: 900;
-      font-size: 14px;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.12s ease;
-    }
 
     .task-main {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       min-width: 0;
       flex: 1;
     }
@@ -474,7 +487,7 @@
     .task-meta-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
     }
 
@@ -482,29 +495,29 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 2px 10px;
+      padding: 2px 9px;
       border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
+      font-size: 11.5px;
+      font-weight: 700;
       background: rgba(255, 255, 255, 0.72);
-      border: 1.5px solid rgba(92, 73, 56, 0.25);
-      color: var(--ink-dark);
+      border: 1px solid rgba(92, 75, 59, 0.22);
+      color: var(--ink-main);
     }
 
     .meta-chip.is-dashed {
       border-style: dashed;
       color: var(--ink-muted);
-      font-weight: 700;
+      font-weight: 600;
     }
 
     .task-title-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 17px;
-      font-weight: 900;
-      color: var(--ink-dark);
-      letter-spacing: 0.3px;
+      gap: 7px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink-main);
+      letter-spacing: 0.2px;
     }
 
     .task-actions {
@@ -514,53 +527,48 @@
       flex-shrink: 0;
     }
 
-    .action-btn {
-      padding: 7px 14px;
-      border-radius: 12px;
-      font-size: 13.5px;
-      font-weight: 800;
+    .card-btn {
+      padding: 6px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
       cursor: pointer;
-      border: 2px solid var(--border-brown);
+      border: 1px solid transparent;
       transition: transform 0.1s ease, filter 0.15s ease;
     }
 
-    .action-btn:hover {
+    .card-btn:hover {
       filter: brightness(0.97);
-      transform: translateY(-1px);
     }
 
-    .action-btn:active {
-      transform: translateY(1px);
+    .card-btn:active {
+      transform: scale(0.96);
     }
 
     .btn-done {
-      background: var(--green-btn);
-      border-color: var(--green-btn-border);
-      color: #fff;
-      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.15);
+      background: var(--done-bg);
+      border-color: var(--done-border);
+      color: #ffffff;
     }
 
     .btn-skip {
-      background: var(--skip-btn);
-      border-color: #9e9280;
-      color: var(--ink-muted);
+      background: var(--skip-bg);
+      border-color: var(--skip-border);
+      color: #6b5e50;
     }
 
     /* ============================================================
-       當前聚焦任務下方左右兩側：若隱若現的閃動箭頭指示
+       聚焦任務正下方左右兩側膠囊提示（與附圖一致之精緻膠囊 + 滑動置中放大）
        ============================================================ */
     .focus-swipe-guide {
       position: absolute;
       left: 0;
       top: 0;
+      height: 30px;
       pointer-events: none;
-      z-index: 40;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 10px;
+      z-index: 45;
       opacity: 0;
-      transition: opacity 0.22s ease;
+      transition: opacity 0.2s ease;
       will-change: transform, width;
     }
 
@@ -568,134 +576,275 @@
       opacity: 1;
     }
 
-    .swipe-cue {
+    .swipe-pill {
+      position: absolute;
+      top: 0;
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 2px 9px;
+      padding: 3px 12px;
       border-radius: 999px;
-      background: rgba(255, 253, 249, 0.88);
-      backdrop-filter: blur(2px);
-      box-shadow: 0 2px 6px rgba(92, 73, 56, 0.08);
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(253, 251, 246, 0.96);
+      border: 1px solid #dcd2c2;
+      box-shadow: 0 2px 6px rgba(92, 75, 59, 0.08);
+      white-space: nowrap;
+      transition:
+        left 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.16s ease,
+        background-color 0.16s ease,
+        border-color 0.16s ease,
+        box-shadow 0.16s ease;
     }
 
-    .swipe-cue.cue-left {
-      color: #8c7a66;
-      border: 1px solid rgba(158, 146, 128, 0.45);
-      animation: ghostPulseLeft 2.4s ease-in-out infinite;
+    /* 閒置聚焦時：左側「« 左滑略過」與右側「右滑完成 »」 */
+    .swipe-pill.pill-left {
+      left: 12px;
+      transform: translateX(0) scale(1);
+      color: #8a7b6c;
+      animation: pulseLeft 2.4s ease-in-out infinite;
     }
 
-    .swipe-cue.cue-right {
-      color: #2f855a;
-      border: 1px solid rgba(101, 194, 148, 0.55);
-      animation: ghostPulseRight 2.4s ease-in-out infinite;
+    .swipe-pill.pill-right {
+      left: calc(100% - 12px);
+      transform: translateX(-100%) scale(1);
+      color: #3a8b63;
+      border-color: rgba(103, 194, 150, 0.5);
+      animation: pulseRight 2.4s ease-in-out infinite;
     }
 
-    .chevrons {
-      display: inline-flex;
-      letter-spacing: -2px;
-      font-size: 14px;
-      font-weight: 900;
+    /* 向右滑動時：取消顯示左側，右側於任務正下方置中並略微放大 */
+    .focus-swipe-guide.swiping-right .pill-left {
+      opacity: 0 !important;
+      animation: none;
+      transform: translateX(-8px) scale(0.85);
     }
 
-    .cue-left .chevrons span:nth-child(2) {
-      animation: chevronFade 1.6s ease-in-out infinite;
-    }
-    .cue-left .chevrons span:nth-child(1) {
-      animation: chevronFade 1.6s ease-in-out 0.35s infinite;
-    }
-
-    .cue-right .chevrons span:nth-child(1) {
-      animation: chevronFade 1.6s ease-in-out infinite;
-    }
-    .cue-right .chevrons span:nth-child(2) {
-      animation: chevronFade 1.6s ease-in-out 0.35s infinite;
+    .focus-swipe-guide.swiping-right .pill-right {
+      left: 50%;
+      transform: translateX(-50%) scale(1.13);
+      opacity: 1 !important;
+      animation: none;
+      background: #f2fbf6;
+      border-color: #67c296;
+      box-shadow: 0 4px 12px rgba(78, 165, 123, 0.2);
     }
 
-    @keyframes ghostPulseLeft {
-      0%, 100% {
-        opacity: 0.28;
-        transform: translateX(0px);
-      }
-      50% {
-        opacity: 0.92;
-        transform: translateX(-5px);
-      }
+    .focus-swipe-guide.swiping-right.is-ready .pill-right {
+      transform: translateX(-50%) scale(1.2);
+      background: #67c296;
+      color: #ffffff;
+      border-color: #4ea57b;
     }
 
-    @keyframes ghostPulseRight {
-      0%, 100% {
-        opacity: 0.28;
-        transform: translateX(0px);
-      }
-      50% {
-        opacity: 0.92;
-        transform: translateX(5px);
-      }
+    /* 向左滑動時：取消顯示右側，左側於任務正下方置中並略微放大 */
+    .focus-swipe-guide.swiping-left .pill-right {
+      opacity: 0 !important;
+      animation: none;
+      transform: translateX(calc(-100% + 8px)) scale(0.85);
     }
 
-    @keyframes chevronFade {
-      0%, 100% { opacity: 0.25; }
-      50% { opacity: 1; }
+    .focus-swipe-guide.swiping-left .pill-left {
+      left: 50%;
+      transform: translateX(-50%) scale(1.13);
+      opacity: 1 !important;
+      animation: none;
+      background: #faf6ee;
+      border-color: #b8ac9c;
+      color: #5c4e40;
+      box-shadow: 0 4px 12px rgba(92, 75, 59, 0.16);
+    }
+
+    .focus-swipe-guide.swiping-left.is-ready .pill-left {
+      transform: translateX(-50%) scale(1.2);
+      background: #8c7d6d;
+      color: #ffffff;
+      border-color: #6e6051;
+    }
+
+    @keyframes pulseLeft {
+      0%, 100% { opacity: 0.26; transform: translateX(0px) scale(1); }
+      50% { opacity: 0.9; transform: translateX(-4px) scale(1); }
+    }
+
+    @keyframes pulseRight {
+      0%, 100% { opacity: 0.26; transform: translateX(-100%) scale(1); }
+      50% { opacity: 0.9; transform: translateX(calc(-100% + 4px)) scale(1); }
     }
 
     /* 空狀態 */
     .empty-state {
       text-align: center;
-      padding: 60px 20px;
+      padding: 72px 20px;
       color: var(--ink-muted);
-      font-weight: 800;
-      font-size: 16px;
+      font-weight: 700;
+      font-size: 15px;
     }
 
-    /* SOP 指引彈窗 */
+    /* ============================================================
+       通用彈窗（SOP 指引 & 管理排班頁面）
+       ============================================================ */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(74, 59, 44, 0.38);
+      background: rgba(63, 50, 38, 0.34);
+      backdrop-filter: blur(2px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 100;
+      z-index: 120;
     }
 
     .modal-backdrop.is-open {
       display: flex;
     }
 
-    .modal-card {
+    .modal-panel {
       width: 100%;
-      max-width: 440px;
+      max-width: 480px;
+      max-height: 88vh;
+      overflow-y: auto;
       background: #fffdf9;
-      border: 2.5px solid var(--border-brown);
-      border-radius: 22px;
+      border: 1.5px solid #cbbda9;
+      border-radius: 20px;
       padding: 20px 22px;
-      box-shadow: 0 10px 0 rgba(92, 73, 56, 0.22);
+      box-shadow: 0 14px 36px rgba(63, 50, 38, 0.18);
     }
 
-    .modal-title {
-      font-size: 18px;
-      font-weight: 900;
-      margin: 0 0 10px;
+    .modal-panel.is-wide {
+      max-width: 640px;
+    }
+
+    .modal-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #ebe3d5;
+      margin-bottom: 14px;
     }
 
-    .sop-list {
+    .modal-header h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .sop-steps {
       margin: 12px 0 18px;
       padding-left: 20px;
       line-height: 1.75;
-      font-size: 14.5px;
-      font-weight: 600;
+      font-size: 14px;
+      color: var(--ink-main);
     }
+
+    /* 管理排班內部樣式 */
+    .manage-section {
+      margin-bottom: 18px;
+    }
+
+    .manage-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .shift-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .shift-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #d5cbb8;
+      background: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink-main);
+    }
+
+    .shift-chip.is-active {
+      border-color: #6b5a49;
+      background: #f5efe2;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: #f9f6ef;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid #e5dccb;
+    }
+
+    .form-grid .full-span {
+      grid-column: 1 / -1;
+    }
+
+    .input-field, .select-field {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid #cbbda9;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink-main);
+    }
+
+    .manage-task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .manage-task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid #e2d9c8;
+      font-size: 13px;
+    }
+
+    .manage-task-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .mini-tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .mini-tag.overdue { background: var(--overdue-bg); color: var(--overdue-text); }
+    .mini-tag.current { background: var(--current-bg); color: var(--current-text); }
+    .mini-tag.upcoming { background: var(--upcoming-bg); color: var(--upcoming-text); }
 
     @media (max-width: 640px) {
       .task-viewport {
-        padding: 22px 16px 44px;
+        padding: 20px 14px 50px;
       }
       .task-card {
         flex-direction: column;
@@ -705,49 +854,52 @@
       .task-actions {
         justify-content: flex-end;
       }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- 頂部列（已移除原本的圖例與滑動說明橫幅） -->
-    <header class="top-bar">
-      <div class="top-left">
-        <div class="brand-badge">
-          <span class="brand-circle">RR</span>
+  <!-- 頂部白色精緻工具列 -->
+  <header class="top-navbar">
+    <div class="top-navbar-inner">
+      <div class="nav-left">
+        <div class="brand-group">
+          <span class="brand-logo">RR</span>
           <span>資源教室</span>
         </div>
-        <div class="shift-pill">
-          <span class="live-dot"></span>
-          <span>12-04 週五 下午班 23:42 ▼</span>
+        <button class="shift-selector-pill" id="shiftPillBtn" title="點擊切換排班時段">
+          <span class="status-live-dot"></span>
+          <span id="shiftDisplayText">12-04 週五 下午班 23:42 ▼</span>
+        </button>
+      </div>
+
+      <div class="nav-progress">
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="progressFill"></div>
         </div>
+        <span class="progress-label" id="progressText">0%</span>
       </div>
 
-      <div class="progress-wrap">
-        <div class="progress-track">
-          <div class="progress-fill" id="progressFill"></div>
-        </div>
-        <span class="progress-text" id="progressText">0%</span>
+      <div class="nav-actions">
+        <button class="nav-btn" id="undoBtn" disabled>↩ 復原</button>
+        <button class="nav-btn is-primary" id="manageBtn">⚙ 管理排班</button>
       </div>
+    </div>
+  </header>
 
-      <div class="top-actions">
-        <button class="btn-pill" id="undoBtn" disabled>↩ 復原</button>
-        <button class="btn-pill" id="toggleDatasetBtn">切換範例（目前：完整分組 6 筆）</button>
-      </div>
-    </header>
-
-    <!-- 標題列（改名為「待辦任務」） -->
+  <!-- 主工作區 -->
+  <main class="main-container">
     <div class="section-header">
-      <div class="section-title-group">
-        <div class="section-title">
-          <span>✏️</span>
-          <span id="taskCountTitle">待辦任務 (6)</span>
-        </div>
+      <div class="section-title">
+        <span>✏️</span>
+        <span id="taskCountTitle">待辦任務 (6)</span>
       </div>
 
-      <div class="header-right-tools">
-        <span class="tap-guide-hint">💡 點擊任務看 SOP 指引</span>
-        <div class="fisheye-badge" id="fisheyeBadge">🔍 魚眼聚焦中央項目</div>
+      <div class="section-tools">
+        <span class="subtle-hint">點擊卡片看指引</span>
+        <div class="fisheye-pill" id="fisheyeBadge">🔍 魚眼聚焦中央項目</div>
       </div>
     </div>
 
@@ -757,90 +909,123 @@
         <div class="task-list-inner" id="taskListInner"></div>
       </div>
 
-      <!-- 動態跟隨在「當前聚焦任務下方左右兩側」的若隱若現閃動箭頭 -->
+      <!-- 動態跟隨在「當前聚焦任務正下方左右兩側」的膠囊指示 -->
       <div class="focus-swipe-guide" id="focusSwipeGuide" aria-hidden="true">
-        <div class="swipe-cue cue-left">
-          <span class="chevrons"><span>‹</span><span>‹</span></span>
-          <span>左滑略過</span>
-        </div>
-        <div class="swipe-cue cue-right">
-          <span>右滑完成</span>
-          <span class="chevrons"><span>›</span><span>›</span></span>
-        </div>
+        <div class="swipe-pill pill-left">« 左滑略過</div>
+        <div class="swipe-pill pill-right">右滑完成 »</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 1. SOP 指引彈窗 -->
+  <div class="modal-backdrop" id="sopModal">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="sopModalTitle">任務指引</h3>
+        <button class="nav-btn" id="closeSopBtn">✕</button>
+      </div>
+      <div id="sopModalMeta" style="font-size:12.5px;color:#7d6f60;font-weight:700;"></div>
+      <ol class="sop-steps" id="sopModalSteps"></ol>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="card-btn btn-skip" id="sopSkipBtn">略過</button>
+        <button class="card-btn btn-done" id="sopDoneBtn">✓ 完成任務</button>
       </div>
     </div>
   </div>
 
-  <!-- SOP 指引彈窗 -->
-  <div class="modal-backdrop" id="sopModal">
-    <div class="modal-card">
-      <h3 class="modal-title">
-        <span id="modalTaskTitle">任務指引</span>
-        <button class="btn-pill" id="closeModalBtn">✕</button>
-      </h3>
-      <div id="modalMeta" style="font-size:13px;color:#7d6d5d;font-weight:700;"></div>
-      <ol class="sop-list" id="modalSteps"></ol>
-      <div style="text-align:right;">
-        <button class="action-btn btn-done" id="modalDoneBtn">✓ 標記完成</button>
+  <!-- 2. 管理排班彈窗 -->
+  <div class="modal-backdrop" id="manageModal">
+    <div class="modal-panel is-wide">
+      <div class="modal-header">
+        <h3>⚙ 管理排班與待辦任務</h3>
+        <button class="nav-btn" id="closeManageBtn">✕</button>
+      </div>
+
+      <!-- 班別切換 -->
+      <div class="manage-section">
+        <span class="manage-label">目前值班時段</span>
+        <div class="shift-chips" id="shiftChips">
+          <button class="shift-chip" data-shift="12-04 週五 早班 09:30">12-04 週五 早班 09:30</button>
+          <button class="shift-chip is-active" data-shift="12-04 週五 下午班 23:42">12-04 週五 下午班 23:42</button>
+          <button class="shift-chip" data-shift="12-05 週六 早班 08:30">12-05 週六 早班 08:30</button>
+        </div>
+      </div>
+
+      <!-- 新增待辦任務 -->
+      <div class="manage-section">
+        <span class="manage-label">新增待辦任務</span>
+        <div class="form-grid">
+          <input class="input-field" id="newTaskTitle" type="text" placeholder="任務名稱（例：借用輔具登記核對）" />
+          <div style="display:flex;gap:8px;">
+            <input class="input-field" id="newTaskTime" type="text" placeholder="時間（例：14:00 或 彈性）" value="14:00" />
+            <select class="select-field" id="newTaskStatus">
+              <option value="overdue">🟣 已過時提醒</option>
+              <option value="current" selected>🟠 當下代辦</option>
+              <option value="upcoming">🔵 未開始／彈性／預覽</option>
+            </select>
+          </div>
+          <input class="input-field full-span" id="newTaskSteps" type="text" placeholder="SOP 步驟（以頓號「、」分隔，例：核對借用單、檢查電量、歸檔）" />
+          <div class="full-span" style="display:flex;justify-content:space-between;align-items:center;">
+            <label style="font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="newTaskCloud" /> 附帶雲端連結標籤
+            </label>
+            <button class="card-btn btn-done" id="addTaskSubmitBtn">＋ 加入清冊</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 現有任務管理與範例切換 -->
+      <div class="manage-section" style="margin-bottom:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span class="manage-label" style="margin:0;">目前清冊項目（可調整狀態或刪除）</span>
+          <div style="display:flex;gap:6px;">
+            <button class="nav-btn" id="loadPreset6Btn" style="padding:3px 10px;font-size:11.5px;">載入完整 6 筆範例</button>
+            <button class="nav-btn" id="loadPreset2Btn" style="padding:3px 10px;font-size:11.5px;">載入精簡 2 筆範例</button>
+          </div>
+        </div>
+        <div class="manage-task-list" id="manageTaskList"></div>
       </div>
     </div>
   </div>
 
   <script>
-    // 狀態分組定義（融入任務清冊內，顯示在對應狀態任務上方）
+    // 滾動順序：1. 已過時提醒（上） -> 2. 當下代辦（中，預設聚焦） -> 3. 未開始／彈性／預覽（下）
     const STATUS_GROUPS = [
-      {
-        key: 'golden',
-        label: '黃金時段（前後20分）',
-        className: 'group-golden'
-      },
-      {
-        key: 'overdue',
-        label: '已過時提醒',
-        className: 'group-overdue'
-      },
-      {
-        key: 'upcoming',
-        label: '未開始／彈性／預覽',
-        className: 'group-upcoming'
-      }
+      { key: 'overdue', label: '已過時提醒', className: 'group-overdue' },
+      { key: 'current', label: '當下代辦', className: 'group-current' },
+      { key: 'upcoming', label: '未開始／彈性／預覽', className: 'group-upcoming' }
     ];
 
-    // 範例資料 A：完整三組狀態（含 3 個「未開始／彈性／預覽」任務展示群組上方說明）
-    const FULL_TASKS = [
+    const PRESET_FULL = [
       {
         id: 't1',
-        status: 'golden',
-        time: '23:40',
-        title: '晚間門禁與冷氣電源巡檢',
-        sopCount: '3 步驟 SOP',
-        hasCloud: false,
-        steps: ['確認各教室窗戶已上鎖', '關閉空調與投影機總電源', '於值班紀錄表簽名確認']
-      },
-      {
-        id: 't2',
         status: 'overdue',
         time: '10:30',
         title: '公文遞送與交換',
-        sopCount: '4 步驟 SOP',
         hasCloud: true,
         steps: ['核對公文登記簿文號與件數', '送至行政大樓文書組用印交換', '領回本處室待辦公文袋', '掃描歸檔並更新雲端追蹤表']
       },
       {
-        id: 't3',
+        id: 't2',
         status: 'overdue',
         time: '16:20',
         title: '環境整潔與輔具歸位',
-        sopCount: '3 步驟 SOP',
         hasCloud: false,
         steps: ['回收桌面與地板垃圾分類', '將借用輔具酒精消毒並放回原位', '檢查充電櫃線材是否整齊']
+      },
+      {
+        id: 't3',
+        status: 'current',
+        time: '23:40',
+        title: '晚間門禁與冷氣電源巡檢',
+        hasCloud: false,
+        steps: ['確認各教室窗戶已上鎖', '關閉空調與投影機總電源', '於值班紀錄表簽名確認']
       },
       {
         id: 't4',
         status: 'upcoming',
         time: '彈性',
         title: '個別化教育計畫（IEP）會議資料彙整',
-        sopCount: '4 步驟 SOP',
         hasCloud: true,
         steps: ['匯出本週學生學習觀察紀錄', '確認家長與導師簽到表格式', '列印紙本會議手冊 5 份', '上傳電子檔至共用雲端資料夾']
       },
@@ -849,7 +1034,6 @@
         status: 'upcoming',
         time: '彈性',
         title: '教材教具室庫存盤點與標籤補貼',
-        sopCount: '2 步驟 SOP',
         hasCloud: false,
         steps: ['清點視聽教具與點字書籍數量', '補貼脫落之分類條碼標籤']
       },
@@ -858,52 +1042,45 @@
         status: 'upcoming',
         time: '預覽',
         title: '下週個案輔導排程表預覽確認',
-        sopCount: '3 步驟 SOP',
         hasCloud: true,
         steps: ['核對下週一至週五學生空堂時段', '標記資源教室借用衝突時段', '發送時段確認通知給相關教師']
       }
     ];
 
-    // 範例資料 B：對應截圖的 2 筆已過時提醒任務
-    const TWO_TASKS = [
+    const PRESET_SHORT = [
       {
-        id: 't2',
+        id: 't1',
         status: 'overdue',
         time: '10:30',
         title: '公文遞送與交換',
-        sopCount: '4 步驟 SOP',
         hasCloud: true,
         steps: ['核對公文登記簿文號與件數', '送至行政大樓文書組用印交換', '領回本處室待辦公文袋', '掃描歸檔並更新雲端追蹤表']
       },
       {
-        id: 't3',
+        id: 't2',
         status: 'overdue',
         time: '16:20',
         title: '環境整潔與輔具歸位',
-        sopCount: '3 步驟 SOP',
         hasCloud: false,
         steps: ['回收桌面與地板垃圾分類', '將借用輔具酒精消毒並放回原位', '檢查充電櫃線材是否整齊']
       }
     ];
 
-    let isFullMode = true;
-    let initialTotal = FULL_TASKS.length;
-    let tasks = structuredClone(FULL_TASKS);
+    let initialTotal = PRESET_FULL.length;
+    let tasks = structuredClone(PRESET_FULL);
     let historyStack = [];
-    let currentModalTaskId = null;
+    let activeModalTaskId = null;
 
-    const listInner = document.getElementById('taskListInner');
     const viewport = document.getElementById('taskViewport');
     const wrapper = document.getElementById('viewportWrapper');
+    const listInner = document.getElementById('taskListInner');
     const swipeGuide = document.getElementById('focusSwipeGuide');
     const taskCountTitle = document.getElementById('taskCountTitle');
     const progressFill = document.getElementById('progressFill');
     const progressText = document.getElementById('progressText');
     const undoBtn = document.getElementById('undoBtn');
-    const toggleDatasetBtn = document.getElementById('toggleDatasetBtn');
 
-    // 渲染任務清冊（將狀態說明條融入到對應任務群組上方）
-    function renderTasks() {
+    function renderTasks(scrollToCurrent = false) {
       listInner.innerHTML = '';
 
       if (tasks.length === 0) {
@@ -914,31 +1091,30 @@
           const groupTasks = tasks.filter((t) => t.status === group.key);
           if (groupTasks.length === 0) return;
 
-          // 1. 建立該狀態群組的上方說明條
+          // 狀態分組說明條（融入於對應任務上方）
           const headerEl = document.createElement('div');
           headerEl.className = `status-group-header ${group.className} wave-item`;
           headerEl.innerHTML = `
-            <span class="status-pill-tag">
+            <span class="status-badge">
               <span class="status-dot"></span>
               <span>${group.label}</span>
-              <span class="status-group-count">(${groupTasks.length})</span>
             </span>
-            <span class="status-group-line"></span>
+            <span class="status-line"></span>
           `;
           listInner.appendChild(headerEl);
 
-          // 2. 建立該狀態下的每一張任務卡片
           groupTasks.forEach((task) => {
             const card = document.createElement('div');
             card.className = 'task-card wave-item';
             card.dataset.id = task.id;
             card.dataset.status = task.status;
 
+            const stepLabel = `${task.steps.length} 步驟 SOP`;
             card.innerHTML = `
               <div class="task-main">
                 <div class="task-meta-row">
                   <span class="meta-chip">⏰ ${task.time}</span>
-                  <span class="meta-chip is-dashed">📋 ${task.sopCount}</span>
+                  <span class="meta-chip is-dashed">📋 ${stepLabel}</span>
                   ${task.hasCloud ? `<span class="meta-chip is-dashed">🔗 雲端連結</span>` : ''}
                 </div>
                 <div class="task-title-row">
@@ -947,12 +1123,11 @@
                 </div>
               </div>
               <div class="task-actions">
-                <button class="action-btn btn-done" data-action="done">✓ 完成</button>
-                <button class="action-btn btn-skip" data-action="skip">略過</button>
+                <button class="card-btn btn-done" data-action="done">✓ 完成</button>
+                <button class="card-btn btn-skip" data-action="skip">略過</button>
               </div>
             `;
 
-            // 按鈕點擊（完成 / 略過）
             card.querySelector('[data-action="done"]').addEventListener('click', (e) => {
               e.stopPropagation();
               completeOrSkipTask(task.id, 'done');
@@ -963,27 +1138,38 @@
               completeOrSkipTask(task.id, 'skip');
             });
 
-            // 點擊卡片開啟 SOP 指引
             card.addEventListener('click', () => {
-              if (card.dataset.justSwiped === 'true') return;
+              if (card.dataset.justDragged === 'true') return;
               openSopModal(task);
             });
 
-            // 綁定卡片左右滑動（右滑完成 / 左滑略過）
-            attachHorizontalSwipe(card, task.id);
-
+            attachCardSwipe(card, task.id);
             listInner.appendChild(card);
           });
         });
       }
 
-      updateHeaderAndProgress();
+      updateProgressUI();
+      renderManageList();
+
       if (window.fisheyeWave) {
         window.fisheyeWave.refreshItems();
       }
+
+      // 預設捲動對齊「當下代辦」第一張卡片至中央焦點區
+      if (scrollToCurrent) {
+        requestAnimationFrame(() => {
+          const firstCurrentCard = listInner.querySelector('.task-card[data-status="current"]');
+          if (firstCurrentCard && viewport.scrollHeight > viewport.clientHeight) {
+            const targetScroll =
+              firstCurrentCard.offsetTop - viewport.clientHeight / 2 + firstCurrentCard.offsetHeight / 2;
+            viewport.scrollTop = Math.max(0, targetScroll);
+          }
+        });
+      }
     }
 
-    function updateHeaderAndProgress() {
+    function updateProgressUI() {
       taskCountTitle.textContent = `待辦任務 (${tasks.length})`;
       const doneCount = historyStack.filter((h) => h.type === 'done').length;
       const pct = initialTotal === 0 ? 100 : Math.round((doneCount / initialTotal) * 100);
@@ -997,113 +1183,151 @@
       if (idx === -1) return;
       const [removed] = tasks.splice(idx, 1);
       historyStack.push({ task: removed, index: idx, type });
-      renderTasks();
+      resetSwipeGuideState();
+      renderTasks(false);
     }
 
     undoBtn.addEventListener('click', () => {
       if (historyStack.length === 0) return;
       const last = historyStack.pop();
       tasks.splice(last.index, 0, last.task);
-      renderTasks();
+      renderTasks(false);
     });
 
-    toggleDatasetBtn.addEventListener('click', () => {
-      isFullMode = !isFullMode;
-      const source = isFullMode ? FULL_TASKS : TWO_TASKS;
-      initialTotal = source.length;
-      tasks = structuredClone(source);
-      historyStack = [];
-      toggleDatasetBtn.textContent = isFullMode
-        ? '切換範例（目前：完整分組 6 筆）'
-        : '切換範例（目前：精簡 2 筆）';
-      renderTasks();
-    });
+    function resetSwipeGuideState() {
+      swipeGuide.classList.remove('swiping-left', 'swiping-right', 'is-ready');
+    }
 
-    // 卡片左右滑動手勢（右滑完成 / 左滑略過）
-    function attachHorizontalSwipe(card, taskId) {
+    /* ============================================================
+       卡片左右滑動（支援觸控 + 滑鼠拖曳）與下方提示膠囊動態置中放大
+       ============================================================ */
+    function attachCardSwipe(card, taskId) {
       let startX = 0;
       let startY = 0;
       let currentX = 0;
-      let isDragging = false;
-      let lockAxis = null; // 'x' | 'y'
+      let isPointerDown = false;
+      let swipeAxis = null; // 'x' | 'y'
+      const TRIGGER_THRESHOLD = 105;
 
-      const onStart = (x, y) => {
+      const handleStart = (x, y) => {
         startX = x;
         startY = y;
         currentX = 0;
-        isDragging = true;
-        lockAxis = null;
+        isPointerDown = true;
+        swipeAxis = null;
       };
 
-      const onMove = (x, y) => {
-        if (!isDragging) return;
+      const handleMove = (x, y) => {
+        if (!isPointerDown) return;
         const dx = x - startX;
         const dy = y - startY;
 
-        if (!lockAxis && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
-          lockAxis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-          if (lockAxis === 'x') {
+        if (!swipeAxis && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+          swipeAxis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+          if (swipeAxis === 'x') {
             card.dataset.swiping = 'true';
+            card.dataset.justDragged = 'true';
+            // 強制讓被滑動的卡片成為下方提示的對齊目標
+            if (window.fisheyeWave) {
+              window.fisheyeWave.pinnedCard = card;
+            }
           }
         }
 
-        if (lockAxis === 'x') {
+        if (swipeAxis === 'x') {
           currentX = dx;
-          const rotate = Math.max(-4, Math.min(4, dx * 0.02));
+          const rotate = Math.max(-3.5, Math.min(3.5, dx * 0.018));
           card.style.transform = `translate3d(${dx}px, 0, 0) scale(1.03) rotate(${rotate}deg)`;
-          card.style.opacity = Math.max(0.45, 1 - Math.abs(dx) / 360);
+          card.style.opacity = Math.max(0.55, 1 - Math.abs(dx) / 380);
+
+          // 依據滑動方向更新任務正下方膠囊（隱藏另一側、將對應說明移至正下方置中並略微放大）
+          if (dx > 12) {
+            swipeGuide.classList.add('swiping-right');
+            swipeGuide.classList.remove('swiping-left');
+            swipeGuide.classList.toggle('is-ready', dx >= TRIGGER_THRESHOLD);
+          } else if (dx < -12) {
+            swipeGuide.classList.add('swiping-left');
+            swipeGuide.classList.remove('swiping-right');
+            swipeGuide.classList.toggle('is-ready', dx <= -TRIGGER_THRESHOLD);
+          } else {
+            resetSwipeGuideState();
+          }
         }
       };
 
-      const onEnd = () => {
-        if (!isDragging) return;
-        isDragging = false;
+      const handleEnd = () => {
+        if (!isPointerDown) return;
+        isPointerDown = false;
 
-        if (lockAxis === 'x') {
+        if (swipeAxis === 'x') {
           card.dataset.swiping = 'false';
-          card.dataset.justSwiped = 'true';
-          setTimeout(() => { card.dataset.justSwiped = 'false'; }, 120);
+          if (window.fisheyeWave) {
+            window.fisheyeWave.pinnedCard = null;
+          }
+          setTimeout(() => { card.dataset.justDragged = 'false'; }, 120);
 
-          if (currentX > 110) {
+          if (currentX >= TRIGGER_THRESHOLD) {
             completeOrSkipTask(taskId, 'done');
             return;
-          } else if (currentX < -110) {
+          } else if (currentX <= -TRIGGER_THRESHOLD) {
             completeOrSkipTask(taskId, 'skip');
             return;
           }
         }
-        lockAxis = null;
+
+        resetSwipeGuideState();
+        swipeAxis = null;
       };
 
+      // 觸控事件
       card.addEventListener('touchstart', (e) => {
         const t = e.touches[0];
-        onStart(t.clientX, t.clientY);
+        handleStart(t.clientX, t.clientY);
       }, { passive: true });
 
       card.addEventListener('touchmove', (e) => {
         const t = e.touches[0];
-        onMove(t.clientX, t.clientY);
+        handleMove(t.clientX, t.clientY);
       }, { passive: true });
 
-      card.addEventListener('touchend', onEnd);
+      card.addEventListener('touchend', handleEnd);
+      card.addEventListener('touchcancel', handleEnd);
+
+      // 滑鼠拖曳支援（方便桌機直接測試左右滑動提示效果）
+      card.addEventListener('mousedown', (e) => {
+        if (e.button !== 0 || e.target.closest('button')) return;
+        handleStart(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isPointerDown) return;
+        handleMove(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!isPointerDown) return;
+        handleEnd();
+      });
     }
 
-    // SOP 指引彈窗
+    /* ============================================================
+       SOP 指引彈窗
+       ============================================================ */
     const sopModal = document.getElementById('sopModal');
-    const modalTaskTitle = document.getElementById('modalTaskTitle');
-    const modalMeta = document.getElementById('modalMeta');
-    const modalSteps = document.getElementById('modalSteps');
+    const sopModalTitle = document.getElementById('sopModalTitle');
+    const sopModalMeta = document.getElementById('sopModalMeta');
+    const sopModalSteps = document.getElementById('sopModalSteps');
 
     function openSopModal(task) {
-      currentModalTaskId = task.id;
-      modalTaskTitle.textContent = `📌 ${task.title}`;
-      const groupObj = STATUS_GROUPS.find((g) => g.key === task.status);
-      modalMeta.textContent = `時段：${task.time} ｜ 狀態：${groupObj ? groupObj.label : ''} ｜ ${task.sopCount}`;
-      modalSteps.innerHTML = task.steps.map((s) => `<li>${s}</li>`).join('');
+      activeModalTaskId = task.id;
+      const group = STATUS_GROUPS.find((g) => g.key === task.status);
+      sopModalTitle.textContent = `📌 ${task.title}`;
+      sopModalMeta.textContent = `時段：${task.time} ｜ 分類：${group ? group.label : ''}`;
+      sopModalSteps.innerHTML = task.steps.map((s) => `<li>${s}</li>`).join('');
       sopModal.classList.add('is-open');
     }
 
-    document.getElementById('closeModalBtn').addEventListener('click', () => {
+    document.getElementById('closeSopBtn').addEventListener('click', () => {
       sopModal.classList.remove('is-open');
     });
 
@@ -1111,15 +1335,140 @@
       if (e.target === sopModal) sopModal.classList.remove('is-open');
     });
 
-    document.getElementById('modalDoneBtn').addEventListener('click', () => {
-      if (currentModalTaskId) {
-        completeOrSkipTask(currentModalTaskId, 'done');
-      }
+    document.getElementById('sopDoneBtn').addEventListener('click', () => {
+      if (activeModalTaskId) completeOrSkipTask(activeModalTaskId, 'done');
+      sopModal.classList.remove('is-open');
+    });
+
+    document.getElementById('sopSkipBtn').addEventListener('click', () => {
+      if (activeModalTaskId) completeOrSkipTask(activeModalTaskId, 'skip');
       sopModal.classList.remove('is-open');
     });
 
     /* ============================================================
-       Dock 放大鏡式「觸控／游標魚眼波浪」 + 聚焦任務下方閃動箭頭追蹤器
+       管理排班彈窗（班別切換 + 增修刪除任務）
+       ============================================================ */
+    const manageModal = document.getElementById('manageModal');
+    const manageTaskList = document.getElementById('manageTaskList');
+    const shiftDisplayText = document.getElementById('shiftDisplayText');
+
+    function openManageModal() {
+      renderManageList();
+      manageModal.classList.add('is-open');
+    }
+
+    document.getElementById('manageBtn').addEventListener('click', openManageModal);
+    document.getElementById('shiftPillBtn').addEventListener('click', openManageModal);
+    document.getElementById('closeManageBtn').addEventListener('click', () => {
+      manageModal.classList.remove('is-open');
+    });
+
+    manageModal.addEventListener('click', (e) => {
+      if (e.target === manageModal) manageModal.classList.remove('is-open');
+    });
+
+    document.querySelectorAll('#shiftChips .shift-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#shiftChips .shift-chip').forEach((c) => c.classList.remove('is-active'));
+        chip.classList.add('is-active');
+        shiftDisplayText.textContent = `${chip.dataset.shift} ▼`;
+      });
+    });
+
+    document.getElementById('addTaskSubmitBtn').addEventListener('click', () => {
+      const titleInput = document.getElementById('newTaskTitle');
+      const timeInput = document.getElementById('newTaskTime');
+      const statusSelect = document.getElementById('newTaskStatus');
+      const stepsInput = document.getElementById('newTaskSteps');
+      const cloudCheck = document.getElementById('newTaskCloud');
+
+      const title = titleInput.value.trim();
+      if (!title) {
+        titleInput.focus();
+        return;
+      }
+
+      const rawSteps = stepsInput.value.trim();
+      const steps = rawSteps
+        ? rawSteps.split(/[、,，
+]+/).map((s) => s.trim()).filter(Boolean)
+        : ['確認任務執行細節', '完成後回報登記'];
+
+      tasks.push({
+        id: 't_' + Date.now(),
+        status: statusSelect.value,
+        time: timeInput.value.trim() || '彈性',
+        title,
+        hasCloud: cloudCheck.checked,
+        steps
+      });
+      initialTotal += 1;
+
+      titleInput.value = '';
+      stepsInput.value = '';
+      cloudCheck.checked = false;
+      renderTasks(false);
+    });
+
+    document.getElementById('loadPreset6Btn').addEventListener('click', () => {
+      tasks = structuredClone(PRESET_FULL);
+      initialTotal = tasks.length;
+      historyStack = [];
+      renderTasks(true);
+    });
+
+    document.getElementById('loadPreset2Btn').addEventListener('click', () => {
+      tasks = structuredClone(PRESET_SHORT);
+      initialTotal = tasks.length;
+      historyStack = [];
+      renderTasks(false);
+    });
+
+    function renderManageList() {
+      if (!manageTaskList) return;
+      if (tasks.length === 0) {
+        manageTaskList.innerHTML = `<div style="text-align:center;padding:16px;color:#7d6f60;font-size:13px;">目前無待辦項目</div>`;
+        return;
+      }
+
+      manageTaskList.innerHTML = '';
+      tasks.forEach((task) => {
+        const group = STATUS_GROUPS.find((g) => g.key === task.status);
+        const row = document.createElement('div');
+        row.className = 'manage-task-item';
+        row.innerHTML = `
+          <div class="manage-task-info">
+            <span class="mini-tag ${task.status}">${group ? group.label : ''}</span>
+            <span style="font-weight:700;color:#7d6f60;">${task.time}</span>
+            <span style="font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${task.title}</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <select class="select-field" style="padding:3px 6px;font-size:12px;width:auto;" data-role="change-status">
+              <option value="overdue" ${task.status === 'overdue' ? 'selected' : ''}>已過時提醒</option>
+              <option value="current" ${task.status === 'current' ? 'selected' : ''}>當下代辦</option>
+              <option value="upcoming" ${task.status === 'upcoming' ? 'selected' : ''}>未開始／彈性／預覽</option>
+            </select>
+            <button class="card-btn btn-skip" style="padding:3px 9px;font-size:12px;" data-role="delete-task">刪除</button>
+          </div>
+        `;
+
+        row.querySelector('[data-role="change-status"]').addEventListener('change', (e) => {
+          task.status = e.target.value;
+          renderTasks(false);
+        });
+
+        row.querySelector('[data-role="delete-task"]').addEventListener('click', () => {
+          tasks = tasks.filter((t) => t.id !== task.id);
+          initialTotal = Math.max(tasks.length, initialTotal - 1);
+          renderTasks(false);
+        });
+
+        manageTaskList.appendChild(row);
+      });
+    }
+
+    /* ============================================================
+       Dock 放大鏡式「觸控／游標魚眼波浪」 + 聚焦任務下方提示追蹤器
        ============================================================ */
     class DockFisheyeWave {
       constructor(viewportEl, wrapperEl, guideEl, badgeEl) {
@@ -1135,6 +1484,7 @@
 
         this.isPointerActive = false;
         this.isHorizontalSwipeLocked = false;
+        this.pinnedCard = null;
         this.targetY = null;
         this.currentY = null;
         this.touchStart = { x: 0, y: 0 };
@@ -1151,9 +1501,8 @@
         this.currentY = rect.top + rect.height / 2;
         this.targetY = this.currentY;
 
-        // 滑鼠游標追蹤
         this.viewport.addEventListener('pointermove', (e) => {
-          if (e.pointerType === 'mouse') {
+          if (e.pointerType === 'mouse' && !this.pinnedCard) {
             this.isPointerActive = true;
             this.targetY = e.clientY;
             this.setBadgeMode('wave');
@@ -1167,7 +1516,6 @@
           }
         });
 
-        // 觸控追蹤
         this.viewport.addEventListener('touchstart', (e) => {
           const t = e.touches[0];
           this.touchStart = { x: t.clientX, y: t.clientY };
@@ -1182,7 +1530,7 @@
           const dx = Math.abs(t.clientX - this.touchStart.x);
           const dy = Math.abs(t.clientY - this.touchStart.y);
 
-          if (!this.isHorizontalSwipeLocked && dx > 10 && dx > dy) {
+          if (!this.isHorizontalSwipeLocked && dx > 8 && dx > dy) {
             this.isHorizontalSwipeLocked = true;
             return;
           }
@@ -1228,7 +1576,6 @@
 
         this.currentY += (this.targetY - this.currentY) * 0.18;
 
-        // 1. 對所有波浪元素（含分組標題與任務卡片）施加平滑波浪縮放與讓位
         this.waveItems.forEach((el) => {
           if (el.dataset.swiping === 'true') return;
 
@@ -1242,45 +1589,49 @@
           const maxS = isHeader ? 1.015 : this.maxScale;
           const minS = isHeader ? 0.98 : this.minScale;
           const scale = minS + (maxS - minS) * weight;
-          const opacity = isHeader ? (0.78 + 0.22 * weight) : (0.68 + 0.32 * weight);
-          const pushY = Math.sign(deltaY) * (1 - weight) * weight * this.pushStrength * 2.1;
+          const opacity = isHeader ? (0.8 + 0.2 * weight) : (0.7 + 0.3 * weight);
+          const pushY = Math.sign(deltaY) * (1 - weight) * weight * this.pushStrength * 2.0;
 
           el.style.transform = `translate3d(0, ${pushY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
           el.style.opacity = opacity.toFixed(3);
           el.style.zIndex = isHeader ? 5 : Math.round(weight * 25) + 6;
         });
 
-        // 2. 找出當前最聚焦的任務卡片
-        let closestCard = null;
+        let focusedCard = this.pinnedCard;
         let minCardDist = Infinity;
 
-        this.cards.forEach((card) => {
-          const cRect = card.getBoundingClientRect();
-          const cardCenterY = cRect.top + cRect.height / 2;
-          const dist = Math.abs(cardCenterY - this.currentY);
-          if (dist < minCardDist) {
-            minCardDist = dist;
-            closestCard = card;
-          }
-        });
+        if (!focusedCard) {
+          this.cards.forEach((card) => {
+            const cRect = card.getBoundingClientRect();
+            const cardCenterY = cRect.top + cRect.height / 2;
+            const dist = Math.abs(cardCenterY - this.currentY);
+            if (dist < minCardDist) {
+              minCardDist = dist;
+              focusedCard = card;
+            }
+          });
+        } else {
+          minCardDist = 0;
+        }
 
         this.cards.forEach((card) => {
-          card.classList.toggle('is-wave-focused', card === closestCard && minCardDist < this.sigma * 1.4);
+          card.classList.toggle('is-wave-focused', card === focusedCard && minCardDist < this.sigma * 1.45);
         });
 
-        // 3. 將「若隱若現的左右閃動箭頭」精準定位在當前聚焦任務的下方左右兩側
-        if (closestCard && this.cards.length > 0) {
+        // 將「左滑略過 / 右滑完成」膠囊定位在當前聚焦任務的正下方
+        if (focusedCard && this.cards.length > 0) {
           const wRect = this.wrapper.getBoundingClientRect();
-          const cRect = closestCard.getBoundingClientRect();
+          const cRect = focusedCard.getBoundingClientRect();
 
-          const relLeft = cRect.left - wRect.left;
-          const relBottom = cRect.bottom - wRect.top;
+          // 若正在水平拖曳，提示列保持水平基準對齊於原欄寬，方便提示在任務正下方置中放大
+          const listRect = listInner.getBoundingClientRect();
+          const guideLeft = listRect.left - wRect.left;
+          const guideTop = cRect.bottom - wRect.top + 5;
 
-          this.guide.style.width = `${cRect.width.toFixed(1)}px`;
-          this.guide.style.transform = `translate3d(${relLeft.toFixed(1)}px, ${(relBottom + 4).toFixed(1)}px, 0)`;
+          this.guide.style.width = `${listRect.width.toFixed(1)}px`;
+          this.guide.style.transform = `translate3d(${guideLeft.toFixed(1)}px, ${guideTop.toFixed(1)}px, 0)`;
 
-          // 若卡片捲出可視區外則淡出，在可視區內則顯示
-          const inView = cRect.bottom > wRect.top + 16 && cRect.top < wRect.bottom - 24;
+          const inView = cRect.bottom > wRect.top + 14 && cRect.top < wRect.bottom - 24;
           this.guide.classList.toggle('is-visible', inView);
         } else {
           this.guide.classList.remove('is-visible');
@@ -1290,14 +1641,13 @@
       }
     }
 
-    // 啟動初始化
     window.fisheyeWave = new DockFisheyeWave(
       viewport,
       wrapper,
       swipeGuide,
       document.getElementById('fisheyeBadge')
     );
-    renderTasks();
+    renderTasks(true);
   </script>
 </body>
 </html>
