@@ -271,31 +271,10 @@
       font-size: 12px;
       font-weight: 600;
       color: var(--ink-muted);
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.78);
       border: 1px dashed #d5cbb8;
-    }
-
-    .fisheye-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      border: 1px solid #d5cbb8;
-      background: #ffffff;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--ink-main);
-      box-shadow: 0 1px 4px rgba(92, 75, 59, 0.05);
-      transition: all 0.2s ease;
-    }
-
-    .fisheye-pill.is-wave {
-      border-color: #a78bfa;
-      background: #f6f2ff;
-      color: #5b36b8;
     }
 
     /* 任務清冊主容器（精緻柔和外框） */
@@ -558,7 +537,7 @@
     }
 
     /* ============================================================
-       聚焦任務正下方左右兩側膠囊提示（與附圖一致之精緻膠囊 + 滑動置中放大）
+       聚焦任務正下方左右兩側膠囊提示（滑動時對應方向置中並略微放大）
        ============================================================ */
     .focus-swipe-guide {
       position: absolute;
@@ -899,7 +878,6 @@
 
       <div class="section-tools">
         <span class="subtle-hint">點擊卡片看指引</span>
-        <div class="fisheye-pill" id="fisheyeBadge">🔍 魚眼聚焦中央項目</div>
       </div>
     </div>
 
@@ -976,7 +954,7 @@
 
       <!-- 現有任務管理與範例切換 -->
       <div class="manage-section" style="margin-bottom:0;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
           <span class="manage-label" style="margin:0;">目前清冊項目（可調整狀態或刪除）</span>
           <div style="display:flex;gap:6px;">
             <button class="nav-btn" id="loadPreset6Btn" style="padding:3px 10px;font-size:11.5px;">載入完整 6 筆範例</button>
@@ -1227,7 +1205,6 @@
           if (swipeAxis === 'x') {
             card.dataset.swiping = 'true';
             card.dataset.justDragged = 'true';
-            // 強制讓被滑動的卡片成為下方提示的對齊目標
             if (window.fisheyeWave) {
               window.fisheyeWave.pinnedCard = card;
             }
@@ -1279,7 +1256,6 @@
         swipeAxis = null;
       };
 
-      // 觸控事件
       card.addEventListener('touchstart', (e) => {
         const t = e.touches[0];
         handleStart(t.clientX, t.clientY);
@@ -1293,7 +1269,6 @@
       card.addEventListener('touchend', handleEnd);
       card.addEventListener('touchcancel', handleEnd);
 
-      // 滑鼠拖曳支援（方便桌機直接測試左右滑動提示效果）
       card.addEventListener('mousedown', (e) => {
         if (e.button !== 0 || e.target.closest('button')) return;
         handleStart(e.clientX, e.clientY);
@@ -1390,8 +1365,7 @@
 
       const rawSteps = stepsInput.value.trim();
       const steps = rawSteps
-        ? rawSteps.split(/[、,，
-]+/).map((s) => s.trim()).filter(Boolean)
+        ? rawSteps.split(/[、,，\n]+/).map((s) => s.trim()).filter(Boolean)
         : ['確認任務執行細節', '完成後回報登記'];
 
       tasks.push({
@@ -1471,11 +1445,10 @@
        Dock 放大鏡式「觸控／游標魚眼波浪」 + 聚焦任務下方提示追蹤器
        ============================================================ */
     class DockFisheyeWave {
-      constructor(viewportEl, wrapperEl, guideEl, badgeEl) {
+      constructor(viewportEl, wrapperEl, guideEl) {
         this.viewport = viewportEl;
         this.wrapper = wrapperEl;
         this.guide = guideEl;
-        this.badge = badgeEl;
 
         this.maxScale = 1.045;
         this.minScale = 0.945;
@@ -1505,14 +1478,12 @@
           if (e.pointerType === 'mouse' && !this.pinnedCard) {
             this.isPointerActive = true;
             this.targetY = e.clientY;
-            this.setBadgeMode('wave');
           }
         });
 
         this.viewport.addEventListener('pointerleave', (e) => {
           if (e.pointerType === 'mouse') {
             this.isPointerActive = false;
-            this.setBadgeMode('center');
           }
         });
 
@@ -1522,7 +1493,6 @@
           this.isHorizontalSwipeLocked = false;
           this.isPointerActive = true;
           this.targetY = t.clientY;
-          this.setBadgeMode('wave');
         }, { passive: true });
 
         this.viewport.addEventListener('touchmove', (e) => {
@@ -1542,7 +1512,6 @@
         this.viewport.addEventListener('touchend', () => {
           this.isPointerActive = false;
           this.isHorizontalSwipeLocked = false;
-          this.setBadgeMode('center');
         });
 
         this.animate = this.animate.bind(this);
@@ -1553,17 +1522,6 @@
         this.waveItems = Array.from(this.viewport.querySelectorAll('.wave-item'));
         this.cards = Array.from(this.viewport.querySelectorAll('.task-card'));
         this.viewport.classList.toggle('is-short-list', this.cards.length <= 3);
-      }
-
-      setBadgeMode(mode) {
-        if (!this.badge) return;
-        if (mode === 'wave') {
-          this.badge.textContent = '🌊 游標／觸控波浪追蹤';
-          this.badge.classList.add('is-wave');
-        } else {
-          this.badge.textContent = '🔍 魚眼聚焦中央項目';
-          this.badge.classList.remove('is-wave');
-        }
       }
 
       animate() {
@@ -1623,7 +1581,6 @@
           const wRect = this.wrapper.getBoundingClientRect();
           const cRect = focusedCard.getBoundingClientRect();
 
-          // 若正在水平拖曳，提示列保持水平基準對齊於原欄寬，方便提示在任務正下方置中放大
           const listRect = listInner.getBoundingClientRect();
           const guideLeft = listRect.left - wRect.left;
           const guideTop = cRect.bottom - wRect.top + 5;
@@ -1641,12 +1598,7 @@
       }
     }
 
-    window.fisheyeWave = new DockFisheyeWave(
-      viewport,
-      wrapper,
-      swipeGuide,
-      document.getElementById('fisheyeBadge')
-    );
+    window.fisheyeWave = new DockFisheyeWave(viewport, wrapper, swipeGuide);
     renderTasks(true);
   </script>
 </body>
