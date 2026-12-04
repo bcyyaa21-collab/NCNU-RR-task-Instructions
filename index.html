@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>國立暨南國際大學 資源教室｜工讀生任務管理與指引系統</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&family=Klee+One:wght@600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* 藍色水墨前台配色 */
+      --ink-blue-dark: #254159;
+      --ink-blue-mid: #4a7896;
+      --ink-blue-light: #e6f2f8;
+      --ink-blue-border: #b8d4e3;
+      --ink-bg: #f4f8fb;
+      
+      /* 任務狀態三色 */
+      --card-gold-bg: #fffbeb;
+      --card-gold-border: #f59e0b;
+      --card-gold-badge: #fef3c7;
+      --card-gold-text: #b45309;
+
+      --card-purple-bg: #faf5ff;
+      --card-purple-border: #a855f7;
+      --card-purple-badge: #f3e8ff;
+      --card-purple-text: #7e22ce;
+
+      --card-blue-bg: #f0f9ff;
+      --card-blue-border: #7dd3fc;
+      --card-blue-badge: #e0f2fe;
+      --card-blue-text: #0369a1;
+
+      /* 暖橘手繪後台配色 */
+      --admin-orange-main: #f39c38;
+      --admin-orange-dark: #c96b14;
+      --admin-orange-light: #fff7ed;
+      --admin-orange-border: #fed7aa;
+      --admin-cream: #fffdf9;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: var(--ink-bg);
+      color: #1e293b;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    body.admin-mode {
+      background-color: var(--admin-cream);
+    }
+
+    /* ================= 頂部半透明固定浮動窗口 ================= */
+    .sticky-hud {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(184, 212, 227, 0.7);
+      padding: 10px 16px;
+      box-shadow: 0 2px 12px rgba(37, 65, 89, 0.06);
+      transition: all 0.3s ease;
+    }
+
+    body.admin-mode .sticky-hud {
+      background: rgba(255, 247, 237, 0.9);
+      border-bottom: 1px solid var(--admin-orange-border);
+    }
+
+    .hud-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hud-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink-blue-dark);
+    }
+
+    .sync-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: #94a3b8;
+      display: inline-block;
+      transition: background-color 0.3s;
+    }
+    .sync-dot.online { background-color: #10b981; box-shadow: 0 0 6px #10b981; }
+    .sync-dot.syncing { background-color: #f59e0b; }
+
+    .hud-progress-wrap {
+      flex: 1;
+      min-width: 150px;
+      max-width: 260px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #2563eb);
+      border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .progress-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-blue-dark);
+      min-width: 38px;
+      text-align: right;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-mini {
+      border: 1px solid var(--ink-blue-border);
+      background: #fff;
+      color: var(--ink-blue-dark);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+    .btn-mini:hover:not(:disabled) {
+      background: var(--ink-blue-light);
+    }
+    .btn-mini:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .btn-mini.highlight-shift {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #b45309;
+      animation: pulse-border 2s infinite;
+    }
+
+    @keyframes pulse-border {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+      50% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0); }
+    }
+
+    /* ================= 主視覺橫幅（藍色水墨風格） ================= */
+    .hero-banner {
+      max-width: 860px;
+      margin: 14px auto 10px;
+      padding: 0 16px;
+    }
+
+    .ink-frame {
+      position: relative;
+      background: linear-gradient(135deg, #ffffff 0%, #f7fbfd 50%, #edf6fa 100%);
+      border-radius: 14px;
+      padding: 24px 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(37, 65, 89, 0.07);
+      text-align: center;
+    }
+
+    /* 酒精墨水暈染效果 */
+    .ink-blob-left {
+      position: absolute;
+      top: -30px;
+      left: -40px;
+      width: 210px;
+      height: 210px;
+      background: radial-gradient(circle at 40% 40%, rgba(125, 179, 204, 0.52), rgba(74, 120, 150, 0.25) 55%, transparent 72%);
+      border-radius: 48% 52% 63% 37% / 44% 58% 42% 56%;
+      filter: blur(2px);
+      pointer-events: none;
+    }
+
+    .ink-blob-right {
+      position: absolute;
+      bottom: -40px;
+      right: -35px;
+      width: 230px;
+      height: 220px;
+      background: radial-gradient(circle at 60% 60%, rgba(107, 168, 196, 0.55), rgba(45, 92, 122, 0.28) 55%, transparent 74%);
+      border-radius: 61% 39% 45% 55% / 53% 42% 58% 47%;
+      filter: blur(2px);
+      pointer-events: none;
+    }
+
+    .ink-inner-border {
+      position: relative;
+      z-index: 2;
+      border: 1px solid rgba(74, 120, 150, 0.45);
+      padding: 16px 12px;
+      border-radius: 4px;
+    }
+
+    .hero-uni {
+      font-family: 'Klee One', 'Noto Sans TC', serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.18em;
+      color: #3b5970;
+      margin: 0 0 4px;
+    }
+
+    .hero-title {
+      font-family: 'Klee One', 'Noto Sans TC', serif;
+      font-size: 2.15rem;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      color: var(--ink-blue-dark);
+      margin: 0 0 6px;
+      cursor: pointer;
+      user-select: none;
+      display: inline-block;
+    }
+
+    .hero-slogan {
+      font-size: 0.88rem;
+      letter-spacing: 0.22em;
+      color: #64748b;
+      margin: 0;
+    }
+    .hero-slogan span {
+      color: #f43f5e;
+    }
+
+    /* ================= 主容器 ================= */
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 8px 16px 60px;
+    }
+
+    /* 上一班交班提醒卡片 */
+    .handover-alert {
+      background: linear-gradient(to right, #fffbeb, #fef3c7);
+      border: 1.5px solid #f59e0b;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.12);
+    }
+
+    .handover-alert-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: #92400e;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    .handover-alert-body {
+      font-size: 0.92rem;
+      color: #78350f;
+      white-space: pre-wrap;
+    }
+
+    /* 顏色圖例與滑動提示 */
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid var(--ink-blue-border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      font-size: 0.8rem;
+      color: #475569;
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+    .dot-gold { width: 10px; height: 10px; border-radius: 3px; background: #f59e0b; }
+    .dot-purple { width: 10px; height: 10px; border-radius: 3px; background: #a855f7; }
+    .dot-blue { width: 10px; height: 10px; border-radius: 3px; background: #38bdf8; }
+
+    /* ================= 任務卡片與左右滑動容器 ================= */
+    .section-heading {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink-blue-dark);
+      margin: 16px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .swipe-wrapper {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .swipe-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+      border-radius: 12px;
+    }
+
+    .swipe-bg-left {
+      background: #10b981; /* 右滑出現綠色完成 */
+      justify-content: flex-start;
+    }
+
+    .swipe-bg-right {
+      background: #64748b; /* 左滑出現灰色略過 */
+      justify-content: flex-end;
+    }
+
+    .task-card {
+      position: relative;
+      z-index: 2;
+      border-radius: 12px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--card-blue-border);
+      background-color: var(--card-blue-bg);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      touch-action: pan-y;
+    }
+
+    .task-card.dragging {
+      transition: none;
+    }
+
+    /* 三色時段狀態 */
+    .task-card.state-gold {
+      background-color: var(--card-gold-bg);
+      border-color: var(--card-gold-border);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.14);
+    }
+
+    .task-card.state-purple {
+      background-color: var(--card-purple-bg);
+      border-color: var(--card-purple-border);
+    }
+
+    .task-card.state-blue {
+      background-color: var(--card-blue-bg);
+      border-color: var(--card-blue-border);
+    }
+
+    .task-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .time-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .state-gold .time-badge { background: var(--card-gold-badge); color: var(--card-gold-text); }
+    .state-purple .time-badge { background: var(--card-purple-badge); color: var(--card-purple-text); }
+    .state-blue .time-badge { background: var(--card-blue-badge); color: var(--card-blue-text); }
+
+    .guide-tag {
+      font-size: 0.74rem;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: #475569;
+      padding: 1px 7px;
+      border-radius: 6px;
+    }
+
+    .task-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0 0 2px;
+    }
+
+    .task-summary {
+      font-size: 0.85rem;
+      color: #475569;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 電腦滑鼠雙軌快捷按鈕 */
+    .task-quick-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-quick {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .btn-quick:hover { transform: scale(1.05); }
+    .btn-done { background: #10b981; color: #fff; }
+    .btn-skip { background: #cbd5e1; color: #334155; }
+
+    /* 已完成 / 已略過清單 */
+    .completed-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      opacity: 0.82;
+    }
+
+    .completed-card .task-title {
+      font-size: 0.95rem;
+      text-decoration: line-through;
+      color: #64748b;
+    }
+
+    .status-stamp {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .stamp-done { background: #d1fae5; color: #065f46; }
+    .stamp-skip { background: #f1f5f9; color: #475569; }
+
+    /* ================= 交班留言板 ================= */
+    .handover-box {
+      margin-top: 24px;
+      background: #fff;
+      border: 1.5px solid var(--ink-blue-border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(37, 65, 89, 0.04);
+    }
+
+    .handover-box h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      color: var(--ink-blue-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .handover-textarea {
+      width: 100%;
+      min-height: 76px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+    .handover-textarea:focus {
+      outline: none;
+      border-color: var(--ink-blue-mid);
+    }
+
+    .btn-primary-blue {
+      background: var(--ink-blue-dark);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .btn-primary-blue:hover {
+      background: #1a3042;
+    }
+
+    /* ================= 任務指引 Modal（藍色系 + 多層 SOP） ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      background: #fff;
+      width: 100%;
+      max-width: 620px;
+      max-height: 88vh;
+      border-radius: 16px;
+      border: 2px solid var(--ink-blue-mid);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, var(--ink-blue-dark), var(--ink-blue-mid));
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .btn-close-modal {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .modal-breadcrumb {
+      background: var(--ink-blue-light);
+      padding: 8px 18px;
+      font-size: 0.84rem;
+      color: var(--ink-blue-dark);
+      border-bottom: 1px solid var(--ink-blue-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .guide-desc {
+      font-size: 0.96rem;
+      color: #1e293b;
+      white-space: pre-wrap;
+      margin: 0 0 14px;
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 10px;
+      border-left: 4px solid var(--ink-blue-mid);
+    }
+
+    .guide-image-box {
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .guide-image-box img {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      cursor: zoom-in;
+    }
+
+    .guide-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eff6ff;
+      border: 1.5px solid #3b82f6;
+      color: #1d4ed8;
+      padding: 10px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+    }
+    .guide-link-btn:hover {
+      background: #dbeafe;
+    }
+
+    .sop-list-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink-blue-dark);
+      margin: 10px 0 8px;
+    }
+
+    .sop-step-item {
+      border: 1px solid var(--ink-blue-border);
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .sop-step-item:hover {
+      background: var(--ink-blue-light);
+    }
+
+    .sop-step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--ink-blue-dark);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+
+    /* ================= 暖橘手繪管理後台 ================= */
+    .admin-container {
+      display: none;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px 16px 80px;
+    }
+
+    body.admin-mode .frontend-view { display: none; }
+    body.admin-mode .admin-container { display: block; }
+
+    .admin-header-card {
+      background: linear-gradient(135deg, #fff7ed, #ffedd5);
+      border: 2px solid var(--admin-orange-main);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .rr-badge-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* 手繪暖橘 RR NCNU 徽章 SVG */
+    .rr-logo-svg {
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+    }
+
+    .admin-title-group h2 {
+      margin: 0 0 4px;
+      color: var(--admin-orange-dark);
+      font-family: 'Zen Maru Gothic', sans-serif;
+      font-size: 1.35rem;
+    }
+    .admin-title-group p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: #9a3412;
+    }
+
+    .admin-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-orange {
+      background: var(--admin-orange-main);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-orange:hover { background: var(--admin-orange-dark); }
+
+    .btn-orange-outline {
+      background: #fff;
+      color: var(--admin-orange-dark);
+      border: 1.5px solid var(--admin-orange-main);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .btn-orange-outline:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid var(--admin-orange-border);
+      padding-bottom: 8px;
+    }
+
+    .admin-tab {
+      background: #fff;
+      border: 1.5px solid var(--admin-orange-border);
+      color: #9a3412;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .admin-tab.active {
+      background: var(--admin-orange-main);
+      color: #fff;
+      border-color: var(--admin-orange-main);
+    }
+
+    .admin-panel {
+      display: none;
+      background: #fff;
+      border: 1.5px solid var(--admin-orange-border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .admin-panel.active { display: block; }
+
+    /* 時段排班矩陣表 */
+    .schedule-table-wrap {
+      overflow-x: auto;
+    }
+    .schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      min-width: 640px;
+    }
+    .schedule-table th, .schedule-table td {
+      border: 1px solid #fed7aa;
+      padding: 8px;
+      text-align: center;
+    }
+    .schedule-table th {
+      background: #fff7ed;
+      color: #9a3412;
+    }
+    .schedule-table td:first-child {
+      text-align: left;
+      font-weight: 700;
+      background: #fffdf9;
+    }
+
+    /* 後台任務模組編輯卡片 */
+    .module-card {
+      border: 1.5px solid #fed7aa;
+      background: #fffdf9;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #9a3412;
+      margin-bottom: 4px;
+    }
+    .form-field input, .form-field textarea, .form-field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #fdba74;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .sub-sop-editor {
+      background: #fff7ed;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 8px;
+      border: 1px dashed #fb923c;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- ================= 上方半透明固定浮動窗口 ================= -->
+  <header class="sticky-hud">
+    <div class="hud-inner">
+      <div class="hud-status">
+        <span id="syncDot" class="sync-dot" title="雲端同步狀態"></span>
+        <span id="hudShiftLabel">載入時段中...</span>
+        <span id="hudClock" style="font-variant-numeric: tabular-nums; color: #475569;">--:--</span>
+      </div>
+
+      <div class="hud-progress-wrap frontend-only-hud" id="hudProgressGroup">
+        <div class="progress-track">
+          <div id="hudProgressBar" class="progress-fill"></div>
+        </div>
+        <span id="hudProgressText" class="progress-label">0%</span>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btnUndoSwipe" class="btn-mini" onclick="undoLastSwipe()" disabled title="復原上一步滑動">↩ 復原</button>
+        <button id="btnSwitchLatest" class="btn-mini" onclick="switchToCurrentRealShift()" style="display:none;">切換至最新時段</button>
+        <button id="btnToggleAdmin" class="btn-mini" onclick="toggleAdminMode()" style="border-color:#fdba74; color:#c96b14;">⚙ 管理排班</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= 藍色水墨前台視圖 ================= -->
+  <main class="frontend-view">
+    <section class="hero-banner">
+      <div class="ink-frame">
+        <div class="ink-blob-left"></div>
+        <div class="ink-blob-right"></div>
+        <div class="ink-inner-border">
+          <p class="hero-uni">國立暨南國際大學</p>
+          <h1 id="heroTitle" class="hero-title" title="連點3下亦可切換管理後台">資源教室</h1>
+          <p class="hero-slogan">用心陪伴，有 <span>❤</span> 無礙</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <!-- 上一班交班留言自動顯示區 -->
+      <div id="prevHandoverCard" class="handover-alert" style="display:none;">
+        <div class="handover-alert-header">
+          <span id="prevHandoverTitle">📌 來自上一班的交班提醒</span>
+          <button class="btn-mini" onclick="dismissHandoverBanner()" style="font-size:0.75rem;">已讀收合</button>
+        </div>
+        <div id="prevHandoverContent" class="handover-alert-body"></div>
+      </div>
+
+      <!-- 狀態圖例與操作提示 -->
+      <div class="legend-bar">
+        <div class="legend-items">
+          <span class="legend-pill"><i class="dot-gold"></i> 黃金時段（前後20分）</span>
+          <span class="legend-pill"><i class="dot-purple"></i> 已過時提醒</span>
+          <span class="legend-pill"><i class="dot-blue"></i> 未開始／彈性</span>
+        </div>
+        <span>👉 右滑完成 ｜ 👈 左滑略過 ｜ 點擊看指引</span>
+      </div>
+
+      <!-- 待辦任務清冊 -->
+      <div class="section-heading">
+        <span>📋 本時段待辦任務（<span id="pendingCount">0</span>）</span>
+        <select id="manualShiftSelect" class="btn-mini" onchange="manualSelectShift(this.value)" title="檢視其他時段">
+          <option value="Mon_AM">週一 上午 (09:00-13:00)</option>
+          <option value="Mon_PM">週一 下午 (13:00-17:00)</option>
+          <option value="Tue_AM">週二 上午 (09:00-13:00)</option>
+          <option value="Tue_PM">週二 下午 (13:00-17:00)</option>
+          <option value="Wed_AM">週三 上午 (09:00-13:00)</option>
+          <option value="Wed_PM">週三 下午 (13:00-17:00)</option>
+          <option value="Thu_AM">週四 上午 (09:00-13:00)</option>
+          <option value="Thu_PM">週四 下午 (13:00-17:00)</option>
+          <option value="Fri_AM">週五 上午 (09:00-13:00)</option>
+          <option value="Fri_PM">週五 下午 (13:00-17:00)</option>
+        </select>
+      </div>
+      <div id="pendingTaskList" class="task-list"></div>
+
+      <!-- 已處理清單 -->
+      <div id="completedSection" style="display:none; margin-top: 22px;">
+        <div class="section-heading">
+          <span>✅ 本時段已處理紀錄（<span id="completedCount">0</span>）</span>
+        </div>
+        <div id="completedTaskList" class="task-list"></div>
+      </div>
+
+      <!-- 交班留言板 -->
+      <section class="handover-box">
+        <h3>📝 給下一班工讀生的交班留言</h3>
+        <p style="font-size:0.82rem; color:#64748b; margin:0 0 8px;">送出後將即時同步至雲端，下一位工讀生開啟頁面時會自動顯示提醒（紀錄保留 30 天後自動清理）。</p>
+        <textarea id="handoverInput" class="handover-textarea" placeholder="例如：綠色公文袋已送至行政大樓，但承辦人外出，下午請再確認簽收狀況..."></textarea>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span id="handoverSavedStatus" style="font-size:0.8rem; color:#059669;"></span>
+          <button class="btn-primary-blue" onclick="submitHandoverNote()">送出交班留言</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ================= 任務指引與多層級 SOP 彈窗 ================= -->
+  <div id="guideModal" class="modal-backdrop" onclick="closeGuideModalOnBackdrop(event)">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="modalTitle">任務指引</h3>
+        <button class="btn-close-modal" onclick="closeGuideModal()">✕</button>
+      </div>
+      <div id="modalBreadcrumb" class="modal-breadcrumb" style="display:none;">
+        <span id="breadcrumbText">主任務 > 步驟 1</span>
+        <button class="btn-mini" onclick="popGuideLevel()">⬅ 返回上一層</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ================= 暖橘手繪管理後台 ================= -->
+  <section class="admin-container">
+    <div class="admin-header-card">
+      <div class="rr-badge-wrap">
+        <!-- 還原暖橘手繪 RR NCNU 圓形徽章 -->
+        <svg class="rr-logo-svg" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="54" fill="#fffdf7" stroke="#f5b041" stroke-width="11"/>
+          <path id="curveTop" d="M 22,60 A 38,38 0 1,1 98,60" fill="none"/>
+          <text font-size="11.5" font-weight="bold" fill="#fffdf7" font-family="Zen Maru Gothic, sans-serif" letter-spacing="1.5">
+            <textPath href="#curveTop" startOffset="50%" text-anchor="middle">RESOURCE ROOM</textPath>
+          </text>
+          <text x="60" y="64" text-anchor="middle" font-size="28" font-weight="bold" fill="#3e2723" font-family="Zen Maru Gothic, sans-serif" letter-spacing="3">RR</text>
+          <text x="60" y="82" text-anchor="middle" font-size="13" font-weight="bold" fill="#3e2723" font-family="Zen Maru Gothic, sans-serif" letter-spacing="1">NCNU</text>
+          <!-- 裝飾小花與拼圖 -->
+          <circle cx="16" cy="62" r="5" fill="#fff" stroke="#d97706" stroke-width="1.2"/>
+          <circle cx="104" cy="52" r="5" fill="#fff" stroke="#d97706" stroke-width="1.2"/>
+          <rect x="26" y="86" width="9" height="9" rx="2" fill="#84a98c" stroke="#3e2723" stroke-width="1"/>
+          <rect x="34" y="80" width="9" height="9" rx="2" fill="#e07a5f" stroke="#3e2723" stroke-width="1"/>
+          <circle cx="92" cy="86" r="6" fill="#fbcfe8" stroke="#3e2723" stroke-width="1"/>
+        </svg>
+        <div class="admin-title-group">
+          <h2>資源教室任務管理後台</h2>
+          <p id="adminSyncHint">雲端即時同步已啟用｜修改將自動儲存至 Firebase</p>
+        </div>
+      </div>
+
+      <div class="admin-toolbar">
+        <button id="btnAdminUndo" class="btn-orange-outline" onclick="adminUndo()" disabled>↩ 復原上一步</button>
+        <button class="btn-orange" onclick="saveConfigToCloud()">☁️ 立即同步儲存</button>
+        <button class="btn-orange-outline" onclick="toggleAdminMode()">返回前台</button>
+      </div>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="switchAdminTab(0)">1. 共用任務模組與 SOP</button>
+      <button class="admin-tab" onclick="switchAdminTab(1)">2. 10 時段任務排班表</button>
+      <button class="admin-tab" onclick="switchAdminTab(2)">3. 雲端連線與備份</button>
+    </div>
+
+    <!-- 分頁 1：任務模組與 SOP 編輯 -->
+    <div id="adminPanel0" class="admin-panel active">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong style="color:#9a3412;">建立共用任務模組（例如打掃、送公文），可重複指派到不同時段</strong>
+        <button class="btn-orange" onclick="addNewTaskModule()">＋ 新增任務模組</button>
+      </div>
+      <div id="moduleEditorList"></div>
+    </div>
+
+    <!-- 分頁 2：10 時段排班 -->
+    <div id="adminPanel1" class="admin-panel">
+      <p style="font-size:0.88rem; color:#9a3412; margin-top:0;">勾選各時段需顯示的任務（上午 09:00–13:00、下午 13:00–17:00，週一至週五共 10 時段）：</p>
+      <div class="schedule-table-wrap">
+        <table class="schedule-table" id="scheduleTable"></table>
+      </div>
+    </div>
+
+    <!-- 分頁 3：Firebase 連線與匯出備份 -->
+    <div id="adminPanel2" class="admin-panel">
+      <div class="form-field" style="margin-bottom:14px;">
+        <label>Firebase Realtime Database 網址</label>
+        <input type="text" id="firebaseUrlInput" value="https://ncnu-rr-tast-instructions-default-rtdb.asia-southeast1.firebasedatabase.app/" />
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px;">
+        <button class="btn-orange" onclick="testAndSaveFirebaseUrl()">測試連線並推送目前設定</button>
+        <button class="btn-orange-outline" onclick="exportStandaloneHtml()">下載備份版 index.html</button>
+      </div>
+      <p id="firebaseStatusMsg" style="font-size:0.86rem; color:#059669; margin-top:10px;"></p>
+    </div>
+  </section>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- 預設系統資料（首次啟動時自動寫入雲端） -->
+  <script id="default-config-json" type="application/json">
+  {
+    "firebaseUrl": "https://ncnu-rr-tast-instructions-default-rtdb.asia-southeast1.firebasedatabase.app/",
+    "tasks": [
+      {
+        "id": "task_mail",
+        "title": "公文遞送與交換",
+        "targetTime": "10:30",
+        "summary": "確認公文袋無缺漏，依 SOP 路線送至行政大樓文書組",
+        "desc": "請先確認桌面『待送公文籃』是否有需要急件親送或例行交換的公文。\n送達後請務必請承辦單位在簽收本上蓋章或簽名。",
+        "imageUrl": "",
+        "linkUrl": "https://drive.google.com",
+        "linkText": "開啟資源教室公文簽收表雲端資料夾",
+        "steps": [
+          {
+            "title": "1. 領取與確認綠色專用公文袋",
+            "desc": "從櫃檯左側第一格抽屜取出『資源教室專用綠色公文袋』，核對公文右上角單位名稱與附件份數是否齊全。",
+            "imageUrl": "",
+            "linkUrl": ""
+          },
+          {
+            "title": "2. 登記公文遞送登記簿",
+            "desc": "在黑色硬殼登記簿寫下日期、公文文號、受文單位與工讀生姓名。",
+            "imageUrl": "",
+            "linkUrl": ""
+          },
+          {
+            "title": "3. 租借公務腳踏車／機車前往行政大樓",
+            "desc": "鑰匙掛在後方白板右側掛勾，騎乘時請務必配戴安全帽並遵守校內速限。行政大樓文書組位於一樓右側。",
+            "imageUrl": "",
+            "linkUrl": ""
+          },
+          {
+            "title": "4. 確認簽收並歸還公文袋",
+            "desc": "請收件人於登記簿簽名，返回資源教室後將空公文袋放回原抽屜，鑰匙掛回白板。",
+            "imageUrl": "",
+            "linkUrl": ""
+          }
+        ]
+      },
+      {
+        "id": "task_clean",
+        "title": "環境整潔與輔具歸位",
+        "targetTime": "16:20",
+        "summary": "桌面擦拭、垃圾桶檢查、確認冷氣與電燈關閉",
+        "desc": "下班前 40 分鐘進行環境整理，維持資源教室舒適無礙的空間品質。",
+        "imageUrl": "",
+        "linkUrl": "",
+        "linkText": "",
+        "steps": [
+          {
+            "title": "1. 擦拭學生輔導桌與會談室桌面",
+            "desc": "使用藍色抹布噴灑稀釋酒精擦拭桌面，椅子靠攏歸位。",
+            "imageUrl": "",
+            "linkUrl": ""
+          },
+          {
+            "title": "2. 檢查垃圾桶與資源回收桶",
+            "desc": "若垃圾超過八分滿請打包並套上新垃圾袋，舊垃圾袋提至樓梯間集中區。",
+            "imageUrl": "",
+            "linkUrl": ""
+          },
+          {
+            "title": "3. 關閉冷氣、飲水機節電開關與門窗",
+            "desc": "離開前確認所有窗戶上鎖、冷氣遙控器放回壁掛架。",
+            "imageUrl": "",
+            "linkUrl": ""
+          }
+        ]
+      },
+      {
+        "id": "task_open",
+        "title": "開門巡檢與設備啟動",
+        "targetTime": "09:05",
+        "summary": "開啟大門、電腦、影印機暖機與確認當日預約表",
+        "desc": "早班到班第一件事，確保學生與輔導老師進來時設備皆可正常使用。",
+        "imageUrl": "",
+        "linkUrl": "https://calendar.google.com",
+        "linkText": "查看今日輔導室借用行事曆",
+        "steps": []
+      },
+      {
+        "id": "task_supply",
+        "title": "補充影印紙與文具耗材",
+        "targetTime": "",
+        "summary": "彈性任務：檢查 A4 影印紙存量與櫃檯簽字筆",
+        "desc": "若影印機紙匣低於一半，請從後方儲藏櫃補充 A4 紙張（放入前請先扇開紙張避免卡紙）。",
+        "imageUrl": "",
+        "linkUrl": "",
+        "linkText": "",
+        "steps": []
+      }
+    ],
+    "schedule": {
+      "Mon_AM": ["task_open", "task_mail", "task_supply"],
+      "Mon_PM": ["task_mail", "task_clean"],
+      "Tue_AM": ["task_open", "task_mail"],
+      "Tue_PM": ["task_mail", "task_supply", "task_clean"],
+      "Wed_AM": ["task_open", "task_mail"],
+      "Wed_PM": ["task_mail", "task_clean"],
+      "Thu_AM": ["task_open", "task_mail", "task_supply"],
+      "Thu_PM": ["task_mail", "task_clean"],
+      "Fri_AM": ["task_open", "task_mail"],
+      "Fri_PM": ["task_mail", "task_clean"]
+    }
+  }
+  </script>
+
+  <script>
+    /* ================= 核心狀態與常數 ================= */
+    const SHIFT_NAMES = {
+      Mon_AM: "週一 上午班 (09:00–13:00)",
+      Mon_PM: "週一 下午班 (13:00–17:00)",
+      Tue_AM: "週二 上午班 (09:00–13:00)",
+      Tue_PM: "週二 下午班 (13:00–17:00)",
+      Wed_AM: "週三 上午班 (09:00–13:00)",
+      Wed_PM: "週三 下午班 (13:00–17:00)",
+      Thu_AM: "週四 上午班 (09:00–13:00)",
+      Thu_PM: "週四 下午班 (13:00–17:00)",
+      Fri_AM: "週五 上午班 (09:00–13:00)",
+      Fri_PM: "週五 下午班 (13:00–17:00)"
+    };
+    const SHIFT_KEYS = Object.keys(SHIFT_NAMES);
+
+    let appConfig = JSON.parse(document.getElementById("default-config-json").textContent);
+    let shiftLogs = {};       // 格式: { "2026-12-04_Fri_PM": { completed: { taskId: { status, time } }, handover: { text, time } } }
+    let lockedDateStr = "";   // 載入頁面當下鎖定的日期 YYYY-MM-DD
+    let lockedShiftKey = "";  // 載入頁面當下鎖定的時段 如 Fri_PM
+    let swipeUndoStack = [];  // 工讀生滑動復原堆疊
+    let adminUndoStack = [];  // 管理者編輯復原堆疊
+    let guideNavStack = [];   // 指引彈窗多層導覽堆疊
+    let syncTimer = null;
+
+    /* ================= 初始化與時段偵測 ================= */
+    function getRealTimeShiftInfo() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const dateStr = `${yyyy}-${mm}-${dd}`;
+
+      const dayMap = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      let dayCode = dayMap[now.getDay()];
+      if (dayCode === "Sun" || dayCode === "Sat") dayCode = "Mon"; // 週末預設顯示週一方便檢視
+
+      const hour = now.getHours();
+      const period = hour < 13 ? "AM" : "PM";
+      return { dateStr, shiftKey: `${dayCode}_${period}` };
+    }
+
+    function formatNowHHMM() {
+      const now = new Date();
+      return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
+
+    async function initApp() {
+      const realInfo = getRealTimeShiftInfo();
+      lockedDateStr = realInfo.dateStr;
+      lockedShiftKey = realInfo.shiftKey;
+      document.getElementById("manualShiftSelect").value = lockedShiftKey;
+
+      // 先讀取本機快取以求秒開
+      const localCfg = localStorage.getItem("ncnu_rr_config");
+      if (localCfg) {
+        try { appConfig = JSON.parse(localCfg); } catch (e) {}
+      }
+      const localLogs = localStorage.getItem("ncnu_rr_logs");
+      if (localLogs) {
+        try { shiftLogs = JSON.parse(localLogs); } catch (e) {}
+      }
+
+      cleanOldLogsOver30Days();
+      renderAll();
+
+      // 連線 Firebase 抓取最新資料並開啟背景輪詢同步
+      await pullFromFirebase(true);
+      setInterval(() => {
+        updateClockAndCheckShift();
+        renderTaskCards(); // 每分鐘更新三色時間狀態
+      }, 30000);
+      setInterval(() => {
+        pullFromFirebase(false); // 每 8 秒背景同步其他裝置進度
+      }, 8000);
+
+      updateClockAndCheckShift();
+      setupTitleTripleTap();
+    }
+
+    /* ================= 30 天自動清理機制 ================= */
+    function cleanOldLogsOver30Days() {
+      const nowMs = Date.now();
+      const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+      let changed = false;
+
+      Object.keys(shiftLogs).forEach(sessionKey => {
+        const datePart = sessionKey.split("_")[0]; // YYYY-MM-DD
+        const parsed = Date.parse(datePart);
+        if (!isNaN(parsed) && (nowMs - parsed > thirtyDaysMs)) {
+          delete shiftLogs[sessionKey];
+          changed = true;
+        }
+      });
+
+      if (changed) {
+        localStorage.setItem("ncnu_rr_logs", JSON.stringify(shiftLogs));
+        pushLogsToFirebase();
+      }
+    }
+
+    /* ================= Firebase REST API 即時同步 ================= */
+    function getCleanDbUrl() {
+      let url = (appConfig.firebaseUrl || "").trim();
+      if (!url) return "";
+      if (!url.startsWith("http")) url = "https://" + url;
+      return url.replace(/\/+$/, "");
+    }
+
+    function setSyncState(state) {
+      const dot = document.getElementById("syncDot");
+      dot.className = "sync-dot " + state;
+    }
+
+    async function pullFromFirebase(isInitial) {
+      const baseUrl = getCleanDbUrl();
+      if (!baseUrl) return;
+      try {
+        setSyncState("syncing");
+        const res = await fetch(`${baseUrl}/ncnu_rr_data.json`);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+
+        if (data) {
+          if (data.config) {
+            appConfig = { ...appConfig, ...data.config };
+            localStorage.setItem("ncnu_rr_config", JSON.stringify(appConfig));
+          }
+          if (data.logs) {
+            shiftLogs = data.logs;
+            localStorage.setItem("ncnu_rr_logs", JSON.stringify(shiftLogs));
+          }
+          renderAll();
+        } else if (isInitial) {
+          // 雲端尚無資料時，將預設設定推上雲端
+          await pushConfigToFirebase();
+        }
+        setSyncState("online");
+      } catch (err) {
+        console.warn("Firebase 同步異常:", err);
+        setSyncState("");
+      }
+    }
+
+    async function pushConfigToFirebase() {
+      const baseUrl = getCleanDbUrl();
+      localStorage.setItem("ncnu_rr_config", JSON.stringify(appConfig));
+      if (!baseUrl) return;
+      try {
+        setSyncState("syncing");
+        await fetch(`${baseUrl}/ncnu_rr_data/config.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(appConfig)
+        });
+        setSyncState("online");
+      } catch (e) {
+        setSyncState("");
+      }
+    }
+
+    async function pushLogsToFirebase() {
+      const baseUrl = getCleanDbUrl();
+      localStorage.setItem("ncnu_rr_logs", JSON.stringify(shiftLogs));
+      if (!baseUrl) return;
+      try {
+        setSyncState("syncing");
+        await fetch(`${baseUrl}/ncnu_rr_data/logs.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(shiftLogs)
+        });
+        setSyncState("online");
+      } catch (e) {
+        setSyncState("");
+      }
+    }
+
+    /* ================= 時鐘與不強制跳轉鎖定機制 ================= */
+    function updateClockAndCheckShift() {
+      document.getElementById("hudClock").textContent = formatNowHHMM();
+      document.getElementById("hudShiftLabel").textContent = `${lockedDateStr.slice(5)} ${SHIFT_NAMES[lockedShiftKey].split(" ")[0]} ${SHIFT_NAMES[lockedShiftKey].split(" ")[1]}`;
+
+      const real = getRealTimeShiftInfo();
+      const btnSwitch = document.getElementById("btnSwitchLatest");
+      if (real.dateStr !== lockedDateStr || real.shiftKey !== lockedShiftKey) {
+        btnSwitch.style.display = "inline-flex";
+        btnSwitch.classList.add("highlight-shift");
+        btnSwitch.textContent = `切換至最新 (${SHIFT_NAMES[real.shiftKey].slice(0, 5)})`;
+      } else {
+        btnSwitch.style.display = "none";
+      }
+    }
+
+    function switchToCurrentRealShift() {
+      const real = getRealTimeShiftInfo();
+      lockedDateStr = real.dateStr;
+      lockedShiftKey = real.shiftKey;
+      document.getElementById("manualShiftSelect").value = lockedShiftKey;
+      swipeUndoStack = [];
+      updateClockAndCheckShift();
+      renderAll();
+      showToast("已切換至目前最新時段");
+    }
+
+    function manualSelectShift(val) {
+      lockedShiftKey = val;
+      swipeUndoStack = [];
+      updateClockAndCheckShift();
+      renderAll();
+    }
+
+    /* ================= 任務三色時間軸邏輯 ================= */
+    function getTaskTimeColorClass(targetTimeStr) {
+      if (!targetTimeStr || !targetTimeStr.includes(":")) return "state-blue";
+      const [th, tm] = targetTimeStr.split(":").map(Number);
+      if (isNaN(th) || isNaN(tm)) return "state-blue";
+
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const targetMins = th * 60 + tm;
+      const diff = nowMins - targetMins; // 正數代表已超過目標時間
+
+      if (Math.abs(diff) <= 20) return "state-gold";     // 前後 20 分鐘：金色
+      if (diff > 20) return "state-purple";              // 超過 20 分鐘：紫色
+      return "state-blue";                               // 尚未開始：淡藍色
+    }
+
+    /* ================= 渲染任務清冊與進度條 ================= */
+    function getCurrentSessionKey() {
+      return `${lockedDateStr}_${lockedShiftKey}`;
+    }
+
+    function ensureSessionLog(sessionKey) {
+      if (!shiftLogs[sessionKey]) {
+        shiftLogs[sessionKey] = { completed: {}, handover: null };
+      }
+      if (!shiftLogs[sessionKey].completed) {
+        shiftLogs[sessionKey].completed = {};
+      }
+      return shiftLogs[sessionKey];
+    }
+
+    function renderAll() {
+      renderTaskCards();
+      renderHandoverSection();
+      if (document.body.classList.contains("admin-mode")) {
+        renderAdminModules();
+        renderScheduleTable();
+      }
+    }
+
+    function renderTaskCards() {
+      const taskIds = appConfig.schedule[lockedShiftKey] || [];
+      const sessionKey = getCurrentSessionKey();
+      const sessionData = ensureSessionLog(sessionKey);
+
+      const pendingListEl = document.getElementById("pendingTaskList");
+      const completedListEl = document.getElementById("completedTaskList");
+      pendingListEl.innerHTML = "";
+      completedListEl.innerHTML = "";
+
+      let totalCount = 0;
+      let doneCount = 0;
+
+      taskIds.forEach(tid => {
+        const task = appConfig.tasks.find(t => t.id === tid);
+        if (!task) return;
+        totalCount++;
+
+        const record = sessionData.completed[tid];
+        if (record) {
+          doneCount++;
+          const div = document.createElement("div");
+          div.className = "completed-card";
+          const isDone = record.status === "done";
+          div.innerHTML = `
+            <div class="task-info" onclick="openTaskGuide('${task.id}')" style="cursor:pointer;">
+              <div class="task-title">${escapeHtml(task.title)}</div>
+              <div style="font-size:0.78rem; color:#94a3b8;">點擊仍可檢視指引</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="status-stamp ${isDone ? 'stamp-done' : 'stamp-skip'}">
+                ${isDone ? '✓ 完成' : '→ 略過'} (${record.time})
+              </span>
+              <button class="btn-mini" onclick="restoreTask('${task.id}')" title="移回待辦">復原</button>
+            </div>
+          `;
+          completedListEl.appendChild(div);
+        } else {
+          const colorClass = getTaskTimeColorClass(task.targetTime);
+          const hasSop = task.steps && task.steps.length > 0;
+          const hasImg = !!task.imageUrl;
+          const hasLink = !!task.linkUrl;
+
+          const wrapper = document.createElement("div");
+          wrapper.className = "swipe-wrapper";
+          wrapper.innerHTML = `
+            <div class="swipe-bg swipe-bg-left">✓ 右滑標記完成</div>
+            <div class="swipe-bg swipe-bg-right" style="display:none;">← 左滑略過此項</div>
+            <div class="task-card ${colorClass}" data-task-id="${task.id}">
+              <div class="task-info">
+                <div class="task-meta-row">
+                  <span class="time-badge">${task.targetTime ? '⏰ ' + task.targetTime : '🕒 彈性時段'}</span>
+                  ${hasSop ? `<span class="guide-tag">📑 ${task.steps.length} 步驟 SOP</span>` : ''}
+                  ${hasImg ? `<span class="guide-tag">🖼 圖解</span>` : ''}
+                  ${hasLink ? `<span class="guide-tag">🔗 雲端連結</span>` : ''}
+                </div>
+                <div class="task-title">${escapeHtml(task.title)}</div>
+                <p class="task-summary">${escapeHtml(task.summary || '點擊查看詳細操作步驟與說明')}</p>
+              </div>
+              <div class="task-quick-btns">
+                <button class="btn-quick btn-done" onclick="event.stopPropagation(); markTaskStatus('${task.id}', 'done')">✓ 完成</button>
+                <button class="btn-quick btn-skip" onclick="event.stopPropagation(); markTaskStatus('${task.id}', 'skip')">略過</button>
+              </div>
+            </div>
+          `;
+          attachSwipeEvents(wrapper, task.id);
+          pendingListEl.appendChild(wrapper);
+        }
+      });
+
+      const pendingCount = totalCount - doneCount;
+      document.getElementById("pendingCount").textContent = pendingCount;
+      document.getElementById("completedCount").textContent = doneCount;
+      document.getElementById("completedSection").style.display = doneCount > 0 ? "block" : "none";
+
+      if (pendingCount === 0 && totalCount > 0) {
+        pendingListEl.innerHTML = `<div style="text-align:center; padding:24px; background:#fff; border-radius:12px; border:1px dashed #cbd5e1; color:#64748b;">🎉 本時段任務已全數處理完畢！別忘了在下方留下交班訊息喔。</div>`;
+      }
+
+      const pct = totalCount === 0 ? 0 : Math.round((doneCount / totalCount) * 100);
+      document.getElementById("hudProgressBar").style.width = pct + "%";
+      document.getElementById("hudProgressText").textContent = pct + "%";
+      document.getElementById("btnUndoSwipe").disabled = swipeUndoStack.length === 0;
+    }
+
+    /* ================= 左右滑動手勢處理 ================= */
+    function attachSwipeEvents(wrapper, taskId) {
+      const card = wrapper.querySelector(".task-card");
+      const bgLeft = wrapper.querySelector(".swipe-bg-left");
+      const bgRight = wrapper.querySelector(".swipe-bg-right");
+      let startX = 0, currentX = 0, isDragging = false, moved = false;
+
+      card.addEventListener("touchstart", e => {
+        startX = e.touches[0].clientX;
+        isDragging = true;
+        moved = false;
+        card.classList.add("dragging");
+      }, { passive: true });
+
+      card.addEventListener("touchmove", e => {
+        if (!isDragging) return;
+        currentX = e.touches[0].clientX - startX;
+        if (Math.abs(currentX) > 10) moved = true;
+        card.style.transform = `translateX(${currentX}px)`;
+
+        if (currentX > 0) {
+          bgLeft.style.display = "flex";
+          bgRight.style.display = "none";
+        } else {
+          bgLeft.style.display = "none";
+          bgRight.style.display = "flex";
+        }
+      }, { passive: true });
+
+      card.addEventListener("touchend", () => {
+        if (!isDragging) return;
+        isDragging = false;
+        card.classList.remove("dragging");
+
+        if (currentX > 85) {
+          markTaskStatus(taskId, "done");
+        } else if (currentX < -85) {
+          markTaskStatus(taskId, "skip");
+        } else {
+          card.style.transform = "translateX(0)";
+          if (!moved) openTaskGuide(taskId);
+        }
+        currentX = 0;
+      });
+
+      card.addEventListener("click", () => {
+        if (!moved) openTaskGuide(taskId);
+      });
+    }
+
+    function markTaskStatus(taskId, status) {
+      const sessionKey = getCurrentSessionKey();
+      const sessionData = ensureSessionLog(sessionKey);
+      sessionData.completed[taskId] = {
+        status,
+        time: formatNowHHMM()
+      };
+      swipeUndoStack.push({ sessionKey, taskId });
+      renderTaskCards();
+      pushLogsToFirebase();
+      showToast(status === "done" ? "✓ 已標記完成並同步" : "→ 已標記略過並同步");
+    }
+
+    function restoreTask(taskId) {
+      const sessionKey = getCurrentSessionKey();
+      const sessionData = ensureSessionLog(sessionKey);
+      delete sessionData.completed[taskId];
+      renderTaskCards();
+      pushLogsToFirebase();
+      showToast("已將任務移回待辦清單");
+    }
+
+    function undoLastSwipe() {
+      if (swipeUndoStack.length === 0) return;
+      const last = swipeUndoStack.pop();
+      if (shiftLogs[last.sessionKey] && shiftLogs[last.sessionKey].completed) {
+        delete shiftLogs[last.sessionKey].completed[last.taskId];
+      }
+      renderTaskCards();
+      pushLogsToFirebase();
+      showToast("↩ 已復原上一步任務狀態");
+    }
+
+    /* ================= 跨時段交班留言板 ================= */
+    function getPreviousSessionKey() {
+      const idx = SHIFT_KEYS.indexOf(lockedShiftKey);
+      if (idx > 0) {
+        return `${lockedDateStr}_${SHIFT_KEYS[idx - 1]}`;
+      }
+      // 若為週一上午，往前找週五下午（最多回推 3 天）
+      const d = new Date(lockedDateStr);
+      d.setDate(d.getDate() - 3);
+      const prevDate = d.toISOString().slice(0, 10);
+      return `${prevDate}_Fri_PM`;
+    }
+
+    function renderHandoverSection() {
+      const currentKey = getCurrentSessionKey();
+      const currentLog = ensureSessionLog(currentKey);
+      const inputEl = document.getElementById("handoverInput");
+      if (document.activeElement !== inputEl) {
+        inputEl.value = currentLog.handover ? currentLog.handover.text : "";
+      }
+      document.getElementById("handoverSavedStatus").textContent = currentLog.handover
+        ? `已於 ${currentLog.handover.time} 留存交班訊息`
+        : "";
+
+      // 檢查上一班是否有交班留言
+      const prevKey = getPreviousSessionKey();
+      const prevLog = shiftLogs[prevKey];
+      const alertCard = document.getElementById("prevHandoverCard");
+
+      if (prevLog && prevLog.handover && prevLog.handover.text && !sessionStorage.getItem("dismissed_" + prevKey)) {
+        const prevShiftLabel = SHIFT_NAMES[prevKey.slice(11)] || "上一時段";
+        document.getElementById("prevHandoverTitle").textContent = `📌 來自【${prevShiftLabel}】的交班提醒（${prevLog.handover.time} 留言）`;
+        document.getElementById("prevHandoverContent").textContent = prevLog.handover.text;
+        alertCard.style.display = "block";
+      } else {
+        alertCard.style.display = "none";
+      }
+    }
+
+    function submitHandoverNote() {
+      const text = document.getElementById("handoverInput").value.trim();
+      const currentKey = getCurrentSessionKey();
+      const currentLog = ensureSessionLog(currentKey);
+      currentLog.handover = text ? { text, time: formatNowHHMM() } : null;
+      renderHandoverSection();
+      pushLogsToFirebase();
+      showToast("✅ 交班留言已同步至雲端");
+    }
+
+    function dismissHandoverBanner() {
+      const prevKey = getPreviousSessionKey();
+      sessionStorage.setItem("dismissed_" + prevKey, "1");
+      document.getElementById("prevHandoverCard").style.display = "none";
+    }
+
+    /* ================= 任務指引與多層級 SOP 彈窗 ================= */
+    function openTaskGuide(taskId) {
+      const task = appConfig.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      guideNavStack = [{
+        title: task.title,
+        desc: task.desc,
+        imageUrl: task.imageUrl,
+        linkUrl: task.linkUrl,
+        linkText: task.linkText,
+        steps: task.steps || []
+      }];
+      renderGuideModalContent();
+      document.getElementById("guideModal").classList.add("open");
+    }
+
+    function openSubStepGuide(stepIndex) {
+      const currentLevel = guideNavStack[guideNavStack.length - 1];
+      const step = currentLevel.steps[stepIndex];
+      if (!step) return;
+      guideNavStack.push({
+        title: step.title,
+        desc: step.desc,
+        imageUrl: step.imageUrl,
+        linkUrl: step.linkUrl,
+        linkText: step.linkText || "開啟相關雲端說明文件",
+        steps: step.steps || []
+      });
+      renderGuideModalContent();
+    }
+
+    function popGuideLevel() {
+      if (guideNavStack.length > 1) {
+        guideNavStack.pop();
+        renderGuideModalContent();
+      }
+    }
+
+    function renderGuideModalContent() {
+      const level = guideNavStack[guideNavStack.length - 1];
+      document.getElementById("modalTitle").textContent = level.title;
+
+      const bc = document.getElementById("modalBreadcrumb");
+      if (guideNavStack.length > 1) {
+        bc.style.display = "flex";
+        document.getElementById("breadcrumbText").textContent = guideNavStack.map(g => g.title).join(" › ");
+      } else {
+        bc.style.display = "none";
+      }
+
+      let html = "";
+      if (level.desc) {
+        html += `<div class="guide-desc">${escapeHtml(level.desc)}</div>`;
+      }
+      if (level.imageUrl) {
+        html += `<div class="guide-image-box"><img src="${escapeHtml(level.imageUrl)}" alt="任務圖解" onclick="window.open(this.src, '_blank')" /></div>`;
+      }
+      if (level.linkUrl) {
+        html += `<a class="guide-link-btn" href="${escapeHtml(level.linkUrl)}" target="_blank" rel="noopener noreferrer">🔗 ${escapeHtml(level.linkText || '開啟外部雲端連結說明')}</a>`;
+      }
+
+      if (level.steps && level.steps.length > 0) {
+        html += `<div class="sop-list-title">📑 SOP 執行步驟清冊（點擊可查看單一步驟細部指引）：</div>`;
+        level.steps.forEach((st, idx) => {
+          html += `
+            <div class="sop-step-item" onclick="openSubStepGuide(${idx})">
+              <div style="display:flex; align-items:center;">
+                <span class="sop-step-num">${idx + 1}</span>
+                <div>
+                  <div style="font-weight:700; color:#0f172a;">${escapeHtml(st.title)}</div>
+                  <div style="font-size:0.82rem; color:#64748b;">${escapeHtml((st.desc || '').slice(0, 42))}${st.desc && st.desc.length > 42 ? '...' : ''}</div>
+                </div>
+              </div>
+              <span style="color:#4a7896; font-weight:700;">詳情 ›</span>
+            </div>
+          `;
+        });
+      }
+
+      if (!html) {
+        html = `<p style="color:#64748b;">此項目尚無補充圖文，可於管理後台新增說明圖片、雲端連結或 SOP 步驟。</p>`;
+      }
+      document.getElementById("modalBody").innerHTML = html;
+    }
+
+    function closeGuideModal() {
+      document.getElementById("guideModal").classList.remove("open");
+    }
+    function closeGuideModalOnBackdrop(e) {
+      if (e.target.id === "guideModal") closeGuideModal();
+    }
+
+    /* ================= 暖橘管理後台與 Undo 防呆 ================= */
+    function setupTitleTripleTap() {
+      let tapCount = 0;
+      let tapTimer = null;
+      document.getElementById("heroTitle").addEventListener("click", () => {
+        tapCount++;
+        clearTimeout(tapTimer);
+        if (tapCount >= 3) {
+          tapCount = 0;
+          toggleAdminMode();
+        } else {
+          tapTimer = setTimeout(() => { tapCount = 0; }, 600);
+        }
+      });
+    }
+
+    function toggleAdminMode() {
+      const isAdmin = document.body.classList.toggle("admin-mode");
+      document.getElementById("hudProgressGroup").style.display = isAdmin ? "none" : "flex";
+      document.getElementById("btnUndoSwipe").style.display = isAdmin ? "none" : "inline-flex";
+      document.getElementById("btnToggleAdmin").textContent = isAdmin ? "🏠 返回任務前台" : "⚙ 管理排班";
+      if (isAdmin) {
+        renderAdminModules();
+        renderScheduleTable();
+      } else {
+        renderAll();
+      }
+    }
+
+    function switchAdminTab(idx) {
+      document.querySelectorAll(".admin-tab").forEach((t, i) => t.classList.toggle("active", i === idx));
+      document.querySelectorAll(".admin-panel").forEach((p, i) => p.classList.toggle("active", i === idx));
+    }
+
+    function pushAdminUndoSnapshot() {
+      adminUndoStack.push(JSON.stringify(appConfig));
+      if (adminUndoStack.length > 25) adminUndoStack.shift();
+      document.getElementById("btnAdminUndo").disabled = false;
+    }
+
+    function adminUndo() {
+      if (adminUndoStack.length === 0) return;
+      appConfig = JSON.parse(adminUndoStack.pop());
+      document.getElementById("btnAdminUndo").disabled = adminUndoStack.length === 0;
+      renderAdminModules();
+      renderScheduleTable();
+      pushConfigToFirebase();
+      showToast("↩ 已復原上一步後台修改");
+    }
+
+    function renderAdminModules() {
+      const list = document.getElementById("moduleEditorList");
+      list.innerHTML = "";
+
+      appConfig.tasks.forEach((task, tIdx) => {
+        const card = document.createElement("div");
+        card.className = "module-card";
+
+        let stepsHtml = "";
+        (task.steps || []).forEach((st, sIdx) => {
+          stepsHtml += `
+            <div style="background:#fff; border:1px solid #fed7aa; border-radius:8px; padding:8px; margin-bottom:6px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <strong style="font-size:0.84rem; color:#c96b14;">步驟 ${sIdx + 1}</strong>
+                <button class="btn-mini" style="color:#dc2626;" onclick="deleteSubStep(${tIdx}, ${sIdx})">刪除步驟</button>
+              </div>
+              <div class="form-grid" style="margin-bottom:4px;">
+                <input type="text" value="${escapeHtml(st.title)}" placeholder="步驟標題" onchange="updateSubStep(${tIdx}, ${sIdx}, 'title', this.value)" />
+                <input type="text" value="${escapeHtml(st.imageUrl || '')}" placeholder="步驟圖解網址 (選填)" onchange="updateSubStep(${tIdx}, ${sIdx}, 'imageUrl', this.value)" />
+              </div>
+              <textarea rows="2" style="width:100%; border:1px solid #fdba74; border-radius:6px; padding:6px; font-size:0.85rem;" placeholder="步驟詳細說明文字" onchange="updateSubStep(${tIdx}, ${sIdx}, 'desc', this.value)">${escapeHtml(st.desc || '')}</textarea>
+            </div>
+          `;
+        });
+
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="font-size:1rem; color:#9a3412;">📌 ${escapeHtml(task.title)}</strong>
+            <button class="btn-mini" style="color:#dc2626; border-color:#fca5a5;" onclick="deleteTaskModule(${tIdx})">🗑 刪除此模組</button>
+          </div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label>任務名稱</label>
+              <input type="text" value="${escapeHtml(task.title)}" onchange="updateTaskField(${tIdx}, 'title', this.value)" />
+            </div>
+            <div class="form-field">
+              <label>預計執行時間（前後20分變金色，留空為彈性）</label>
+              <input type="time" value="${escapeHtml(task.targetTime || '')}" onchange="updateTaskField(${tIdx}, 'targetTime', this.value)" />
+            </div>
+            <div class="form-field">
+              <label>卡片一句話摘要</label>
+              <input type="text" value="${escapeHtml(task.summary || '')}" onchange="updateTaskField(${tIdx}, 'summary', this.value)" />
+            </div>
+            <div class="form-field">
+              <label>任務指引圖片網址（可放 GitHub 或雲端圖片連結）</label>
+              <input type="text" value="${escapeHtml(task.imageUrl || '')}" placeholder="https://..." onchange="updateTaskField(${tIdx}, 'imageUrl', this.value)" />
+            </div>
+            <div class="form-field">
+              <label>外部雲端／網站連結</label>
+              <input type="text" value="${escapeHtml(task.linkUrl || '')}" placeholder="https://drive.google.com/..." onchange="updateTaskField(${tIdx}, 'linkUrl', this.value)" />
+            </div>
+            <div class="form-field">
+              <label>連結按鈕顯示文字</label>
+              <input type="text" value="${escapeHtml(task.linkText || '')}" placeholder="例如：開啟公文簽收表單" onchange="updateTaskField(${tIdx}, 'linkText', this.value)" />
+            </div>
+          </div>
+          <div class="form-field">
+            <label>任務詳細指引說明</label>
+            <textarea rows="2" onchange="updateTaskField(${tIdx}, 'desc', this.value)">${escapeHtml(task.desc || '')}</textarea>
+          </div>
+          <div class="sub-sop-editor">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="font-size:0.84rem; font-weight:700; color:#9a3412;">📑 SOP 子任務清冊（${(task.steps || []).length} 步驟）</span>
+              <button class="btn-mini" onclick="addSubStep(${tIdx})">＋ 新增 SOP 步驟</button>
+            </div>
+            ${stepsHtml}
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function updateTaskField(tIdx, field, val) {
+      pushAdminUndoSnapshot();
+      appConfig.tasks[tIdx][field] = val;
+      pushConfigToFirebase();
+    }
+
+    function addNewTaskModule() {
+      pushAdminUndoSnapshot();
+      const newId = "task_" + Date.now();
+      appConfig.tasks.unshift({
+        id: newId,
+        title: "新任務項目",
+        targetTime: "",
+        summary: "請填寫任務簡介",
+        desc: "",
+        imageUrl: "",
+        linkUrl: "",
+        linkText: "",
+        steps: []
+      });
+      renderAdminModules();
+      renderScheduleTable();
+      pushConfigToFirebase();
+      showToast("已新增任務模組");
+    }
+
+    function deleteTaskModule(tIdx) {
+      if (!confirm(`確定要刪除「${appConfig.tasks[tIdx].title}」嗎？（誤刪可按上方復原按鈕救回）`)) return;
+      pushAdminUndoSnapshot();
+      const removedId = appConfig.tasks[tIdx].id;
+      appConfig.tasks.splice(tIdx, 1);
+      SHIFT_KEYS.forEach(sk => {
+        appConfig.schedule[sk] = (appConfig.schedule[sk] || []).filter(id => id !== removedId);
+      });
+      renderAdminModules();
+      renderScheduleTable();
+      pushConfigToFirebase();
+      showToast("已刪除任務模組");
+    }
+
+    function addSubStep(tIdx) {
+      pushAdminUndoSnapshot();
+      if (!appConfig.tasks[tIdx].steps) appConfig.tasks[tIdx].steps = [];
+      appConfig.tasks[tIdx].steps.push({
+        title: `${appConfig.tasks[tIdx].steps.length + 1}. 新步驟名稱`,
+        desc: "",
+        imageUrl: "",
+        linkUrl: ""
+      });
+      renderAdminModules();
+      pushConfigToFirebase();
+    }
+
+    function updateSubStep(tIdx, sIdx, field, val) {
+      pushAdminUndoSnapshot();
+      appConfig.tasks[tIdx].steps[sIdx][field] = val;
+      pushConfigToFirebase();
+    }
+
+    function deleteSubStep(tIdx, sIdx) {
+      pushAdminUndoSnapshot();
+      appConfig.tasks[tIdx].steps.splice(sIdx, 1);
+      renderAdminModules();
+      pushConfigToFirebase();
+    }
+
+    function renderScheduleTable() {
+      const table = document.getElementById("scheduleTable");
+      const shortHeaders = ["一早", "一下", "二早", "二下", "三早", "三下", "四早", "四下", "五早", "五下"];
+
+      let thead = `<thead><tr><th>任務模組 \\ 時段</th>${shortHeaders.map(h => `<th>${h}</th>`).join("")}</tr></thead>`;
+      let tbody = "<tbody>";
+
+      appConfig.tasks.forEach(task => {
+        tbody += `<tr><td>${escapeHtml(task.title)}</td>`;
+        SHIFT_KEYS.forEach(sk => {
+          const checked = (appConfig.schedule[sk] || []).includes(task.id);
+          tbody += `<td><input type="checkbox" ${checked ? "checked" : ""} onchange="toggleScheduleCell('${sk}', '${task.id}', this.checked)" /></td>`;
+        });
+        tbody += "</tr>";
+      });
+      tbody += "</tbody>";
+      table.innerHTML = thead + tbody;
+    }
+
+    function toggleScheduleCell(shiftKey, taskId, isChecked) {
+      pushAdminUndoSnapshot();
+      if (!appConfig.schedule[shiftKey]) appConfig.schedule[shiftKey] = [];
+      if (isChecked) {
+        if (!appConfig.schedule[shiftKey].includes(taskId)) appConfig.schedule[shiftKey].push(taskId);
+      } else {
+        appConfig.schedule[shiftKey] = appConfig.schedule[shiftKey].filter(id => id !== taskId);
+      }
+      pushConfigToFirebase();
+    }
+
+    async function saveConfigToCloud() {
+      await pushConfigToFirebase();
+      showToast("☁️ 所有任務與排班已即時同步至雲端");
+    }
+
+    async function testAndSaveFirebaseUrl() {
+      pushAdminUndoSnapshot();
+      appConfig.firebaseUrl = document.getElementById("firebaseUrlInput").value.trim();
+      await pushConfigToFirebase();
+      document.getElementById("firebaseStatusMsg").textContent = "✅ 連線測試成功，目前設定已推送至 Firebase！";
+      showToast("Firebase 連線成功");
+    }
+
+    function exportStandaloneHtml() {
+      const cloneDoc = document.documentElement.cloneNode(true);
+      cloneDoc.querySelector("#default-config-json").textContent = JSON.stringify(appConfig, null, 2);
+      const blob = new Blob(["<!DOCTYPE html>\n" + cloneDoc.outerHTML], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "index.html";
+      a.click();
+      showToast("已匯出最新備份 index.html");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
