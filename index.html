@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>資源教室｜常態性任務與交班指引系統</title>
+  <title>資源教室｜值班任務手帳與交班指引系統</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      /* 暖橘手帳風 (主畫面) */
+      /* ================= 前台：暖橘圓點手帳風格 (取自 index (1).html) ================= */
       --bg-paper: #FAF3E6;
+      --bg-dot: #DFD2BE;
       --bg-card: #FFFDF8;
       --bg-pill: #FFF8EB;
       --ink-brown: #4E3629;
@@ -21,20 +22,35 @@
       --accent-green: #10B981;
       --shadow-warm: #DFD0BC;
 
-      /* 時間自動分類色彩 */
-      --status-overdue: #7C3AED;
-      --status-overdue-bg: #F3E8FF;
-      --status-current: #D97706;
-      --status-current-bg: #FEF3C7;
-      --status-upcoming: #0284C7;
-      --status-upcoming-bg: #E0F2FE;
+      /* 前台三態柔和色票 */
+      --overdue-bg: #F3E8FF;
+      --overdue-border: #9E84E2;
+      --overdue-dot: #7C3AED;
+      --overdue-text: #5B36B8;
 
-      /* 藍色水墨手帳風 (管理者後台/排班表單) */
+      --current-bg: #FEF3C7;
+      --current-border: #E6AB3C;
+      --current-dot: #D97706;
+      --current-text: #9A5B13;
+
+      --upcoming-bg: #E0F2FE;
+      --upcoming-border: #78AEE9;
+      --upcoming-dot: #0284C7;
+      --upcoming-text: #1E56A0;
+
+      --done-bg: #10B981;
+      --done-border: #4E3629;
+      --skip-bg: #FFFDF9;
+      --skip-border: #9A8473;
+
+      /* ================= 後台：藍色水墨 × 手繪圓點手帳風格 ================= */
       --admin-bg: #F4F7FA;
       --admin-dot: #CBD5E1;
       --admin-ink: #2C4A6E;
       --admin-dark: #1E3A5F;
-      --admin-accent: #3B82F6;
+      --admin-mid: #4A7896;
+      --admin-light: #E6F2F8;
+      --admin-shadow: #BDD7E6;
     }
 
     * {
@@ -42,284 +58,562 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    /* 前台預設：暖橘圓點手帳底紋 */
     body {
       margin: 0;
-      padding: 0;
       font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
       background-color: var(--bg-paper);
-      background-image: radial-gradient(#DFD2BE 1.2px, transparent 1.2px);
+      background-image: radial-gradient(var(--bg-dot) 1.25px, transparent 1.25px);
       background-size: 18px 18px;
       color: var(--ink-dark);
+      line-height: 1.55;
+      overflow-x: hidden;
       min-height: 100vh;
-      line-height: 1.5;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
 
-    .app-container {
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 18px 16px 80px;
+    /* 後台模式：藍色水墨圓點手帳底紋 */
+    body.admin-mode {
+      background-color: var(--admin-bg);
+      background-image: radial-gradient(var(--admin-dot) 1.25px, transparent 1.25px);
+      background-size: 18px 18px;
+      color: var(--admin-dark);
     }
 
-    /* 頂部標題與控制列 */
-    .top-header {
+    /* ================= 開頭「掀開手帳」3D 轉場動畫 ================= */
+    .intro-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background-color: var(--bg-paper);
+      background-image: radial-gradient(var(--bg-dot) 1.25px, transparent 1.25px);
+      background-size: 18px 18px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
+      justify-content: center;
+      padding: 24px 44px 24px 28px;
+      perspective: 1800px;
+      cursor: pointer;
+      transition: opacity 0.32s ease;
+    }
+    .intro-splash.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .intro-book-stage {
+      position: relative;
+      width: 100%;
+      max-width: 580px;
+      min-height: 250px;
+      transform-style: preserve-3d;
+    }
+    .intro-inner-sheet {
+      position: absolute;
+      inset: 4px 2px 4px 8px;
+      background: var(--bg-card);
+      border: 2.5px solid var(--ink-brown);
+      border-radius: 22px 14px 24px 16px / 16px 24px 14px 22px;
+      box-shadow: 4px 4px 0px var(--shadow-warm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      z-index: 1;
+    }
+    .intro-index-tabs {
+      position: absolute;
+      right: -34px;
+      top: 18px;
+      bottom: 18px;
+      display: flex;
+      flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
-      padding-bottom: 14px;
-      border-bottom: 2.5px dashed rgba(78, 54, 41, 0.25);
+      z-index: 2;
+      pointer-events: none;
     }
-
-    .brand-title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .intro-day-tab {
+      background: var(--bg-pill);
+      border: 2.2px solid var(--ink-brown);
+      border-left: none;
+      border-radius: 0 12px 12px 0;
+      padding: 5px 9px 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--ink-muted);
+      box-shadow: 2px 2px 0px var(--shadow-warm);
+      transform: translateX(-4px);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s, color 0.25s;
     }
-
-    .brand-badge {
+    .intro-day-tab.active-day {
       background: var(--accent-orange);
       color: #FFF;
-      font-weight: 900;
-      font-size: 0.85rem;
-      padding: 4px 10px;
+      transform: translateX(14px) scale(1.06);
+      box-shadow: 3px 3px 0px var(--ink-brown);
+    }
+    .intro-cover-leaf {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      min-height: 250px;
+      background: linear-gradient(135deg, #FFFDF8 0%, #FFF8EB 65%, #FDEBD0 100%);
+      border: 2.5px solid var(--ink-brown);
+      border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+      box-shadow: 5px 5px 0px var(--ink-brown);
+      padding: 28px 24px 28px 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      flex-wrap: wrap;
+      transform-origin: left center;
+      backface-visibility: hidden;
+      transition: transform 0.78s cubic-bezier(0.45, 0.05, 0.25, 1), opacity 0.55s ease 0.25s;
+    }
+    .intro-cover-leaf.flip-open {
+      transform: rotateY(-135deg);
+      opacity: 0;
+    }
+    .intro-skip-hint {
+      position: absolute;
+      bottom: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+    .notebook-rings {
+      position: absolute;
+      left: -13px;
+      top: 16px;
+      bottom: 16px;
+      width: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .ring-item {
+      width: 22px;
+      height: 11px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #FFF 0%, #DFD0BC 100%);
       border: 2px solid var(--ink-brown);
-      border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
-      box-shadow: 2px 2px 0 var(--ink-brown);
-      letter-spacing: 0.5px;
+      box-shadow: 1.5px 1.5px 0px var(--ink-brown);
     }
-
-    .brand-title h1 {
-      margin: 0;
-      font-size: 1.35rem;
+    .washi-tape {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.8deg);
+      width: 118px;
+      height: 22px;
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(230, 126, 34, 0.48),
+        rgba(230, 126, 34, 0.48) 8px,
+        rgba(253, 230, 138, 0.65) 8px,
+        rgba(253, 230, 138, 0.65) 16px
+      );
+      border-left: 1.5px dashed rgba(78, 54, 41, 0.35);
+      border-right: 1.5px dashed rgba(78, 54, 41, 0.35);
+      pointer-events: none;
+    }
+    .rr-emblem-svg {
+      width: 98px;
+      height: 98px;
+      flex-shrink: 0;
+      filter: drop-shadow(2.5px 2.5px 0px var(--ink-brown));
+    }
+    .journal-hero-text {
+      text-align: left;
+    }
+    @media (max-width: 520px) {
+      .journal-hero-text { text-align: center; }
+    }
+    .journal-uni {
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+      margin: 0 0 4px;
+    }
+    .journal-title {
+      font-size: 2.05rem;
       font-weight: 900;
+      letter-spacing: 0.16em;
       color: var(--ink-dark);
-      letter-spacing: 0.5px;
+      margin: 0 0 8px;
+      display: inline-block;
+      background: linear-gradient(transparent 60%, #FDE68A 60%);
+      padding: 0 6px;
+      border-radius: 4px;
+    }
+    .journal-slogan {
+      font-size: 0.9rem;
+      letter-spacing: 0.16em;
+      color: var(--ink-muted);
+      margin: 0;
+      font-weight: 800;
+    }
+    .journal-slogan span {
+      color: #E11D48;
     }
 
-    /* 班別選擇器 (移除時間數字，僅保留星期與班別) */
-    .shift-bar {
+    /* ================= 上方固定浮動窗口（HUD） ================= */
+    .sticky-hud {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(250, 243, 230, 0.93);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 2.5px dashed rgba(78, 54, 41, 0.25);
+      padding: 10px 16px;
+      transition: all 0.3s ease;
+    }
+    body.admin-mode .sticky-hud {
+      background: rgba(244, 247, 250, 0.94);
+      border-bottom: 2.5px dashed rgba(44, 74, 110, 0.28);
+    }
+    .hud-inner {
+      max-width: 960px;
+      margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .shift-pill-wrapper {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-    }
-
-    .shift-pill-btn {
-      display: inline-flex;
-      align-items: center;
       gap: 10px;
-      background: var(--bg-pill);
-      border: 2.5px solid var(--ink-brown);
-      border-radius: 999px;
-      padding: 8px 18px 8px 14px;
-      font-family: inherit;
-      font-size: 1.02rem;
-      font-weight: 900;
-      color: var(--ink-dark);
-      cursor: pointer;
-      box-shadow: 0 3.5px 0 var(--shadow-warm);
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      position: relative;
     }
-
-    .shift-pill-btn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4.5px 0 var(--shadow-warm);
-    }
-
-    .shift-pill-btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 var(--shadow-warm);
-    }
-
-    .status-dot-live {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: var(--accent-green);
-      border: 2px solid #FFFFFF;
-      box-shadow: 0 0 8px rgba(16, 185, 129, 0.75);
-      flex-shrink: 0;
-    }
-
-    .shift-caret {
-      color: var(--accent-amber);
-      font-size: 0.85rem;
-      margin-left: 2px;
-    }
-
-    .shift-dropdown-menu {
-      position: absolute;
-      top: calc(100% + 8px);
-      left: 0;
-      min-width: 210px;
-      background: #FFFDF9;
-      border: 2.5px solid var(--ink-brown);
-      border-radius: 18px;
-      box-shadow: 4px 4px 0 var(--ink-brown);
-      padding: 6px;
-      z-index: 50;
-      display: none;
-    }
-
-    .shift-dropdown-menu.open {
-      display: block;
-      animation: popIn 0.15s ease-out;
-    }
-
-    .shift-option {
-      width: 100%;
+    .hud-left-group {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 9px 12px;
-      border: none;
-      background: transparent;
-      border-radius: 12px;
-      font-family: inherit;
-      font-size: 0.96rem;
-      font-weight: 700;
-      color: var(--ink-dark);
-      cursor: pointer;
-      text-align: left;
-    }
-
-    .shift-option:hover {
-      background: #FDEBD0;
-    }
-
-    .shift-option.active {
-      background: #FBE4C2;
-      color: #B45309;
-    }
-
-    /* 手繪風按鈕群組：上一步 & 管理排班 */
-    .sketch-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .sketch-btn {
+      flex-wrap: wrap;
+      gap: 9px;
       position: relative;
+    }
+    .hud-brand-pill {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 8px 16px;
+      font-weight: 900;
+      font-size: 0.98rem;
+      color: var(--ink-dark);
+      cursor: pointer;
+      user-select: none;
+      padding: 2px 4px;
+    }
+    body.admin-mode .hud-brand-pill {
+      color: var(--admin-dark);
+    }
+    .hud-rr-mini {
+      background: var(--accent-orange);
+      color: #FFF;
+      font-weight: 900;
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border: 2px solid var(--ink-brown);
+      border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+      box-shadow: 2px 2px 0 var(--ink-brown);
+    }
+    body.admin-mode .hud-rr-mini {
+      background: var(--admin-ink);
+      border-color: var(--admin-dark);
+      box-shadow: 2px 2px 0 var(--admin-dark);
+    }
+    .admin-mode-badge {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--admin-light);
+      border: 2px solid var(--admin-ink);
+      color: var(--admin-dark);
+      font-size: 0.8rem;
+      font-weight: 900;
+      box-shadow: 2px 2px 0 var(--admin-shadow);
+    }
+    body.admin-mode .admin-mode-badge {
+      display: inline-flex;
+    }
+    body.admin-mode .shift-picker-btn,
+    body.admin-mode .hud-progress-wrap,
+    body.admin-mode #undoBtn {
+      display: none !important;
+    }
+
+    /* 暖橘手帳膠囊時段選擇器（去除時間數字，保留星期・班別） */
+    .shift-picker-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--bg-pill);
+      border: 2.5px solid var(--ink-brown);
+      border-radius: 999px;
+      padding: 6px 15px 6px 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: var(--ink-dark);
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--shadow-warm);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .shift-picker-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 var(--shadow-warm);
+    }
+    .shift-picker-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--shadow-warm);
+    }
+    .shift-picker-btn .caret {
+      font-size: 0.78rem;
+      color: var(--accent-amber);
+      transition: transform 0.2s;
+    }
+    .shift-picker-btn.open .caret {
+      transform: rotate(180deg);
+    }
+    .sync-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background-color: var(--accent-green);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.75);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* 兩階段精簡時段彈出選單 */
+    .shift-popover {
+      position: absolute;
+      top: calc(100% + 9px);
+      left: 0;
+      z-index: 180;
+      width: 304px;
+      max-width: calc(100vw - 32px);
+      background: var(--bg-card);
+      border: 2.5px solid var(--ink-brown);
+      border-radius: 18px;
+      box-shadow: 4px 4px 0px var(--ink-brown);
+      padding: 12px 14px;
+      display: none;
+    }
+    .shift-popover.open {
+      display: block;
+      animation: popIn 0.16s ease-out;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .popover-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px dashed rgba(78, 54, 41, 0.22);
+    }
+    .day-pills-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .day-pill-btn {
+      background: #FFFDF9;
+      border: 2px solid var(--ink-brown);
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--ink-dark);
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 2px 2px 0px var(--shadow-warm);
+      position: relative;
+      transition: all 0.12s;
+    }
+    .day-pill-btn:hover {
+      background: #FDEBD0;
+      transform: translateY(-1px);
+    }
+    .day-pill-btn.selected {
+      background: var(--accent-orange);
+      color: #FFF;
+      box-shadow: 2px 2px 0px var(--ink-brown);
+    }
+    .day-pill-btn.is-today::after {
+      content: "今";
+      position: absolute;
+      top: -7px;
+      right: -4px;
+      font-size: 0.62rem;
+      background: var(--accent-green);
+      color: #FFF;
+      border: 1.5px solid var(--ink-brown);
+      border-radius: 999px;
+      padding: 0 4px;
+      line-height: 1.3;
+    }
+    .period-choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .period-choice-btn {
+      width: 100%;
+      background: #FFFDF9;
+      border: 2px solid var(--ink-brown);
+      border-radius: 13px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: var(--ink-dark);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 2.5px 2.5px 0px var(--shadow-warm);
+      transition: all 0.12s;
+    }
+    .period-choice-btn:hover {
+      background: #FFF6E5;
+      transform: translateX(2px);
+    }
+    .period-choice-btn.active-slot {
+      background: #FEF3C7;
+      border-color: var(--accent-amber);
+      color: #B45309;
+    }
+    .popover-footer-link {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 2px dashed rgba(78, 54, 41, 0.2);
+      text-align: center;
+    }
+
+    /* HUD 手繪風進度條（取自 index (1).html SVG 筆觸） */
+    .hud-progress-wrap {
+      flex: 1;
+      min-width: 165px;
+      max-width: 280px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hud-handdrawn-bar {
+      flex: 1;
+      height: 18px;
+    }
+    .hud-handdrawn-bar svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+    .progress-label {
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: #B45309;
+      background: #FEF3C7;
+      padding: 2px 9px;
+      border: 2px solid var(--ink-brown);
+      border-radius: 999px;
+      min-width: 48px;
+      text-align: center;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 不規則手繪筆觸圓角按鈕 (取自 index (1).html) */
+    .btn-sketch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
       background: #FFFDF9;
       color: var(--ink-dark);
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 0.86rem;
       font-weight: 900;
-      border: 2.5px solid var(--ink-brown);
-      /* 不規則手繪筆觸圓角 */
+      border: 2.3px solid var(--ink-brown);
       border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
-      box-shadow: 3px 3px 0px var(--ink-brown);
+      box-shadow: 2.8px 2.8px 0px var(--ink-brown);
       cursor: pointer;
       transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
     }
-
-    .sketch-btn:hover:not(:disabled) {
+    .btn-sketch:hover:not(:disabled) {
       background: #FFF6E5;
       transform: translate(-1px, -1px);
-      box-shadow: 4px 4px 0px var(--ink-brown);
+      box-shadow: 3.8px 3.8px 0px var(--ink-brown);
     }
-
-    .sketch-btn:active:not(:disabled) {
+    .btn-sketch:active:not(:disabled) {
       transform: translate(2px, 2px);
       box-shadow: 1px 1px 0px var(--ink-brown);
     }
-
-    .sketch-btn:disabled {
+    .btn-sketch:disabled {
       border-color: #B2A397;
       color: #A39488;
       background: #F8F4EE;
       box-shadow: 2px 2px 0px #D6C9BC;
       cursor: not-allowed;
     }
-
-    .sketch-btn svg {
-      width: 18px;
-      height: 18px;
+    .btn-sketch svg {
+      width: 16px;
+      height: 16px;
       flex-shrink: 0;
     }
-
-    /* 手繪風進度條區塊 */
-    .progress-card {
-      background: var(--bg-card);
-      border: 2.5px solid var(--ink-brown);
-      border-radius: 22px 14px 24px 16px / 16px 24px 14px 22px;
-      box-shadow: 4px 4px 0 var(--shadow-warm);
-      padding: 14px 18px;
-      margin-bottom: 22px;
+    body.admin-mode .btn-sketch {
+      border-color: var(--admin-ink);
+      color: var(--admin-dark);
+      box-shadow: 2.8px 2.8px 0px var(--admin-ink);
+    }
+    body.admin-mode .btn-sketch:hover:not(:disabled) {
+      background: var(--admin-light);
     }
 
-    .progress-header {
+    /* ================= 主容器 ================= */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 18px 92px;
+    }
+
+    /* ================= 前台：常態性任務主工作區 ================= */
+    .section-header {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .progress-title-group {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-weight: 900;
-      font-size: 1rem;
-      color: var(--ink-dark);
-    }
-
-    .progress-stats {
-      font-size: 0.92rem;
-      font-weight: 900;
-      color: #B45309;
-      background: #FEF3C7;
-      padding: 3px 11px;
-      border: 2px solid var(--ink-brown);
-      border-radius: 999px;
-    }
-
-    /* 純程式碼繪製手繪風進度條 */
-    .handdrawn-progress-wrapper {
-      position: relative;
-      width: 100%;
-      height: 28px;
-    }
-
-    .handdrawn-progress-svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-      overflow: visible;
-    }
-
-    /* 常態性任務標題列 + 左方今日日期 */
-    .section-header-row {
-      display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 14px;
+      padding: 0 2px 12px;
+      flex-wrap: wrap;
     }
-
-    .section-title-with-date {
+    .section-title-group {
       display: flex;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
     }
-
+    /* 今日日期手繪徽章 (取自 index (1).html) */
     .today-date-badge {
       display: inline-flex;
       align-items: center;
@@ -329,771 +623,1180 @@
       border: 2.2px solid var(--ink-brown);
       border-radius: 14px 20px 15px 18px / 18px 14px 20px 15px;
       padding: 4px 12px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 900;
       box-shadow: 2.5px 2.5px 0 var(--ink-brown);
     }
-
-    .section-heading {
-      margin: 0;
-      font-size: 1.22rem;
-      font-weight: 900;
-      color: var(--ink-dark);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .add-task-quick-btn {
+    .section-title {
+      position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      background: #E67E22;
-      color: #FFF;
-      border: 2.2px solid var(--ink-brown);
-      border-radius: 16px 22px 16px 20px;
-      padding: 6px 13px;
-      font-family: inherit;
-      font-size: 0.88rem;
+      gap: 6px;
+      font-size: 1.15rem;
       font-weight: 900;
-      cursor: pointer;
-      box-shadow: 2.5px 2.5px 0 var(--ink-brown);
-      transition: transform 0.1s ease;
+      color: var(--ink-dark);
+      padding: 2px 8px 3px 2px;
+      z-index: 1;
+    }
+    .subtle-hint {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 2px dashed var(--ink-brown);
     }
 
-    .add-task-quick-btn:hover {
-      background: #D35400;
-      transform: translate(-1px, -1px);
-    }
-
-    /* 任務列表與滑動卡片 */
-    .task-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-bottom: 28px;
-    }
-
-    .task-card-outer {
+    /* 任務清冊主容器（暖橘手帳卡片外框 + 硬陰影） */
+    .viewport-wrapper {
       position: relative;
-      border-radius: 18px;
+      width: 100%;
+      border-radius: 22px 16px 24px 18px / 18px 24px 16px 22px;
+      border: 2.5px solid var(--ink-brown);
+      background: rgba(255, 253, 248, 0.72);
+      box-shadow: 4px 4px 0px var(--shadow-warm);
       overflow: hidden;
     }
+    .task-viewport {
+      position: relative;
+      width: 100%;
+      height: 500px;
+      overflow-y: auto;
+      padding: 26px 42px 54px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--shadow-warm) transparent;
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.88) 7%,
+        #000 15%,
+        #000 85%,
+        rgba(0, 0, 0, 0.88) 93%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.88) 7%,
+        #000 15%,
+        #000 85%,
+        rgba(0, 0, 0, 0.88) 93%,
+        transparent 100%
+      );
+    }
+    .task-viewport.is-short-list {
+      height: auto;
+      min-height: 320px;
+      max-height: 510px;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+    .task-list-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      max-width: 820px;
+      margin: 0 auto;
+    }
 
-    .swipe-hint-bg {
-      position: absolute;
-      inset: 0;
+    /* 嵌入清冊內的狀態群組說明條 */
+    .status-group-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      margin-bottom: -3px;
+      padding: 2px 4px;
+      will-change: transform, opacity;
+      transform-origin: center center;
+    }
+    .status-group-header:first-child {
+      margin-top: 0;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      border: 2px solid var(--ink-brown);
+      background: #FFFDF8;
+      box-shadow: 2px 2px 0px var(--shadow-warm);
+      white-space: nowrap;
+    }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink-brown);
+      flex-shrink: 0;
+    }
+    .status-line {
+      flex: 1;
+      height: 2px;
+      border-top: 2px dashed rgba(78, 54, 41, 0.25);
+    }
+    .group-overdue .status-badge {
+      background: var(--overdue-bg);
+      color: var(--overdue-text);
+    }
+    .group-overdue .status-dot { background: var(--overdue-dot); }
+    .group-current .status-badge {
+      background: var(--current-bg);
+      color: var(--current-text);
+    }
+    .group-current .status-dot { background: var(--current-dot); }
+    .group-upcoming .status-badge {
+      background: var(--upcoming-bg);
+      color: var(--upcoming-text);
+    }
+    .group-upcoming .status-dot { background: var(--upcoming-dot); }
+
+    /* 前台任務卡片：暖棕粗框線 + 硬陰影 + 左側時間軸變色邊條 */
+    .task-card {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 22px;
-      font-weight: 900;
-      font-size: 0.95rem;
+      gap: 14px;
+      padding: 14px 18px 14px 22px;
       border-radius: 18px;
-      pointer-events: none;
-    }
-
-    .swipe-hint-bg.right-intent {
-      background: #D1FAE5;
-      color: #065F46;
-    }
-
-    .swipe-hint-bg.left-intent {
-      background: #FEF3C7;
-      color: #92400E;
-    }
-
-    .task-card {
-      position: relative;
-      background: var(--bg-card);
       border: 2.5px solid var(--ink-brown);
-      border-radius: 18px;
-      padding: 14px 16px;
-      box-shadow: 3.5px 3.5px 0 var(--shadow-warm);
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      background: var(--bg-card);
+      box-shadow: 3.5px 3.5px 0px var(--shadow-warm);
+      cursor: grab;
       touch-action: pan-y;
+      will-change: transform, opacity;
+      transform-origin: center center;
       user-select: none;
+      transition: box-shadow 0.2s ease, background-color 0.2s ease;
     }
-
-    .task-card.dragging {
-      transition: none;
+    .task-card:active {
+      cursor: grabbing;
     }
-
-    /* 左側時間軸自動變色邊條 */
+    /* 左側狀態變色邊條 (取自 index (1).html) */
     .task-card::before {
       content: "";
       position: absolute;
       left: 0;
       top: 10px;
       bottom: 10px;
-      width: 6px;
+      width: 6.5px;
       border-radius: 0 6px 6px 0;
-      background: var(--status-current);
+      background: var(--current-dot);
+    }
+    .task-card[data-status="overdue"] { background: #FAF5FF; }
+    .task-card[data-status="overdue"]::before { background: var(--overdue-dot); }
+
+    .task-card[data-status="current"] { background: #FFFDF5; }
+    .task-card[data-status="current"]::before { background: var(--current-dot); }
+
+    .task-card[data-status="upcoming"] { background: #F5FAFF; }
+    .task-card[data-status="upcoming"]::before { background: var(--upcoming-dot); }
+
+    .task-card.is-wave-focused {
+      box-shadow: 5px 5px 0px var(--ink-brown);
     }
 
-    .task-card.cat-overdue::before {
-      background: var(--status-overdue);
-    }
-
-    .task-card.cat-current::before {
-      background: var(--status-current);
-    }
-
-    .task-card.cat-upcoming::before {
-      background: var(--status-upcoming);
-    }
-
-    .task-top-row {
+    .task-main {
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      padding-left: 6px;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
     }
-
-    .task-meta-badges {
+    .task-meta-row {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: 7px;
-      margin-bottom: 6px;
+      flex-wrap: wrap;
     }
-
-    .time-chip {
-      font-size: 0.82rem;
-      font-weight: 900;
-      padding: 2px 9px;
-      border-radius: 999px;
-      border: 1.8px solid var(--ink-brown);
-      background: #FFF;
-      color: var(--ink-dark);
-    }
-
-    .auto-cat-badge {
-      font-size: 0.78rem;
-      font-weight: 900;
-      padding: 2px 9px;
-      border-radius: 999px;
+    .meta-chip {
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      background: #FFF;
+      border: 1.8px solid var(--ink-brown);
+      color: var(--ink-dark);
     }
-
-    .auto-cat-badge.overdue {
-      background: var(--status-overdue-bg);
-      color: var(--status-overdue);
-      border: 1.5px solid #C4B5FD;
+    .meta-chip.is-dashed {
+      border-style: dashed;
+      background: #F4ECE1;
+      color: var(--ink-dark);
+      font-weight: 800;
     }
-
-    .auto-cat-badge.current {
-      background: var(--status-current-bg);
-      color: #B45309;
-      border: 1.5px solid #FCD34D;
-    }
-
-    .auto-cat-badge.upcoming {
-      background: var(--status-upcoming-bg);
-      color: var(--status-upcoming);
-      border: 1.5px solid #7DD3FC;
-    }
-
-    .task-title {
-      margin: 0;
-      font-size: 1.06rem;
+    .task-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 1.04rem;
       font-weight: 900;
       color: var(--ink-dark);
+      letter-spacing: 0.2px;
     }
-
-    .task-desc {
-      margin: 4px 0 0;
-      font-size: 0.88rem;
-      color: var(--ink-muted);
-    }
-
-    .task-actions-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 12px;
-      padding-top: 10px;
-      padding-left: 6px;
-      border-top: 1.5px dashed rgba(78, 54, 41, 0.18);
-    }
-
-    .sop-toggle-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: #F4ECE1;
-      border: 1.8px solid var(--ink-brown);
-      border-radius: 12px;
-      padding: 4px 10px;
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--ink-dark);
-      cursor: pointer;
-    }
-
-    .sop-toggle-btn:hover {
-      background: #EADBC8;
-    }
-
-    .task-btn-group {
+    .task-actions {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-shrink: 0;
     }
-
-    .btn-skip {
-      background: #FFF;
-      border: 2px solid #9A8473;
-      color: #6E5849;
+    .card-btn {
+      padding: 6px 13px;
       border-radius: 12px;
-      padding: 5px 11px;
       font-family: inherit;
       font-size: 0.84rem;
-      font-weight: 800;
+      font-weight: 900;
       cursor: pointer;
+      border: 2px solid var(--ink-brown);
+      transition: transform 0.1s ease, background-color 0.15s ease;
     }
-
+    .card-btn:active {
+      transform: translate(1.5px, 1.5px);
+    }
+    .btn-done {
+      background: var(--done-bg);
+      border-color: var(--ink-brown);
+      color: #FFFFFF;
+      box-shadow: 2px 2px 0 var(--ink-brown);
+    }
+    .btn-done:hover {
+      background: #059669;
+    }
+    .btn-skip {
+      background: var(--skip-bg);
+      border-color: var(--skip-border);
+      color: #6E5849;
+    }
     .btn-skip:hover {
       background: #F5EFE6;
     }
 
-    .btn-done {
-      background: #10B981;
+    /* 聚焦任務正下方左右兩側膠囊提示 */
+    .focus-swipe-guide {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 30px;
+      pointer-events: none;
+      z-index: 45;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      will-change: transform, width;
+    }
+    .focus-swipe-guide.is-visible {
+      opacity: 1;
+    }
+    .swipe-pill {
+      position: absolute;
+      top: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      background: #FFFDF8;
       border: 2px solid var(--ink-brown);
-      color: #FFF;
-      border-radius: 12px;
-      padding: 5px 13px;
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 900;
-      box-shadow: 2px 2px 0 var(--ink-brown);
-      cursor: pointer;
+      box-shadow: 2px 2px 0px var(--shadow-warm);
+      white-space: nowrap;
+      transition:
+        left 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.16s ease,
+        background-color 0.16s ease,
+        border-color 0.16s ease,
+        box-shadow 0.16s ease;
+    }
+    .swipe-pill.pill-left {
+      left: 12px;
+      transform: translateX(0) scale(1);
+      color: #92400E;
+      background: #FEF3C7;
+      animation: pulseLeft 2.4s ease-in-out infinite;
+    }
+    .swipe-pill.pill-right {
+      left: calc(100% - 12px);
+      transform: translateX(-100%) scale(1);
+      color: #065F46;
+      background: #D1FAE5;
+      animation: pulseRight 2.4s ease-in-out infinite;
+    }
+    .focus-swipe-guide.swiping-right .pill-left {
+      opacity: 0 !important;
+      animation: none;
+      transform: translateX(-8px) scale(0.85);
+    }
+    .focus-swipe-guide.swiping-right .pill-right {
+      left: 50%;
+      transform: translateX(-50%) scale(1.13);
+      opacity: 1 !important;
+      animation: none;
+      background: #D1FAE5;
+      box-shadow: 3px 3px 0 var(--ink-brown);
+    }
+    .focus-swipe-guide.swiping-right.is-ready .pill-right {
+      transform: translateX(-50%) scale(1.2);
+      background: var(--accent-green);
+      color: #FFFFFF;
+    }
+    .focus-swipe-guide.swiping-left .pill-right {
+      opacity: 0 !important;
+      animation: none;
+      transform: translateX(calc(-100% + 8px)) scale(0.85);
+    }
+    .focus-swipe-guide.swiping-left .pill-left {
+      left: 50%;
+      transform: translateX(-50%) scale(1.13);
+      opacity: 1 !important;
+      animation: none;
+      background: #FEF3C7;
+      box-shadow: 3px 3px 0 var(--ink-brown);
+    }
+    .focus-swipe-guide.swiping-left.is-ready .pill-left {
+      transform: translateX(-50%) scale(1.2);
+      background: var(--accent-amber);
+      color: #FFFFFF;
+    }
+    @keyframes pulseLeft {
+      0%, 100% { opacity: 0.35; transform: translateX(0px) scale(1); }
+      50% { opacity: 0.95; transform: translateX(-4px) scale(1); }
+    }
+    @keyframes pulseRight {
+      0%, 100% { opacity: 0.35; transform: translateX(-100%) scale(1); }
+      50% { opacity: 0.95; transform: translateX(calc(-100% + 4px)) scale(1); }
     }
 
-    .btn-done:hover {
-      background: #059669;
-    }
-
-    /* SOP 展開步驟面板 */
-    .sop-drawer {
-      display: none;
-      margin-top: 10px;
-      margin-left: 6px;
-      background: #FAF5EC;
-      border: 1.8px dashed var(--ink-brown);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.88rem;
-    }
-
-    .sop-drawer.open {
-      display: block;
-    }
-
-    .sop-drawer-title {
-      font-weight: 900;
-      color: var(--ink-brown);
-      margin-bottom: 6px;
-      font-size: 0.84rem;
-    }
-
-    .sop-step-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 5px;
-      cursor: pointer;
-    }
-
-    .sop-step-item input[type="checkbox"] {
-      accent-color: var(--accent-orange);
-      margin-top: 3px;
-      width: 15px;
-      height: 15px;
-      cursor: pointer;
-    }
-
-    .sop-step-item.checked span {
-      text-decoration: line-through;
-      color: var(--ink-muted);
-    }
-
-    /* 任務全部完成後的鼓勵畫面 */
+    /* 任務全數完成時的鼓勵畫面與顏文字 (取自 index (1).html) */
     .all-done-celebration {
       background: #FFFDF8;
       border: 2.5px dashed var(--ink-brown);
       border-radius: 24px 16px 22px 18px;
-      padding: 32px 20px;
+      padding: 36px 20px;
       text-align: center;
       box-shadow: 4px 4px 0 var(--shadow-warm);
       animation: popIn 0.25s ease-out;
     }
-
     .all-done-message {
       margin: 0;
-      font-size: 1.06rem;
+      font-size: 1.04rem;
       font-weight: 900;
       color: var(--ink-dark);
       line-height: 1.9;
       white-space: pre-line;
       word-break: keep-all;
     }
-
     .kaomoji-line {
       display: inline-block;
       margin-top: 8px;
       font-size: 1.05rem;
-      color: #D97706;
+      color: var(--accent-amber);
       font-weight: 900;
     }
 
-    /* 跨時段交班留言板 (保留原本經典好看的交班圖示) */
-    .handover-section {
-      background: var(--bg-card);
+    /* ================= 前台左下角：臨時任務指引 + 交班按鈕 ================= */
+    .bottom-left-dock {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      z-index: 95;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    body.admin-mode .bottom-left-dock {
+      display: none;
+    }
+    .dock-journal-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
       border: 2.5px solid var(--ink-brown);
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: 4px 4px 0 var(--shadow-warm);
-    }
-
-    .handover-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-
-    .handover-title {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 900;
+      background: #FDE68A;
       color: var(--ink-dark);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 3px 3px 0px var(--ink-brown);
+      transition: transform 0.14s ease, background-color 0.15s ease, box-shadow 0.14s ease;
     }
-
-    /* 原本經典交班圖示容器 */
+    .dock-journal-btn:hover {
+      background: #FCD34D;
+      transform: translate(-1px, -2px);
+      box-shadow: 4px 4px 0px var(--ink-brown);
+    }
+    .dock-journal-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink-brown);
+    }
+    .dock-handover-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 15px;
+      border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+      border: 2.5px solid var(--ink-brown);
+      background: #FFFDF8;
+      color: var(--ink-dark);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 3px 3px 0px var(--ink-brown);
+      transition: transform 0.14s ease, background-color 0.15s ease;
+    }
+    .dock-handover-btn:hover {
+      background: #FFF6E5;
+      transform: translate(-1px, -2px);
+      box-shadow: 4px 4px 0px var(--ink-brown);
+    }
+    /* 經典橘色漸層交班圖示 (取自 index (1).html) */
     .handover-icon-classic {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
       background: linear-gradient(135deg, #F59E0B, #D97706);
       color: #FFF;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 2px 5px rgba(217, 119, 6, 0.35);
+      box-shadow: 0 2px 4px rgba(217, 119, 6, 0.35);
       flex-shrink: 0;
     }
 
-    .handover-form {
+    /* ================= 後台模式：藍色水墨 × 手繪圓點手帳三層架構 ================= */
+    .admin-view {
+      display: none;
+    }
+    body.admin-mode .frontend-view {
+      display: none;
+    }
+    body.admin-mode .admin-view {
+      display: block;
+    }
+    .admin-layer {
+      display: none;
+      animation: fadeSlideIn 0.24s ease-out;
+    }
+    .admin-layer.is-active {
+      display: block;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 藍色水墨手帳卡片基礎元件 */
+    .ink-card {
+      position: relative;
+      background: #FFFFFF;
+      border: 2.5px solid var(--admin-ink);
+      border-radius: 22px 14px 24px 16px / 16px 24px 14px 22px;
+      box-shadow: 4px 4px 0px var(--admin-shadow);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .ink-washi-tape {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 112px;
+      height: 20px;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(74, 120, 150, 0.32),
+        rgba(74, 120, 150, 0.32) 7px,
+        rgba(230, 242, 248, 0.78) 7px,
+        rgba(230, 242, 248, 0.78) 14px
+      );
+      border-left: 1.5px dashed rgba(44, 74, 110, 0.35);
+      border-right: 1.5px dashed rgba(44, 74, 110, 0.35);
+      pointer-events: none;
+    }
+    .ink-hero-banner {
       display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #FFFFFF 0%, var(--admin-light) 100%);
     }
-
-    .handover-input {
-      flex: 1;
-      border: 2px solid var(--ink-brown);
-      border-radius: 12px;
-      padding: 9px 12px;
-      font-family: inherit;
-      font-size: 0.92rem;
-      background: #FFFDF9;
-      color: var(--ink-dark);
+    .ink-hero-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
-
-    .handover-input:focus {
-      outline: none;
-      border-color: var(--accent-orange);
-    }
-
-    .handover-submit {
-      background: var(--ink-brown);
-      color: #FFF;
-      border: none;
-      border-radius: 12px;
-      padding: 0 16px;
-      font-family: inherit;
-      font-size: 0.92rem;
+    .ink-prompt-title {
+      font-size: 1.25rem;
       font-weight: 900;
+      color: var(--admin-dark);
+      margin: 0 0 4px;
+      letter-spacing: 0.04em;
+    }
+    .ink-prompt-sub {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--admin-mid);
+      margin: 0;
+    }
+
+    /* 第一層：手繪手帳時段表格 */
+    .schedule-grid-wrap {
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .schedule-table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: separate;
+      border-spacing: 10px;
+    }
+    .schedule-table th {
+      background: var(--admin-light);
+      border: 2.3px solid var(--admin-ink);
+      border-radius: 14px 18px 14px 16px;
+      padding: 10px 8px;
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: var(--admin-dark);
+      box-shadow: 2.5px 2.5px 0px var(--admin-shadow);
+    }
+    .schedule-table th.row-head {
+      width: 132px;
+      background: #F8FBFE;
+    }
+    .shift-cell-btn {
+      width: 100%;
+      min-height: 112px;
+      background: #FFFFFF;
+      border: 2.3px solid var(--admin-ink);
+      border-radius: 16px 20px 16px 18px;
+      padding: 11px 10px;
+      text-align: left;
+      font-family: inherit;
+      color: var(--admin-dark);
       cursor: pointer;
-    }
-
-    .handover-submit:hover {
-      background: #3B281E;
-    }
-
-    .handover-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-    }
-
-    .handover-item {
-      display: flex;
-      align-items: flex-start;
       justify-content: space-between;
-      gap: 10px;
-      background: #FAF5EC;
-      border: 1.5px solid #E2D3C1;
-      border-radius: 12px;
-      padding: 9px 12px;
-      font-size: 0.9rem;
+      gap: 8px;
+      box-shadow: 3px 3px 0px var(--admin-shadow);
+      transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
-
-    .handover-item.resolved {
-      opacity: 0.6;
-      text-decoration: line-through;
+    .shift-cell-btn:hover {
+      background: var(--admin-light);
+      transform: translate(-1px, -2px);
+      box-shadow: 4px 5px 0px var(--admin-ink);
     }
-
-    .handover-meta {
-      font-size: 0.76rem;
-      color: var(--ink-muted);
-      margin-top: 2px;
-    }
-
-    .handover-check-btn {
-      background: #FFF;
-      border: 1.8px solid var(--ink-brown);
-      border-radius: 8px;
-      padding: 3px 8px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    /* =========================================================
-       藍色水墨手帳風：管理者後台 / 管理排班 / 新增編輯任務 Modal
-       ========================================================= */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(30, 41, 59, 0.55);
-      backdrop-filter: blur(2px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
-
-    .modal-backdrop.open {
+    .shift-cell-top {
       display: flex;
-      animation: fadeIn 0.15s ease-out;
-    }
-
-    .admin-modal {
+      align-items: center;
+      justify-content: space-between;
       width: 100%;
-      max-width: 640px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background-color: var(--admin-bg);
-      background-image: radial-gradient(var(--admin-dot) 1.2px, transparent 1.2px);
-      background-size: 16px 16px;
-      border: 2.5px solid var(--admin-ink);
-      border-radius: 22px;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
-      padding: 20px;
-      color: var(--admin-dark);
     }
-
-    .admin-modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 12px;
-      margin-bottom: 16px;
-      border-bottom: 2px solid rgba(44, 74, 110, 0.2);
-    }
-
-    .admin-modal-header h2 {
-      margin: 0;
-      font-size: 1.2rem;
+    .shift-count-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--admin-ink);
+      color: #FFFFFF;
+      font-size: 0.74rem;
       font-weight: 900;
-      color: var(--admin-dark);
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    }
+    .shift-preview-list {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--admin-mid);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
-    .modal-close-btn {
-      background: #FFF;
-      border: 2px solid var(--admin-ink);
-      color: var(--admin-dark);
-      border-radius: 50%;
-      width: 34px;
-      height: 34px;
-      font-size: 1.1rem;
-      font-weight: 900;
-      cursor: pointer;
+    /* 第一層右下角懸浮手繪便利貼按鈕 */
+    .floating-temp-btn {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 96;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-    }
-
-    .admin-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .admin-tab-btn {
-      flex: 1;
-      padding: 9px 12px;
-      background: #FFF;
-      border: 2px solid var(--admin-ink);
-      border-radius: 999px;
+      gap: 9px;
+      padding: 12px 18px;
+      border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+      border: 2.5px solid var(--admin-ink);
+      background: linear-gradient(135deg, #FFFFFF 0%, #E1F0F8 100%);
+      color: var(--admin-dark);
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 900;
-      color: var(--admin-ink);
       cursor: pointer;
+      box-shadow: 4px 4px 0px var(--admin-ink);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .floating-temp-btn:hover {
+      transform: translate(-1px, -3px) rotate(-0.6deg);
+      box-shadow: 5px 6px 0px var(--admin-ink);
     }
 
-    .admin-tab-btn.active {
-      background: var(--admin-ink);
-      color: #FFF;
-    }
-
-    .admin-field-group {
-      margin-bottom: 14px;
-    }
-
-    .admin-label {
+    /* 第二層：時段任務編輯器 */
+    .layer-topbar {
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.92rem;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .ink-shift-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 14px;
+      border: 2.3px dashed var(--admin-ink);
+      background: #FFFFFF;
+      font-weight: 900;
+      font-size: 0.96rem;
+      color: var(--admin-dark);
+      box-shadow: 2.5px 2.5px 0 var(--admin-shadow);
+    }
+    .add-task-sketch-btn {
+      width: 100%;
+      padding: 13px 16px;
+      margin-bottom: 16px;
+      border-radius: 16px 20px 16px 18px;
+      border: 2.3px dashed var(--admin-ink);
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--admin-dark);
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+    .add-task-sketch-btn:hover {
+      background: var(--admin-light);
+      transform: translateY(-1px);
+    }
+
+    /* 後台任務卡片與展開手繪編輯區 */
+    .admin-task-item {
+      position: relative;
+      background: #FFFFFF;
+      border: 2.3px solid var(--admin-ink);
+      border-radius: 18px;
+      box-shadow: 3.5px 3.5px 0px var(--admin-shadow);
+      margin-bottom: 14px;
+      overflow: hidden;
+      transition: transform 0.15s ease;
+    }
+    .admin-task-summary {
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      background: #FFFFFF;
+    }
+    .admin-task-summary:hover {
+      background: #F8FBFE;
+    }
+    .admin-time-badge {
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--admin-light);
+      border: 1.8px solid var(--admin-ink);
+      font-weight: 900;
+      font-size: 0.86rem;
+      color: var(--admin-dark);
+      white-space: nowrap;
+    }
+    .admin-task-editor {
+      display: none;
+      position: relative;
+      padding: 18px 20px 20px;
+      border-top: 2px dashed rgba(44, 74, 110, 0.32);
+      background-color: #F8FBFE;
+      background-image: radial-gradient(var(--admin-dot) 1.2px, transparent 1.2px);
+      background-size: 16px 16px;
+    }
+    .admin-task-item.is-editing .admin-task-editor {
+      display: block;
+    }
+    .editor-corner-deco {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+    .ink-field-group {
+      margin-bottom: 14px;
+    }
+    .ink-label {
+      display: block;
+      font-size: 0.86rem;
       font-weight: 900;
       color: var(--admin-dark);
       margin-bottom: 6px;
     }
-
-    /* 呼應截圖的藍色水墨圓角輸入框 (已移除「顯示分類區塊」欄位) */
-    .admin-pill-input,
-    .admin-textarea {
+    /* 藍色水墨膠囊圓角輸入框 (取自 index (1).html) */
+    .ink-input, .ink-select, .ink-textarea {
       width: 100%;
-      background: #FFF;
-      border: 2px solid var(--admin-ink);
+      padding: 9px 14px;
       border-radius: 16px;
-      padding: 10px 14px;
+      border: 2px solid var(--admin-ink);
+      background: #FFFFFF;
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: var(--admin-dark);
-    }
-
-    .admin-textarea {
-      min-height: 84px;
-      resize: vertical;
-      line-height: 1.5;
-    }
-
-    .admin-pill-input:focus,
-    .admin-textarea:focus {
       outline: none;
-      border-color: var(--admin-accent);
+    }
+    .ink-input:focus, .ink-select:focus, .ink-textarea:focus {
+      background: #F4FAFF;
       box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
     }
 
-    .auto-judge-note {
-      background: #E0F2FE;
-      border: 1.5px solid #7DD3FC;
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: #0369A1;
-      margin-bottom: 14px;
-    }
-
-    .shift-checkbox-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .shift-check-pill {
+    /* 雙模式時間選擇器 */
+    .wheel-time-picker {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      background: #FFF;
-      border: 2px solid var(--admin-ink);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 0.86rem;
-      font-weight: 800;
-      cursor: pointer;
+      gap: 10px;
+      background: #FFFFFF;
+      border: 2.2px solid var(--admin-ink);
+      border-radius: 16px;
+      padding: 8px 14px;
+      box-shadow: 2.5px 2.5px 0px var(--admin-shadow);
+      flex-wrap: wrap;
     }
-
-    .admin-primary-btn {
+    .wheel-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 58px;
+      position: relative;
+      touch-action: none;
+      user-select: none;
+    }
+    .wheel-adj-btn {
       width: 100%;
-      background: var(--admin-ink);
-      color: #FFF;
       border: none;
-      border-radius: 999px;
-      padding: 11px 18px;
-      font-family: inherit;
-      font-size: 0.98rem;
+      background: transparent;
+      color: var(--admin-mid);
+      font-size: 0.72rem;
       font-weight: 900;
       cursor: pointer;
-      margin-top: 4px;
+      padding: 2px 0;
+      line-height: 1;
+    }
+    .wheel-adj-btn:hover {
+      color: var(--admin-dark);
+    }
+    .wheel-preview-prev, .wheel-preview-next {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #93B0C4;
+      line-height: 1.2;
+      pointer-events: none;
+    }
+    .wheel-direct-input {
+      width: 52px;
+      text-align: center;
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--admin-dark);
+      background: var(--admin-light);
+      border: 1.8px solid var(--admin-ink);
+      border-radius: 10px;
+      padding: 3px 2px;
+      margin: 2px 0;
+    }
+    .wheel-colon {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--admin-dark);
+    }
+    .time-range-hint {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--admin-mid);
+    }
+    .time-range-warn {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #C2410C;
+      display: none;
+    }
+    .time-range-warn.is-shown {
+      display: inline;
     }
 
-    .admin-primary-btn:hover {
-      background: var(--admin-dark);
-    }
-
-    .admin-task-list {
-      margin-top: 18px;
+    /* SOP 步驟編輯列 */
+    .sop-editor-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
+      margin-bottom: 8px;
     }
-
-    .admin-task-row {
+    .sop-step-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sop-step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--admin-ink);
+      color: #FFFFFF;
+      font-size: 0.76rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .mini-icon-btn {
+      padding: 5px 9px;
+      border-radius: 10px;
+      border: 1.8px solid var(--admin-ink);
+      background: #FFFFFF;
+      color: var(--admin-dark);
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .mini-icon-btn:hover {
+      background: var(--admin-light);
+    }
+    .editor-action-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: #FFF;
-      border: 2px solid var(--admin-ink);
-      border-radius: 14px;
-      padding: 9px 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 2px dashed rgba(44, 74, 110, 0.25);
     }
-
-    .admin-del-btn {
-      background: #FEE2E2;
-      color: #B91C1C;
-      border: 1.5px solid #FCA5A5;
-      border-radius: 10px;
-      padding: 4px 10px;
+    .btn-ink-primary {
+      background: var(--admin-ink);
+      color: #FFFFFF;
+      border: 2.2px solid var(--admin-dark);
+      border-radius: 999px;
+      padding: 8px 18px;
       font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .roster-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .roster-day-card {
-      background: #FFF;
-      border: 2px solid var(--admin-ink);
-      border-radius: 14px;
-      padding: 10px 14px;
-    }
-
-    .roster-day-title {
+      font-size: 0.88rem;
       font-weight: 900;
-      margin-bottom: 8px;
+      cursor: pointer;
+      box-shadow: 2.5px 2.5px 0px var(--admin-shadow);
+      transition: transform 0.12s;
+    }
+    .btn-ink-primary:hover {
+      background: var(--admin-dark);
+      transform: translateY(-1px);
+    }
+
+    /* ================= 通用手繪彈窗 ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 260;
+      background: rgba(51, 34, 25, 0.48);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+    .journal-modal-box {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background-color: var(--bg-card);
+      background-image: radial-gradient(var(--bg-dot) 1.2px, transparent 1.2px);
+      background-size: 18px 18px;
+      border: 2.5px solid var(--ink-brown);
+      border-radius: 22px 16px 24px 18px;
+      box-shadow: 5px 5px 0px var(--ink-brown);
+      padding: 20px 22px;
+      color: var(--ink-dark);
+    }
+    .journal-modal-box.is-ink-theme {
+      background-color: var(--admin-bg);
+      background-image: radial-gradient(var(--admin-dot) 1.2px, transparent 1.2px);
+      background-size: 16px 16px;
+      border-color: var(--admin-ink);
+      box-shadow: 5px 5px 0px var(--admin-ink);
       color: var(--admin-dark);
     }
-
-    .roster-shift-inputs {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 8px;
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 2px dashed rgba(78, 54, 41, 0.25);
+    }
+    .is-ink-theme .modal-top {
+      border-bottom-color: rgba(44, 74, 110, 0.28);
+    }
+    .modal-top h3 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 7px;
     }
 
-    .roster-mini-label {
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: #475569;
-      margin-bottom: 3px;
-      display: block;
+    /* 前台「臨時任務指引」橫向滑動選擇器 */
+    .temp-carousel-stage {
+      position: relative;
+      margin-bottom: 14px;
     }
-
-    .roster-mini-input {
-      width: 100%;
-      border: 1.8px solid var(--admin-ink);
-      border-radius: 10px;
-      padding: 5px 9px;
-      font-family: inherit;
-      font-size: 0.86rem;
-      font-weight: 700;
+    .temp-carousel-track {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding: 6px 4px 12px;
+      scrollbar-width: none;
     }
-
-    /* Toast 提示 */
-    .toast-banner {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: var(--ink-dark);
-      color: #FFF;
-      padding: 9px 18px;
+    .temp-carousel-track::-webkit-scrollbar {
+      display: none;
+    }
+    .temp-type-card {
+      flex: 0 0 84%;
+      scroll-snap-align: center;
+      background: #FFF8EB;
+      border: 2.3px solid var(--ink-brown);
+      border-radius: 18px;
+      padding: 14px 16px;
+      cursor: pointer;
+      box-shadow: 3px 3px 0px var(--shadow-warm);
+      transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .temp-type-card.is-selected {
+      background: #FEF3C7;
+      border-color: var(--accent-amber);
+      transform: scale(1.01);
+      box-shadow: 3.5px 3.5px 0px var(--ink-brown);
+    }
+    .temp-dots-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .temp-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #D6C8B4;
+      border: 1.5px solid var(--ink-brown);
+      padding: 0;
+      cursor: pointer;
+      transition: width 0.2s, background-color 0.2s;
+    }
+    .temp-dot.is-active {
+      width: 22px;
       border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 800;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 200;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+      background: var(--accent-orange);
+    }
+    .temp-sop-sheet {
+      background: #FFFDF8;
+      border: 2px dashed var(--ink-brown);
+      border-radius: 16px;
+      padding: 14px 16px;
     }
 
-    .toast-banner.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+    /* 時段分布矩陣列 */
+    .dist-day-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      border: 2px solid var(--admin-ink);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
     }
 
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.96); }
-      to { opacity: 1; transform: scale(1); }
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    @media (max-width: 520px) {
-      .brand-title h1 { font-size: 1.16rem; }
-      .shift-pill-btn { font-size: 0.95rem; padding: 7px 14px 7px 12px; }
-      .sketch-btn { padding: 7px 12px; font-size: 0.88rem; }
+    @media (max-width: 640px) {
+      .task-viewport {
+        padding: 20px 14px 50px;
+      }
+      .task-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .task-actions {
+        justify-content: flex-end;
+      }
+      .bottom-left-dock {
+        left: 12px;
+        bottom: 12px;
+      }
+      .floating-temp-btn {
+        right: 12px;
+        bottom: 12px;
+        font-size: 0.82rem;
+        padding: 10px 14px;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="app-container">
-    <!-- 頂部標題列 -->
-    <header class="top-header">
-      <div class="brand-title">
-        <span class="brand-badge">資源教室</span>
-        <h1>工讀生任務與交班指引</h1>
+  <!-- ================= 開頭「掀開手帳」3D 轉場動畫 ================= -->
+  <div class="intro-splash" id="introSplash" title="點擊任意處略過動畫">
+    <div class="intro-book-stage">
+      <!-- 手帳內頁底襯 -->
+      <div class="intro-inner-sheet">
+        <div style="font-size:1.15rem;font-weight:900;color:#4E3629;margin-bottom:6px;">📖 今日值班任務清冊已備妥</div>
+        <div style="font-size:0.88rem;font-weight:800;color:#8C7362;">檢視常態性任務 · 滑動快速完成交接</div>
       </div>
-      <div id="rosterStaffTag" style="font-size:0.86rem;font-weight:800;color:#6E5849;background:#FFF8EB;border:2px solid #4E3629;border-radius:999px;padding:4px 12px;">
-        值班夥伴：載入中...
+      <!-- 右側週一至週五索引標籤列 -->
+      <div class="intro-index-tabs" id="introIndexTabs">
+        <div class="intro-day-tab" data-day="1">週一</div>
+        <div class="intro-day-tab" data-day="2">週二</div>
+        <div class="intro-day-tab" data-day="3">週三</div>
+        <div class="intro-day-tab" data-day="4">週四</div>
+        <div class="intro-day-tab" data-day="5">週五</div>
       </div>
-    </header>
+      <!-- 可向左 3D 掀開的手帳封面 -->
+      <div class="intro-cover-leaf" id="introCoverLeaf">
+        <div class="washi-tape"></div>
+        <div class="notebook-rings">
+          <span class="ring-item"></span>
+          <span class="ring-item"></span>
+          <span class="ring-item"></span>
+          <span class="ring-item"></span>
+          <span class="ring-item"></span>
+          <span class="ring-item"></span>
+        </div>
+        <!-- 手繪 RR 徽章 SVG -->
+        <svg class="rr-emblem-svg" viewBox="0 0 110 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="55" cy="55" r="48" fill="#FFFDF8" stroke="#4E3629" stroke-width="3.5"/>
+          <circle cx="55" cy="55" r="41" fill="#FFF8EB" stroke="#E67E22" stroke-width="3" stroke-dasharray="6 4"/>
+          <path d="M30 74 Q55 86 80 74" stroke="#E67E22" stroke-width="3.5" stroke-linecap="round"/>
+          <text x="55" y="61" text-anchor="middle" font-family="'Zen Maru Gothic', sans-serif" font-weight="900" font-size="31" fill="#332219" letter-spacing="1">RR</text>
+        </svg>
+        <div class="journal-hero-text">
+          <p class="journal-uni">值班工讀生任務手帳</p>
+          <h1 class="journal-title">資源教室</h1>
+          <p class="journal-slogan">用心陪伴 <span>♥</span> 細心交接</p>
+        </div>
+      </div>
+      <div class="intro-skip-hint">點擊畫面任意處直接翻開 ▸</div>
+    </div>
+  </div>
 
-    <!-- 班別選擇器 (已移除時間數字 09:00-13:00) + 手繪風「上一步」「管理排班」按鈕 -->
-    <div class="shift-bar">
-      <div class="shift-pill-wrapper">
-        <button type="button" class="shift-pill-btn" id="shiftSelectorBtn" aria-expanded="false">
-          <span class="status-dot-live"></span>
-          <span id="shiftSelectorText">週五・上午班</span>
-          <span class="shift-caret">▼</span>
+  <!-- ================= 上方固定浮動窗口（HUD） ================= -->
+  <header class="sticky-hud">
+    <div class="hud-inner">
+      <div class="hud-left-group">
+        <div class="hud-brand-pill" id="brandPill" title="連點 3 下亦可切換管理後台">
+          <span class="hud-rr-mini">RR</span>
+          <span>資源教室</span>
+        </div>
+        <span class="admin-mode-badge">✒️ 藍色水墨 · 排班管理後台</span>
+
+        <!-- 兩階段時段選擇器按鈕（僅顯示「星期・班別」，不顯示時間數字） -->
+        <button class="shift-picker-btn" id="shiftPickerBtn" type="button">
+          <span class="sync-dot"></span>
+          <span id="currentShiftLabel">週五・下午班</span>
+          <span class="caret">▼</span>
         </button>
-        <div class="shift-dropdown-menu" id="shiftDropdownMenu"></div>
+
+        <!-- 兩階段精簡時段彈出選單 -->
+        <div class="shift-popover" id="shiftPopover">
+          <div id="popoverStepDay">
+            <div class="popover-header">
+              <span>📅 步驟 1：選擇值班星期</span>
+            </div>
+            <div class="day-pills-grid" id="popoverDayGrid"></div>
+          </div>
+          <div id="popoverStepPeriod" style="display:none;">
+            <div class="popover-header">
+              <span id="popoverSelectedDayTitle">週五・選擇班別</span>
+              <button type="button" class="mini-icon-btn" id="popoverBackToDayBtn" style="border-color:#4E3629;color:#332219;">← 重選星期</button>
+            </div>
+            <div class="period-choice-list" id="popoverPeriodList"></div>
+          </div>
+          <div class="popover-footer-link">
+            <button type="button" class="btn-sketch" id="popoverOpenAdminBtn" style="width:100%;justify-content:center;">
+              ⚙ 進入後台編輯各時段任務
+            </button>
+          </div>
+        </div>
       </div>
 
-      <div class="sketch-actions">
-        <!-- 手繪風「上一步」按鈕 (原「復原」更名) -->
-        <button type="button" class="sketch-btn" id="undoStepBtn" disabled title="回到上一步操作">
+      <!-- 中央手繪排線進度條 (取自 index (1).html SVG) -->
+      <div class="hud-progress-wrap" aria-label="本班任務完成進度">
+        <svg width="22" height="22" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+          <path d="M4.5 6.2C9.8 5.4 18.5 5.3 23.4 6.1C24.2 10.8 24.1 18.2 23.2 22.8C17.8 23.6 9.5 23.5 4.4 22.7C3.7 17.6 3.8 10.9 4.5 6.2Z" fill="#FEF3C7" stroke="#4E3629" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M8.5 14.3L12.1 17.9L19.8 10.2" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M8.5 14.3L12.1 17.9L19.8 10.2" stroke="#4E3629" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 2"/>
+        </svg>
+        <div class="hud-handdrawn-bar">
+          <svg viewBox="0 0 300 24" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="sketchHatchPattern" width="12" height="12" patternTransform="rotate(28 0 0)" patternUnits="userSpaceOnUse">
+                <rect width="12" height="12" fill="#F59E0B" />
+                <line x1="0" y1="0" x2="0" y2="12" stroke="#FBBF24" stroke-width="4.5" />
+                <line x1="7" y1="0" x2="7" y2="12" stroke="#D97706" stroke-width="1.5" opacity="0.45" />
+              </pattern>
+              <clipPath id="hudProgressClip">
+                <path d="M4,4 C75,2.8 225,3.1 296,4.2 C297.5,9 297.2,15 296,19.5 C222,20.8 78,20.5 4.5,19.3 C3,14.8 3.2,8.8 4,4 Z" />
+              </clipPath>
+            </defs>
+            <path d="M6,6.5 C77,5.3 227,5.6 298,6.7 C299.5,11.5 299.2,17.5 298,22 C224,23.3 80,23 6.5,21.8 C5,17.3 5.2,11.3 6,6.5 Z" fill="#DFD0BC" />
+            <path d="M4,4 C75,2.8 225,3.1 296,4.2 C297.5,9 297.2,15 296,19.5 C222,20.8 78,20.5 4.5,19.3 C3,14.8 3.2,8.8 4,4 Z" fill="#FFF8EB" />
+            <g clip-path="url(#hudProgressClip)">
+              <rect id="progressFillRect" x="3" y="1" width="0" height="22" fill="url(#sketchHatchPattern)" style="transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);" />
+              <line id="progressFillEdge" x1="3" y1="2" x2="3" y2="21" stroke="#4E3629" stroke-width="2.4" stroke-linecap="round" style="transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); opacity: 0;" />
+            </g>
+            <path d="M4,4 C75,2.7 225,3.2 296,4.2 C297.6,9 297.1,15 296,19.5 C222,20.9 78,20.4 4.5,19.3 C2.9,14.8 3.3,8.8 4,4 Z" fill="none" stroke="#4E3629" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <span class="progress-label" id="progressLabel">0%</span>
+      </div>
+
+      <!-- 右側手繪 SVG 功能按鈕：「上一步」與「管理排班」 -->
+      <div class="hud-actions">
+        <button class="btn-sketch" id="undoBtn" type="button" disabled title="回到上一步操作">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 14.2C6.8 12.4 5.1 10.9 3.6 9.5C5.3 8.1 7.1 6.4 9.2 4.8" />
             <path d="M4.2 9.5C8.5 9.2 13.8 9.1 17.2 10.6C20.1 11.9 20.6 15.6 18.4 17.8C16.5 19.6 13.2 19.5 10.4 19.3" />
@@ -1101,810 +1804,1771 @@
           <span>上一步</span>
         </button>
 
-        <!-- 手繪風「管理排班」按鈕 -->
-        <button type="button" class="sketch-btn" id="manageScheduleBtn">
+        <button class="btn-sketch" id="toggleAdminBtn" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12.2 8.7C10.2 8.6 8.6 10.2 8.7 12.2C8.8 14.1 10.4 15.5 12.3 15.4C14.2 15.3 15.5 13.7 15.4 11.8C15.3 10.1 13.9 8.8 12.2 8.7Z" />
             <path d="M11.8 3.2L12.5 5.4L14.8 6.1L16.7 4.7L18.6 6.5L17.3 8.5L18.2 10.7L20.5 11.3L20.4 13.9L18.1 14.6L17.2 16.8L18.5 18.8L16.6 20.5L14.6 19.2L12.3 19.9L11.6 22.1L9.1 21.9L8.5 19.6L6.3 18.7L4.3 20.0L2.6 18.1L4.0 16.2L3.2 13.9L1.1 13.2L1.3 10.6L3.6 10.0L4.5 7.8L3.2 5.8L5.1 4.1L7.1 5.4L9.3 4.6L10.1 2.5Z" />
           </svg>
-          <span>管理排班</span>
+          <span id="toggleAdminLabel">管理排班</span>
         </button>
       </div>
     </div>
+  </header>
 
-    <!-- 手繪風進度條區塊 -->
-    <section class="progress-card" aria-label="本時段任務進度">
-      <div class="progress-header">
-        <div class="progress-title-group">
-          <!-- 純程式碼繪製手繪風進度圖示 -->
-          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M4.5 6.2C9.8 5.4 18.5 5.3 23.4 6.1C24.2 10.8 24.1 18.2 23.2 22.8C17.8 23.6 9.5 23.5 4.4 22.7C3.7 17.6 3.8 10.9 4.5 6.2Z" fill="#FEF3C7" stroke="#4E3629" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M8.5 14.3L12.1 17.9L19.8 10.2" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M8.5 14.3L12.1 17.9L19.8 10.2" stroke="#4E3629" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 2"/>
-          </svg>
-          <span>本班任務完成進度</span>
-        </div>
-        <span class="progress-stats" id="progressStatsText">已完成 0 / 0 項 (0%)</span>
-      </div>
-
-      <!-- 純程式碼繪製手繪風進度條 SVG -->
-      <div class="handdrawn-progress-wrapper">
-        <svg class="handdrawn-progress-svg" viewBox="0 0 600 28" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <!-- 手繪斜線排線筆觸 -->
-            <pattern id="sketchHatchPattern" width="12" height="12" patternTransform="rotate(28 0 0)" patternUnits="userSpaceOnUse">
-              <rect width="12" height="12" fill="#F59E0B" />
-              <line x1="0" y1="0" x2="0" y2="12" stroke="#FBBF24" stroke-width="4.5" />
-              <line x1="7" y1="0" x2="7" y2="12" stroke="#D97706" stroke-width="1.5" opacity="0.45" />
-            </pattern>
-            <clipPath id="progressBarClip">
-              <path d="M6,5 C150,3.5 450,3.8 594,5.2 C596,11 595.5,18 593.5,23 C445,24.5 155,24.2 6.5,22.8 C4.5,17.5 4.8,10.5 6,5 Z" />
-            </clipPath>
-          </defs>
-
-          <!-- 手繪硬陰影底框 -->
-          <path d="M9,8 C153,6.5 453,6.8 597,8.2 C599,14 598.5,21 596.5,26 C448,27.5 158,27.2 9.5,25.8 C7.5,20.5 7.8,13.5 9,8 Z" fill="#DFD0BC" />
-
-          <!-- 手繪紙張底槽 -->
-          <path d="M6,5 C150,3.5 450,3.8 594,5.2 C596,11 595.5,18 593.5,23 C445,24.5 155,24.2 6.5,22.8 C4.5,17.5 4.8,10.5 6,5 Z" fill="#FFF8EB" />
-
-          <!-- 動態填充條 -->
-          <g clip-path="url(#progressBarClip)">
-            <rect id="progressFillRect" x="4" y="2" width="0" height="24" fill="url(#sketchHatchPattern)" style="transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);" />
-            <!-- 填充條右側手繪邊線 -->
-            <line id="progressFillEdge" x1="4" y1="3" x2="4" y2="25" stroke="#4E3629" stroke-width="2.5" stroke-linecap="round" style="transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);" />
-          </g>
-
-          <!-- 手繪不規則外框筆觸 -->
-          <path d="M6,5 C150,3.4 450,3.9 594,5.2 C596.2,11 595.4,18 593.5,23 C445,24.6 155,24.1 6.5,22.8 C4.4,17.5 4.9,10.5 6,5 Z" fill="none" stroke="#4E3629" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </div>
-    </section>
-
-    <!-- 常態性任務區 (左方加上今日的日期) -->
-    <section aria-label="常態性任務清單">
-      <div class="section-header-row">
-        <div class="section-title-with-date">
+  <!-- ================= 主內容區 ================= -->
+  <main class="container">
+    <!-- ==================== 前台視圖：常態性任務清冊 ==================== -->
+    <section class="frontend-view" id="frontendView">
+      <div class="section-header">
+        <div class="section-title-group">
           <span class="today-date-badge" id="todayDateBadge">📅 12月5日 (週六)</span>
-          <h2 class="section-heading">常態性任務</h2>
+          <div class="section-title">
+            <span>✏️</span>
+            <span id="routineSectionTitle">常態性任務 (0)</span>
+          </div>
         </div>
-        <button type="button" class="add-task-quick-btn" id="openNewTaskBtn">＋ 新增任務</button>
+        <span class="subtle-hint">點擊卡片看指引 · 左右滑動完成/略過</span>
       </div>
 
-      <div class="task-list" id="taskListContainer"></div>
+      <div class="viewport-wrapper" id="viewportWrapper">
+        <div class="task-viewport" id="taskViewport">
+          <div class="task-list-inner" id="taskListInner"></div>
+        </div>
+        <!-- 聚焦任務正下方左右兩側膠囊提示 -->
+        <div class="focus-swipe-guide" id="focusSwipeGuide" aria-hidden="true">
+          <div class="swipe-pill pill-left">« 左滑略過</div>
+          <div class="swipe-pill pill-right">右滑完成 »</div>
+        </div>
+      </div>
     </section>
 
-    <!-- 跨時段交班留言板 (交班圖示維持原版不變) -->
-    <section class="handover-section" aria-label="跨時段交班留言板">
-      <div class="handover-header">
-        <h2 class="handover-title">
-          <!-- 原本好看的交班圖示，完整保留 -->
+    <!-- ==================== 後台視圖：藍色水墨 × 手繪圓點手帳三層架構 ==================== -->
+    <section class="admin-view" id="adminView">
+      <!-- 第一層：檢視與編輯各時段任務（時段選擇總表） -->
+      <div class="admin-layer is-active" id="adminLayer1">
+        <div class="ink-card ink-hero-banner">
+          <div class="ink-washi-tape"></div>
+          <div class="ink-hero-left">
+            <svg width="64" height="64" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="38" width="24" height="22" rx="5" fill="#E6F2F8" stroke="#2C4A6E" stroke-width="2.4"/>
+              <rect x="15" y="32" width="14" height="6" rx="2" fill="#BDD7E6" stroke="#2C4A6E" stroke-width="2.2"/>
+              <path d="M13 48 Q22 45 31 48 L31 57 L13 57 Z" fill="#4A7896" opacity="0.55"/>
+              <path d="M56 12 L62 18 L39 45 L30 48 L33 39 Z" fill="#FFFDF8" stroke="#2C4A6E" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M33 39 L39 45" stroke="#2C4A6E" stroke-width="2"/>
+              <circle cx="46" cy="28" r="2.2" fill="#4A7896"/>
+              <path d="M26 62 C36 62, 44 58, 58 61" stroke="#4A7896" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 3"/>
+            </svg>
+            <div>
+              <h2 class="ink-prompt-title">想編輯哪個時段中的任務呢？</h2>
+              <p class="ink-prompt-sub">點擊下方手帳課表中的任一格，即可進入該時段的常態性任務檢視與編輯頁面</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ink-card">
+          <div class="schedule-grid-wrap">
+            <table class="schedule-table" id="adminScheduleTable">
+              <thead>
+                <tr>
+                  <th class="row-head">班別時段</th>
+                  <th>週一</th>
+                  <th>週二</th>
+                  <th>週三</th>
+                  <th>週四</th>
+                  <th>週五</th>
+                </tr>
+              </thead>
+              <tbody id="adminScheduleBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 右下角浮動手繪按鈕：前往第三層（臨時的獨立任務） -->
+        <button type="button" class="floating-temp-btn" id="goTempTasksBtn">
+          <svg width="24" height="24" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 4 H19 L23 8 V24 H5 Z" fill="#FFFDF8" stroke="#2C4A6E" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M18 4 V9 H23" stroke="#2C4A6E" stroke-width="2"/>
+            <path d="M14 11 V17" stroke="#D97706" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="14" cy="20.5" r="1.5" fill="#D97706"/>
+          </svg>
+          <span>不！我想編輯臨時的獨立任務(臨時活動)</span>
+        </button>
+      </div>
+
+      <!-- 第二層：指定時段「常態性任務」檢視與編輯頁面 -->
+      <div class="admin-layer" id="adminLayer2">
+        <div class="layer-topbar">
+          <button type="button" class="btn-sketch" id="backToGridFromL2">← 返回時段總表</button>
+          <div class="ink-shift-stamp">
+            <svg width="24" height="24" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4" y="5" width="20" height="19" rx="4" fill="#E6F2F8" stroke="#2C4A6E" stroke-width="2"/>
+              <path d="M4 11 H24" stroke="#2C4A6E" stroke-width="2"/>
+              <circle cx="10" cy="17" r="1.8" fill="#4A7896"/>
+              <circle cx="18" cy="17" r="1.8" fill="#4A7896"/>
+            </svg>
+            <span id="l2CurrentShiftTitle">週五・下午班（13:00 – 17:00）</span>
+          </div>
+        </div>
+
+        <button type="button" class="add-task-sketch-btn" id="l2AddTaskBtn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="9.5" fill="#E6F2F8" stroke="#2C4A6E" stroke-width="2"/>
+            <path d="M12 7.5 V16.5 M7.5 12 H16.5" stroke="#2C4A6E" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+          <span>新增任務</span>
+        </button>
+
+        <div id="l2NewTaskHolder"></div>
+        <div id="l2TaskList"></div>
+      </div>
+
+      <!-- 第三層：臨時的獨立任務（臨時活動）管理區 -->
+      <div class="admin-layer" id="adminLayer3">
+        <div class="layer-topbar">
+          <button type="button" class="btn-sketch" id="backToGridFromL3">← 返回時段總表</button>
+          <div class="ink-shift-stamp">
+            <svg width="24" height="24" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 4 H22 V24 L14 19 L6 24 Z" fill="#E6F2F8" stroke="#2C4A6E" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M14 9 V13.5" stroke="#2C4A6E" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="14" cy="16.2" r="1.3" fill="#2C4A6E"/>
+            </svg>
+            <span>臨時的獨立任務（臨時活動）</span>
+          </div>
+        </div>
+
+        <div class="ink-card">
+          <div class="ink-washi-tape"></div>
+          <p style="margin:0 0 12px;font-size:0.88rem;font-weight:800;color:var(--admin-mid);">
+            專供老師臨時交辦事項（如活動器材架設、佈置會議場地），不綁定固定星期與班別；建立後會即時顯示於前台左下角「臨時任務指引」供工讀生滑動選取。
+          </p>
+          <button type="button" class="add-task-sketch-btn" id="l3AddTempTaskBtn" style="margin-bottom:0;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="9.5" fill="#E6F2F8" stroke="#2C4A6E" stroke-width="2"/>
+              <path d="M12 7.5 V16.5 M7.5 12 H16.5" stroke="#2C4A6E" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+            <span>新增臨時活動任務</span>
+          </button>
+        </div>
+
+        <div id="l3NewTempHolder"></div>
+        <div id="l3TempTaskList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= 前台左下角浮動按鈕列：臨時任務指引 + 交班 ================= -->
+  <div class="bottom-left-dock" id="bottomLeftDock">
+    <button type="button" class="dock-journal-btn" id="openTempGuideBtn">
+      <svg width="24" height="24" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="3" width="17" height="22" rx="3" fill="#FFFDF8" stroke="#4E3629" stroke-width="2.3"/>
+        <path d="M4 8 H7 M4 14 H7 M4 20 H7" stroke="#4E3629" stroke-width="2.3" stroke-linecap="round"/>
+        <path d="M14.5 8.5 V15" stroke="#D97706" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="14.5" cy="19" r="1.6" fill="#D97706"/>
+      </svg>
+      <span>臨時任務指引</span>
+    </button>
+
+    <button type="button" class="dock-handover-btn" id="openHandoverBtn">
+      <span class="handover-icon-classic" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 3h5v5" />
+          <path d="M8 21H3v-5" />
+          <path d="M21 3l-7 7" />
+          <path d="M3 21l7-7" />
+        </svg>
+      </span>
+      <span>交班</span>
+    </button>
+  </div>
+
+  <!-- ================= 彈窗 1：前台常態性任務 SOP 指引 ================= -->
+  <div class="modal-backdrop" id="sopModal">
+    <div class="journal-modal-box">
+      <div class="modal-top">
+        <h3 id="sopModalTitle">📌 任務指引</h3>
+        <button type="button" class="btn-sketch" id="closeSopModalBtn">✕</button>
+      </div>
+      <div id="sopModalMeta" style="font-size:0.84rem;font-weight:800;color:#8C7362;margin-bottom:10px;"></div>
+      <ol id="sopModalSteps" style="margin:0 0 18px;padding-left:22px;line-height:1.8;font-size:0.94rem;font-weight:700;"></ol>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="card-btn btn-skip" id="sopModalSkipBtn">略過</button>
+        <button type="button" class="card-btn btn-done" id="sopModalDoneBtn">✓ 完成任務</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 彈窗 2：前台「臨時任務指引」工讀生滑動選擇類型 ================= -->
+  <div class="modal-backdrop" id="tempGuideModal">
+    <div class="journal-modal-box">
+      <div class="modal-top">
+        <h3>
+          <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+            <rect x="6" y="3" width="17" height="22" rx="3" fill="#FFF8EB" stroke="#4E3629" stroke-width="2.3"/>
+            <path d="M14.5 8.5 V15" stroke="#D97706" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="14.5" cy="19" r="1.6" fill="#D97706"/>
+          </svg>
+          <span>臨時任務指引 · 左右滑動選擇類型</span>
+        </h3>
+        <button type="button" class="btn-sketch" id="closeTempGuideBtn">✕</button>
+      </div>
+      <div id="tempGuideContent"></div>
+    </div>
+  </div>
+
+  <!-- ================= 彈窗 3：編輯該任務時段分布（週一至週五） ================= -->
+  <div class="modal-backdrop" id="distModal">
+    <div class="journal-modal-box is-ink-theme">
+      <div class="modal-top">
+        <h3 id="distModalTitle">🗓️ 編輯該任務時段分布</h3>
+        <button type="button" class="btn-sketch" id="closeDistModalBtn">✕</button>
+      </div>
+      <p id="distModalSub" style="margin:0 0 12px;font-size:0.84rem;font-weight:800;color:#4A7896;"></p>
+      <div id="distDaysContainer"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <button type="button" class="btn-sketch" id="cancelDistBtn">取消</button>
+        <button type="button" class="btn-ink-primary" id="saveDistBtn">✓ 套用時段分布</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 彈窗 4：交班確認視窗 ================= -->
+  <div class="modal-backdrop" id="handoverModal">
+    <div class="journal-modal-box">
+      <div class="modal-top">
+        <h3>
           <span class="handover-icon-classic" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <path d="M16 3h5v5" />
               <path d="M8 21H3v-5" />
               <path d="M21 3l-7 7" />
               <path d="M3 21l7-7" />
             </svg>
           </span>
-          <span>跨時段交班留言板</span>
-        </h2>
-        <span style="font-size:0.8rem;font-weight:700;color:#8C7362;">進度與留言自動留存 30 天</span>
+          <span>本班交班紀錄</span>
+        </h3>
+        <button type="button" class="btn-sketch" id="closeHandoverBtn">✕</button>
       </div>
-
-      <form class="handover-form" id="handoverForm">
-        <input type="text" class="handover-input" id="handoverInput" placeholder="輸入交班事項（例：學生借用輔導室鑰匙尚未歸還...）" required />
-        <button type="submit" class="handover-submit">張貼</button>
-      </form>
-
-      <div class="handover-list" id="handoverList"></div>
-    </section>
-  </div>
-
-  <!-- 藍色水墨手帳風：管理排班 & 新增常態任務 Modal -->
-  <div class="modal-backdrop" id="adminModalBackdrop">
-    <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
-      <div class="admin-modal-header">
-        <h2 id="adminModalTitle">📘 資源教室排班與任務管理</h2>
-        <button type="button" class="modal-close-btn" id="closeAdminModalBtn" aria-label="關閉">✕</button>
-      </div>
-
-      <div class="admin-tabs">
-        <button type="button" class="admin-tab-btn active" data-tab="tasksTab">📝 常態任務設定</button>
-        <button type="button" class="admin-tab-btn" data-tab="rosterTab">🗓️ 每週排班表</button>
-      </div>
-
-      <!-- Tab 1: 常態任務設定 (已移除「顯示分類區塊」欄位，系統根據時間自動判斷) -->
-      <div id="tasksTab">
-        <form id="newTaskForm">
-          <div class="admin-field-group">
-            <label class="admin-label" for="taskTitleInput">📌 任務名稱</label>
-            <input type="text" id="taskTitleInput" class="admin-pill-input" placeholder="例如：開啟資源教室空調與除濕機" required />
-          </div>
-
-          <div class="admin-field-group">
-            <label class="admin-label" for="taskTimeInput">⏰ 預計執行時間</label>
-            <input type="time" id="taskTimeInput" class="admin-pill-input" value="10:00" required />
-          </div>
-
-          <div class="auto-judge-note">
-            💡 系統將自動比對「預計執行時間」與當下時間，自動判定為【已過時提醒】、【本時段進行】或【後續排程】，無須手動選擇分類區塊。
-          </div>
-
-          <div class="admin-field-group">
-            <label class="admin-label">🕒 適用班別</label>
-            <div class="shift-checkbox-grid">
-              <label class="shift-check-pill"><input type="checkbox" name="taskShifts" value="morning" checked /> 上午班</label>
-              <label class="shift-check-pill"><input type="checkbox" name="taskShifts" value="afternoon" /> 下午班</label>
-              <label class="shift-check-pill"><input type="checkbox" name="taskShifts" value="evening" /> 晚班</label>
-            </div>
-          </div>
-
-          <div class="admin-field-group">
-            <label class="admin-label" for="taskSopInput">📋 SOP 操作指引步驟（每行一個步驟）</label>
-            <textarea id="taskSopInput" class="admin-textarea" placeholder="1. 確認門窗是否緊閉&#10;2. 設定冷氣溫度 26 度&#10;3. 檢查除濕機水箱是否已倒空"></textarea>
-          </div>
-
-          <button type="submit" class="admin-primary-btn">＋ 儲存至常態性任務</button>
-        </form>
-
-        <div class="admin-task-list" id="adminTaskList"></div>
-      </div>
-
-      <!-- Tab 2: 每週排班表 -->
-      <div id="rosterTab" style="display:none;">
-        <div class="roster-grid" id="rosterGrid"></div>
-        <button type="button" class="admin-primary-btn" id="saveRosterBtn" style="margin-top:14px;">💾 儲存排班設定</button>
+      <div id="handoverSummary" style="font-size:0.9rem;font-weight:900;margin-bottom:10px;background:#FFF8EB;padding:10px 12px;border-radius:14px;border:2px solid #4E3629;"></div>
+      <label style="display:block;font-size:0.86rem;font-weight:900;margin-bottom:6px;">留給下一班的備忘事項：</label>
+      <textarea id="handoverNoteInput" rows="3" style="width:100%;padding:9px 12px;border-radius:14px;border:2px solid #4E3629;background:#FFFDF9;font-family:inherit;font-size:0.9rem;" placeholder="例如：輔具借用單已放桌上、冷氣總電源已關閉..."></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+        <button type="button" class="card-btn btn-done" id="confirmHandoverBtn">✓ 送出交班紀錄</button>
       </div>
     </div>
   </div>
 
-  <div class="toast-banner" id="toastBanner"></div>
-
   <script>
-    (function () {
-      const STORAGE_KEY = 'rc_shift_task_system_v2';
-      const RETENTION_MS = 30 * 24 * 60 * 60 * 1000; // 30 天資料留存
+    /* ============================================================
+       基礎常數與班別定義（上午班 9–13 點，下午班 13–17 點）
+       ============================================================ */
+    const DAYS = [
+      { key: 'mon', label: '週一', jsDay: 1 },
+      { key: 'tue', label: '週二', jsDay: 2 },
+      { key: 'wed', label: '週三', jsDay: 3 },
+      { key: 'thu', label: '週四', jsDay: 4 },
+      { key: 'fri', label: '週五', jsDay: 5 }
+    ];
+    const WEEKDAY_NAMES_FULL = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+    const SHIFTS = {
+      am: { key: 'am', label: '上午班', rangeText: '09:00-13:00', minHour: 9, maxHour: 13 },
+      pm: { key: 'pm', label: '下午班', rangeText: '13:00-17:00', minHour: 13, maxHour: 17 }
+    };
+    const STATUS_GROUPS = [
+      { key: 'overdue', label: '已過時提醒', className: 'group-overdue' },
+      { key: 'current', label: '當下代辦', className: 'group-current' },
+      { key: 'upcoming', label: '未開始／彈性／預覽', className: 'group-upcoming' }
+    ];
+    const STORAGE_KEY = 'rr_journal_state_v5';
 
-      const WEEKDAYS = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
-      const SHIFTS = [
-        { id: 'morning', label: '上午班', startHour: 8, endHour: 13 },
-        { id: 'afternoon', label: '下午班', startHour: 13, endHour: 17 },
-        { id: 'evening', label: '晚班', startHour: 17, endHour: 21 }
-      ];
-
-      const DEFAULT_TASKS = [
+    /* 預設課表與常態性任務資料 */
+    function buildDefaultData() {
+      const schedule = {};
+      DAYS.forEach((d) => {
+        schedule[d.key] = {
+          am: [
+            {
+              id: `${d.key}_am_1`,
+              status: 'overdue',
+              time: '09:15',
+              title: '開門通風與冷氣照明開啟',
+              hasCloud: false,
+              steps: ['開啟資源教室大門與各隔間氣窗', '開啟櫃檯電腦與預約簽到系統', '確認飲水機與空調運作正常']
+            },
+            {
+              id: `${d.key}_am_2`,
+              status: 'current',
+              time: '10:30',
+              title: '公文遞送與行政交換',
+              hasCloud: true,
+              steps: ['核對公文登記簿文號與件數', '送至行政大樓文書組用印交換', '領回本處室待辦公文袋並更新雲端']
+            },
+            {
+              id: `${d.key}_am_3`,
+              status: 'upcoming',
+              time: '12:15',
+              title: '午間輔具充電檢查與桌面整理',
+              hasCloud: false,
+              steps: ['確認借用歸還之錄音筆與平板已接上電源', '整理會談室桌面並補充簽到表']
+            }
+          ],
+          pm: [
+            {
+              id: `${d.key}_pm_1`,
+              status: 'overdue',
+              time: '13:20',
+              title: '午間信箱與掛號包裹領取',
+              hasCloud: false,
+              steps: ['前往收發室確認資源教室信件格', '登記掛號包裹並通知對應輔導老師']
+            },
+            {
+              id: `${d.key}_pm_2`,
+              status: 'current',
+              time: '14:30',
+              title: '個案輔導教室預約核對與備品檢查',
+              hasCloud: true,
+              steps: ['核對下午時段預約名單', '檢查白板筆、衛生紙與茶水備品', '將預約表同步至共用雲端']
+            },
+            {
+              id: `${d.key}_pm_3`,
+              status: 'upcoming',
+              time: '15:40',
+              title: '個別化教育計畫（IEP）資料彙整',
+              hasCloud: true,
+              steps: ['匯出本週學生學習觀察紀錄', '確認家長與導師簽到表格式', '上傳電子檔至共用資料夾']
+            },
+            {
+              id: `${d.key}_pm_4`,
+              status: 'upcoming',
+              time: '16:45',
+              title: '閉館門禁與冷氣總電源巡檢',
+              hasCloud: false,
+              steps: ['確認各教室窗戶與後門已上鎖', '關閉空調、投影機與照明總電源', '於值班紀錄表簽名完成交班']
+            }
+          ]
+        };
+      });
+      const tempTasks = [
         {
-          id: 't1',
-          title: '開門通風、開啟照明與除濕機',
-          time: '09:05',
-          shifts: ['morning'],
-          sop: [
-            '至系辦領取資源教室備用鑰匙並開啟大門',
-            '開啟主要照明燈具與空調（設定 26°C 舒適模式）',
-            '檢查除濕機水箱並按下運轉鍵'
+          id: 'temp_1',
+          category: '器材架設',
+          title: '活動器材架設（投影機與無線麥克風）',
+          steps: [
+            '至器材櫃領取 HDMI 轉接頭、延長線與 2 支無線麥克風',
+            '測試講台投影畫面比例與音響音量是否清晰無雜音',
+            '備妥 4 顆全新 3 號鹼性電池置於講桌抽屜備用',
+            '活動結束後清點線材並歸回充電座'
           ]
         },
         {
-          id: 't2',
-          title: '檢查輔具借用登記簿與設備電量',
-          time: '10:30',
-          shifts: ['morning', 'afternoon'],
-          sop: [
-            '核對今日預約借用錄音筆、擴視機之學生名單',
-            '確認充電櫃內行動電源與平板電量皆在 80% 以上',
-            '若有逾期未歸還輔具，於交班留言板備註提醒'
+          id: 'temp_2',
+          category: '場地佈置',
+          title: '佈置會議場地（U 型桌椅與名牌擺放）',
+          steps: [
+            '依老師提供之與會名單將長桌排成 U 型會議動線',
+            '於每個座位前方擺放三角桌牌、會議議程與紙筆',
+            '於後方茶水區準備紙杯、熱水壺與點心盤',
+            '拍照回傳給承辦老師確認場地配置'
           ]
         },
         {
-          id: 't3',
-          title: '整理個別輔導室與諮詢桌環境',
-          time: '12:20',
-          shifts: ['morning'],
-          sop: [
-            '擦拭諮詢桌面與白板筆跡',
-            '補充面紙盒與簽到表單',
-            '確認中午時段無學生滯留後關閉輔導室冷氣'
-          ]
-        },
-        {
-          id: 't4',
-          title: '下午時段學生自習區簽到確認',
-          time: '14:15',
-          shifts: ['afternoon'],
-          sop: [
-            '提醒進入自習區之同學填寫使用時間與座號',
-            '協助需要列印講義的同學操作事務機'
-          ]
-        },
-        {
-          id: 't5',
-          title: '閉館前門窗、電源與冷氣總檢查',
-          time: '16:45',
-          shifts: ['afternoon', 'evening'],
-          sop: [
-            '關閉所有電腦螢幕、印表機與冷氣空調',
-            '倒空除濕機水箱並確認門窗上鎖',
-            '填寫當日交班留言並將鑰匙歸還指定位置'
+          id: 'temp_3',
+          category: '活動支援',
+          title: '講座報到處引導與簽到協助',
+          steps: [
+            '於活動前 20 分鐘在教室入口處擺放報到桌與指示立牌',
+            '協助與會同學完成簽到並發放回饋問卷',
+            '引導遲到同學由側門安靜入座'
           ]
         }
       ];
+      return { schedule, tempTasks };
+    }
 
-      const DEFAULT_ROSTER = {
-        '週一': { morning: '育哲', afternoon: '小涵', evening: '柏翰' },
-        '週二': { morning: '思妤', afternoon: '育哲', evening: '家豪' },
-        '週三': { morning: '柏翰', afternoon: '小涵', evening: '育哲' },
-        '週四': { morning: '家豪', afternoon: '思妤', evening: '小涵' },
-        '週五': { morning: '育哲', afternoon: '柏翰', evening: '思妤' },
-        '週六': { morning: '值班工讀生', afternoon: '值班工讀生', evening: '休館' },
-        '週日': { morning: '休館', afternoon: '休館', evening: '休館' }
-      };
-
-      const DEFAULT_HANDOVERS = [
-        {
-          id: 'h1',
-          text: '陳同學預約下午 14:30 借用數位錄音筆，已先幫忙充飽電放在 2 號櫃。',
-          author: '上午班',
-          createdAt: Date.now() - 3600 * 1000,
-          resolved: false
-        }
-      ];
-
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return null;
+    let appData = loadAppData();
+    function loadAppData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed.updatedAt && Date.now() - parsed.updatedAt > RETENTION_MS) {
-            localStorage.removeItem(STORAGE_KEY);
-            return null;
-          }
-          return parsed;
-        } catch (e) {
-          return null;
+          if (parsed && parsed.schedule && parsed.tempTasks) return parsed;
         }
+      } catch (e) {}
+      return buildDefaultData();
+    }
+    function saveAppData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {}
+    }
+
+    /* 依時間（HH:MM）排序該時段任務 */
+    function parseMinutes(timeStr) {
+      const parts = String(timeStr || '').split(':');
+      if (parts.length !== 2) return 9999;
+      const h = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      if (Number.isNaN(h) || Number.isNaN(m)) return 9999;
+      return h * 60 + m;
+    }
+    function sortShiftTasks(dayKey, shiftKey) {
+      const list = appData.schedule[dayKey][shiftKey];
+      list.sort((a, b) => parseMinutes(a.time) - parseMinutes(b.time));
+    }
+
+    /* 偵測預設星期與時段，並渲染今日日期徽章 */
+    const now = new Date();
+    const todayJsDay = now.getDay();
+    const matchedDay = DAYS.find((d) => d.jsDay === todayJsDay);
+    let currentDayKey = matchedDay ? matchedDay.key : 'fri';
+    let currentShiftKey = now.getHours() < 13 ? 'am' : 'pm';
+
+    (function renderTodayDateBadge() {
+      const month = now.getMonth() + 1;
+      const date = now.getDate();
+      const dayStr = WEEKDAY_NAMES_FULL[now.getDay()];
+      document.getElementById('todayDateBadge').textContent = `📅 ${month}月${date}日 (${dayStr})`;
+    })();
+
+    /* 前台執行期狀態 */
+    let completedIds = new Set();
+    let skippedIds = new Set();
+    let undoStack = [];
+    let activeSopTaskId = null;
+
+    /* ============================================================
+       開頭「掀開手帳」3D 轉場動畫控制
+       ============================================================ */
+    (function initIntroSplash() {
+      const splash = document.getElementById('introSplash');
+      const cover = document.getElementById('introCoverLeaf');
+      const tabs = document.querySelectorAll('#introIndexTabs .intro-day-tab');
+      const activeIndex = DAYS.findIndex((d) => d.key === currentDayKey);
+      tabs.forEach((tab, idx) => {
+        if (idx === (activeIndex >= 0 ? activeIndex : 4)) {
+          tab.classList.add('active-day');
+        }
+      });
+      let closed = false;
+      function closeSplash() {
+        if (closed) return;
+        closed = true;
+        cover.classList.add('flip-open');
+        setTimeout(() => {
+          splash.classList.add('fade-out');
+          setTimeout(() => {
+            splash.style.display = 'none';
+          }, 340);
+        }, 560);
       }
+      splash.addEventListener('click', closeSplash);
+      setTimeout(closeSplash, 950);
+    })();
 
-      const saved = loadState();
-      const now = new Date();
-      const todayKey = now.toISOString().slice(0, 10);
-      const todayWeekday = WEEKDAYS[now.getDay()];
+    /* ============================================================
+       HUD 兩階段時段選擇器（僅顯示「星期・班別」，不顯示時間數字）
+       ============================================================ */
+    const shiftPickerBtn = document.getElementById('shiftPickerBtn');
+    const shiftPopover = document.getElementById('shiftPopover');
+    const popoverStepDay = document.getElementById('popoverStepDay');
+    const popoverStepPeriod = document.getElementById('popoverStepPeriod');
+    const popoverDayGrid = document.getElementById('popoverDayGrid');
+    const popoverPeriodList = document.getElementById('popoverPeriodList');
+    const popoverSelectedDayTitle = document.getElementById('popoverSelectedDayTitle');
+    const currentShiftLabel = document.getElementById('currentShiftLabel');
 
-      function detectCurrentShiftId(dateObj) {
-        const h = dateObj.getHours();
-        if (h < 13) return 'morning';
-        if (h < 17) return 'afternoon';
-        return 'evening';
-      }
+    function updateShiftLabel() {
+      const dayObj = DAYS.find((d) => d.key === currentDayKey);
+      const shiftObj = SHIFTS[currentShiftKey];
+      currentShiftLabel.textContent = `${dayObj.label}・${shiftObj.label}`;
+    }
 
-      let state = {
-        tasks: saved?.tasks || DEFAULT_TASKS,
-        roster: saved?.roster || DEFAULT_ROSTER,
-        handovers: saved?.handovers || DEFAULT_HANDOVERS,
-        // 每日進度紀錄：key 為 YYYY-MM-DD_shiftId
-        dailyRecords: saved?.dailyRecords || {},
-        sopChecks: saved?.sopChecks || {},
-        selectedDay: todayWeekday,
-        selectedShift: detectCurrentShiftId(now),
-        historyStack: []
-      };
-
-      function saveState() {
-        const toSave = {
-          tasks: state.tasks,
-          roster: state.roster,
-          handovers: state.handovers,
-          dailyRecords: state.dailyRecords,
-          sopChecks: state.sopChecks,
-          updatedAt: Date.now()
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
-      }
-
-      function showToast(msg) {
-        const el = document.getElementById('toastBanner');
-        el.textContent = msg;
-        el.classList.add('show');
-        clearTimeout(showToast._timer);
-        showToast._timer = setTimeout(() => el.classList.remove('show'), 2200);
-      }
-
-      // 1. 常態性任務左方加上今日的日期
-      function renderTodayDateBadge() {
-        const d = new Date();
-        const month = d.getMonth() + 1;
-        const date = d.getDate();
-        const dayStr = WEEKDAYS[d.getDay()];
-        document.getElementById('todayDateBadge').textContent = `📅 ${month}月${date}日 (${dayStr})`;
-      }
-
-      // 2. 班別選擇器 (移除時間數字 (09:00-13:00)，僅顯示 星期・班別)
-      function renderShiftSelector() {
-        const shiftObj = SHIFTS.find(s => s.id === state.selectedShift) || SHIFTS[0];
-        document.getElementById('shiftSelectorText').textContent = `${state.selectedDay}・${shiftObj.label}`;
-
-        const staffName = state.roster?.[state.selectedDay]?.[shiftObj.id] || '未排班';
-        document.getElementById('rosterStaffTag').textContent = `值班夥伴：${staffName}`;
-
-        const menu = document.getElementById('shiftDropdownMenu');
-        menu.innerHTML = '';
-        SHIFTS.forEach(s => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'shift-option' + (s.id === state.selectedShift ? ' active' : '');
-          btn.innerHTML = `<span>${state.selectedDay}・${s.label}</span><span>${s.id === state.selectedShift ? '✓' : ''}</span>`;
-          btn.addEventListener('click', () => {
-            state.selectedShift = s.id;
-            menu.classList.remove('open');
-            renderAll();
-          });
-          menu.appendChild(btn);
+    function renderPopoverDays() {
+      popoverDayGrid.innerHTML = '';
+      DAYS.forEach((d) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'day-pill-btn';
+        if (d.key === currentDayKey) btn.classList.add('selected');
+        if (matchedDay && d.key === matchedDay.key) btn.classList.add('is-today');
+        btn.textContent = d.label;
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          showPopoverPeriods(d.key);
         });
-      }
+        popoverDayGrid.appendChild(btn);
+      });
+    }
 
-      // 3. 系統根據時間自動判斷分類 (取代手動「顯示分類區塊」)
-      function classifyTaskByTime(taskTimeStr) {
-        const [hh, mm] = (taskTimeStr || '12:00').split(':').map(Number);
-        const taskMinutes = hh * 60 + mm;
-        const current = new Date();
-        const nowMinutes = current.getHours() * 60 + current.getMinutes();
-
-        if (nowMinutes > taskMinutes) {
-          return {
-            key: 'overdue',
-            label: '已過時提醒',
-            icon: '🟣'
-          };
-        } else if (taskMinutes - nowMinutes <= 60) {
-          return {
-            key: 'current',
-            label: '即將 / 本時段執行',
-            icon: '🟠'
-          };
-        } else {
-          return {
-            key: 'upcoming',
-            label: '稍後時段排程',
-            icon: '🔵'
-          };
+    function showPopoverPeriods(dayKey) {
+      const dayObj = DAYS.find((d) => d.key === dayKey);
+      popoverSelectedDayTitle.textContent = `${dayObj.label}・選擇班別`;
+      popoverStepDay.style.display = 'none';
+      popoverStepPeriod.style.display = 'block';
+      popoverPeriodList.innerHTML = '';
+      Object.values(SHIFTS).forEach((s) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'period-choice-btn';
+        if (dayKey === currentDayKey && s.key === currentShiftKey) {
+          btn.classList.add('active-slot');
         }
-      }
-
-      function getCurrentRecordKey() {
-        return `${todayKey}_${state.selectedDay}_${state.selectedShift}`;
-      }
-
-      function getShiftRecord() {
-        const key = getCurrentRecordKey();
-        if (!state.dailyRecords[key]) {
-          state.dailyRecords[key] = { completedIds: [], skippedIds: [] };
-        }
-        return state.dailyRecords[key];
-      }
-
-      // 4. 更新手繪風進度條
-      function updateHandDrawnProgress(completedCount, totalCount) {
-        const pct = totalCount === 0 ? 100 : Math.round((completedCount / totalCount) * 100);
-        document.getElementById('progressStatsText').textContent = `已完成 ${completedCount} / ${totalCount} 項 (${pct}%)`;
-
-        const maxBarWidth = 590;
-        const targetWidth = Math.max(0, Math.round((pct / 100) * maxBarWidth));
-        const fillRect = document.getElementById('progressFillRect');
-        const fillEdge = document.getElementById('progressFillEdge');
-
-        fillRect.setAttribute('width', targetWidth);
-        if (targetWidth > 0 && targetWidth < maxBarWidth) {
-          fillEdge.setAttribute('x1', 4 + targetWidth);
-          fillEdge.setAttribute('x2', 4 + targetWidth);
-          fillEdge.style.opacity = '1';
-        } else {
-          fillEdge.style.opacity = '0';
-        }
-      }
-
-      function pushHistorySnapshot() {
-        const record = getShiftRecord();
-        state.historyStack.push({
-          recordKey: getCurrentRecordKey(),
-          completedIds: [...record.completedIds],
-          skippedIds: [...record.skippedIds]
+        const count = appData.schedule[dayKey][s.key].length;
+        btn.innerHTML = `
+          <span>${s.label}</span>
+          <span style="font-size:0.78rem;opacity:0.85;">${count} 項 ▸</span>
+        `;
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          currentDayKey = dayKey;
+          currentShiftKey = s.key;
+          completedIds.clear();
+          skippedIds.clear();
+          undoStack = [];
+          updateShiftLabel();
+          closeShiftPopover();
+          renderFrontendTasks(true);
         });
-        updateUndoButton();
+        popoverPeriodList.appendChild(btn);
+      });
+    }
+
+    function closeShiftPopover() {
+      shiftPopover.classList.remove('open');
+      shiftPickerBtn.classList.remove('open');
+    }
+
+    shiftPickerBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !shiftPopover.classList.contains('open');
+      if (willOpen) {
+        popoverStepDay.style.display = 'block';
+        popoverStepPeriod.style.display = 'none';
+        renderPopoverDays();
+        shiftPopover.classList.add('open');
+        shiftPickerBtn.classList.add('open');
+      } else {
+        closeShiftPopover();
       }
-
-      function updateUndoButton() {
-        const btn = document.getElementById('undoStepBtn');
-        btn.disabled = state.historyStack.length === 0;
+    });
+    document.getElementById('popoverBackToDayBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      popoverStepPeriod.style.display = 'none';
+      popoverStepDay.style.display = 'block';
+    });
+    document.getElementById('popoverOpenAdminBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeShiftPopover();
+      enterAdminMode();
+    });
+    document.addEventListener('click', (e) => {
+      if (!shiftPopover.contains(e.target) && !shiftPickerBtn.contains(e.target)) {
+        closeShiftPopover();
       }
+    });
 
-      function handleUndo() {
-        if (state.historyStack.length === 0) return;
-        const prev = state.historyStack.pop();
-        state.dailyRecords[prev.recordKey] = {
-          completedIds: prev.completedIds,
-          skippedIds: prev.skippedIds
-        };
-        saveState();
-        updateUndoButton();
-        renderTasks();
-        showToast('↩ 已回到上一步');
+    /* ============================================================
+       前台：常態性任務清冊渲染與互動
+       ============================================================ */
+    const viewport = document.getElementById('taskViewport');
+    const wrapper = document.getElementById('viewportWrapper');
+    const listInner = document.getElementById('taskListInner');
+    const swipeGuide = document.getElementById('focusSwipeGuide');
+    const routineSectionTitle = document.getElementById('routineSectionTitle');
+    const progressFillRect = document.getElementById('progressFillRect');
+    const progressFillEdge = document.getElementById('progressFillEdge');
+    const progressLabel = document.getElementById('progressLabel');
+    const undoBtn = document.getElementById('undoBtn');
+
+    function getActiveFrontendTasks() {
+      sortShiftTasks(currentDayKey, currentShiftKey);
+      const all = appData.schedule[currentDayKey][currentShiftKey];
+      return all.filter((t) => !completedIds.has(t.id) && !skippedIds.has(t.id));
+    }
+
+    function updateHandDrawnProgressBar(pct) {
+      const maxBarWidth = 292;
+      const targetWidth = Math.max(0, Math.round((pct / 100) * maxBarWidth));
+      progressFillRect.setAttribute('width', targetWidth);
+      if (targetWidth > 0 && targetWidth < maxBarWidth) {
+        progressFillEdge.setAttribute('x1', 3 + targetWidth);
+        progressFillEdge.setAttribute('x2', 3 + targetWidth);
+        progressFillEdge.style.opacity = '1';
+      } else {
+        progressFillEdge.style.opacity = '0';
       }
+      progressLabel.textContent = `${pct}%`;
+    }
 
-      function completeTask(taskId) {
-        pushHistorySnapshot();
-        const record = getShiftRecord();
-        if (!record.completedIds.includes(taskId)) {
-          record.completedIds.push(taskId);
-        }
-        record.skippedIds = record.skippedIds.filter(id => id !== taskId);
-        saveState();
-        renderTasks();
-        showToast('✨ 太棒了！已完成一項任務');
-      }
+    function renderFrontendTasks(scrollToCurrent = false) {
+      const allShiftTasks = appData.schedule[currentDayKey][currentShiftKey];
+      const activeTasks = getActiveFrontendTasks();
+      listInner.innerHTML = '';
 
-      function skipTask(taskId) {
-        pushHistorySnapshot();
-        const record = getShiftRecord();
-        if (!record.skippedIds.includes(taskId)) {
-          record.skippedIds.push(taskId);
-        }
-        saveState();
-        renderTasks();
-        showToast('⏭ 已暫時略過此任務');
-      }
-
-      // 5. 渲染常態性任務列表 & 全部完成後的鼓勵畫面
-      function renderTasks() {
-        const container = document.getElementById('taskListContainer');
-        const shiftTasks = state.tasks
-          .filter(t => t.shifts.includes(state.selectedShift))
-          .sort((a, b) => a.time.localeCompare(b.time));
-
-        const record = getShiftRecord();
-        const completedCount = shiftTasks.filter(t => record.completedIds.includes(t.id)).length;
-        updateHandDrawnProgress(completedCount, shiftTasks.length);
-
-        const activeTasks = shiftTasks.filter(
-          t => !record.completedIds.includes(t.id) && !record.skippedIds.includes(t.id)
-        );
-
-        // 若所有任務皆完成（無剩餘待辦），顯示指定鼓勵訊息與顏文字
-        if (activeTasks.length === 0) {
-          const hasSkipped = record.skippedIds.length > 0;
-          container.innerHTML = `
-            <div class="all-done-celebration">
-              <p class="all-done-message">任務完成！給自己一點掌聲和美食吧～
+      if (activeTasks.length === 0) {
+        listInner.innerHTML = `
+          <div class="all-done-celebration">
+            <p class="all-done-message">任務完成！給自己一點掌聲和美食吧～
 若還有時間的話，也可以翻翻以前的檔案，或是問問老師需要幫忙的地方呦！
 <span class="kaomoji-line">ヽ(∀ﾟ )人(ﾟ∀ﾟ)人( ﾟ∀)人(∀ﾟ )人(ﾟ∀ﾟ)人( ﾟ∀)ﾉ</span></p>
-              ${hasSkipped ? `<div style="margin-top:16px;"><button type="button" class="sop-toggle-btn" id="restoreSkippedBtn">顯示先前略過的 ${record.skippedIds.length} 項任務</button></div>` : ''}
-            </div>
+          </div>
+        `;
+        swipeGuide.classList.remove('is-visible');
+      } else {
+        STATUS_GROUPS.forEach((group) => {
+          const groupTasks = activeTasks.filter((t) => t.status === group.key);
+          if (groupTasks.length === 0) return;
+
+          const headerEl = document.createElement('div');
+          headerEl.className = `status-group-header ${group.className} wave-item`;
+          headerEl.innerHTML = `
+            <span class="status-badge">
+              <span class="status-dot"></span>
+              <span>${group.label}</span>
+            </span>
+            <span class="status-line"></span>
           `;
-          const restoreBtn = document.getElementById('restoreSkippedBtn');
-          if (restoreBtn) {
-            restoreBtn.addEventListener('click', () => {
-              pushHistorySnapshot();
-              record.skippedIds = [];
-              saveState();
-              renderTasks();
-            });
-          }
-          return;
-        }
+          listInner.appendChild(headerEl);
 
-        container.innerHTML = '';
-        activeTasks.forEach(task => {
-          const autoCat = classifyTaskByTime(task.time);
-          const outer = document.createElement('div');
-          outer.className = 'task-card-outer';
-
-          const sopSteps = Array.isArray(task.sop) ? task.sop : [];
-          const sopHtml = sopSteps.length > 0
-            ? `<div class="sop-drawer" id="sop_${task.id}">
-                <div class="sop-drawer-title">📋 標準作業指引 (SOP)：</div>
-                ${sopSteps.map((step, idx) => {
-                  const checkKey = `${todayKey}_${task.id}_${idx}`;
-                  const isChecked = !!state.sopChecks[checkKey];
-                  return `
-                    <label class="sop-step-item ${isChecked ? 'checked' : ''}">
-                      <input type="checkbox" data-check-key="${checkKey}" ${isChecked ? 'checked' : ''} />
-                      <span>${step}</span>
-                    </label>
-                  `;
-                }).join('')}
-              </div>`
-            : '';
-
-          outer.innerHTML = `
-            <div class="swipe-hint-bg" id="hint_${task.id}">
-              <span>✓ 右滑完成任務</span>
-              <span>左滑略過任務 ⏭</span>
-            </div>
-            <div class="task-card cat-${autoCat.key}" id="card_${task.id}">
-              <div class="task-top-row">
-                <div>
-                  <div class="task-meta-badges">
-                    <span class="time-chip">⏰ ${task.time}</span>
-                    <span class="auto-cat-badge ${autoCat.key}">${autoCat.icon} ${autoCat.label}</span>
-                  </div>
-                  <h3 class="task-title">${escapeHtml(task.title)}</h3>
+          groupTasks.forEach((task) => {
+            const card = document.createElement('div');
+            card.className = 'task-card wave-item';
+            card.dataset.id = task.id;
+            card.dataset.status = task.status;
+            card.innerHTML = `
+              <div class="task-main">
+                <div class="task-meta-row">
+                  <span class="meta-chip">⏰ ${task.time}</span>
+                  <span class="meta-chip is-dashed">📋 ${task.steps.length} 步驟 SOP</span>
+                  ${task.hasCloud ? `<span class="meta-chip is-dashed">🔗 雲端連結</span>` : ''}
+                </div>
+                <div class="task-title-row">
+                  <span>📌</span>
+                  <span>${task.title}</span>
                 </div>
               </div>
-              <div class="task-actions-row">
-                <div>
-                  ${sopSteps.length > 0 ? `<button type="button" class="sop-toggle-btn" data-toggle-sop="${task.id}">📋 SOP 指引 (${sopSteps.length}) ▾</button>` : '<span style="font-size:0.8rem;color:#8C7362;">左右滑動或點擊按鈕操作</span>'}
-                </div>
-                <div class="task-btn-group">
-                  <button type="button" class="btn-skip" data-skip-id="${task.id}">略過</button>
-                  <button type="button" class="btn-done" data-done-id="${task.id}">✓ 完成</button>
-                </div>
+              <div class="task-actions">
+                <button type="button" class="card-btn btn-skip" data-action="skip">略過</button>
+                <button type="button" class="card-btn btn-done" data-action="done">✓ 完成</button>
               </div>
-              ${sopHtml}
-            </div>
-          `;
-
-          container.appendChild(outer);
-
-          // 綁定 SOP 展開與勾選
-          const toggleBtn = outer.querySelector(`[data-toggle-sop="${task.id}"]`);
-          if (toggleBtn) {
-            toggleBtn.addEventListener('click', () => {
-              const drawer = document.getElementById(`sop_${task.id}`);
-              drawer.classList.toggle('open');
+            `;
+            card.querySelector('[data-action="done"]').addEventListener('click', (e) => {
+              e.stopPropagation();
+              markFrontendTask(task.id, 'done');
             });
-          }
-
-          outer.querySelectorAll('input[data-check-key]').forEach(cb => {
-            cb.addEventListener('change', (e) => {
-              const k = e.target.getAttribute('data-check-key');
-              state.sopChecks[k] = e.target.checked;
-              e.target.closest('.sop-step-item').classList.toggle('checked', e.target.checked);
-              saveState();
+            card.querySelector('[data-action="skip"]').addEventListener('click', (e) => {
+              e.stopPropagation();
+              markFrontendTask(task.id, 'skip');
             });
+            card.addEventListener('click', () => {
+              if (card.dataset.justDragged === 'true') return;
+              openSopModal(task);
+            });
+            attachCardSwipe(card, task.id);
+            listInner.appendChild(card);
           });
-
-          outer.querySelector(`[data-done-id="${task.id}"]`).addEventListener('click', () => completeTask(task.id));
-          outer.querySelector(`[data-skip-id="${task.id}"]`).addEventListener('click', () => skipTask(task.id));
-
-          // 綁定觸控左右滑動手勢 (右滑完成、左滑略過)
-          const cardEl = document.getElementById(`card_${task.id}`);
-          const hintEl = document.getElementById(`hint_${task.id}`);
-          attachSwipeGesture(cardEl, hintEl, () => completeTask(task.id), () => skipTask(task.id));
         });
       }
 
-      function attachSwipeGesture(cardEl, hintEl, onSwipeRight, onSwipeLeft) {
-        let startX = 0;
-        let currentX = 0;
-        let isDragging = false;
+      // 更新標題與手繪進度條
+      routineSectionTitle.textContent = `常態性任務 (${activeTasks.length})`;
+      const total = allShiftTasks.length;
+      const doneCount = allShiftTasks.filter((t) => completedIds.has(t.id)).length;
+      const pct = total === 0 ? 100 : Math.round((doneCount / total) * 100);
+      updateHandDrawnProgressBar(pct);
+      undoBtn.disabled = undoStack.length === 0;
 
-        cardEl.addEventListener('touchstart', (e) => {
-          if (e.target.closest('button, input, label')) return;
-          startX = e.touches[0].clientX;
-          isDragging = true;
-          cardEl.classList.add('dragging');
-        }, { passive: true });
+      if (window.fisheyeWave) {
+        window.fisheyeWave.refreshItems();
+      }
+      if (scrollToCurrent) {
+        requestAnimationFrame(() => {
+          const firstCurrent = listInner.querySelector('.task-card[data-status="current"]');
+          if (firstCurrent && viewport.scrollHeight > viewport.clientHeight) {
+            const targetScroll =
+              firstCurrent.offsetTop - viewport.clientHeight / 2 + firstCurrent.offsetHeight / 2;
+            viewport.scrollTop = Math.max(0, targetScroll);
+          }
+        });
+      }
+    }
 
-        cardEl.addEventListener('touchmove', (e) => {
-          if (!isDragging) return;
-          currentX = e.touches[0].clientX - startX;
-          if (Math.abs(currentX) < 10) return;
-          cardEl.style.transform = `translateX(${currentX}px) rotate(${currentX * 0.02}deg)`;
-          hintEl.classList.toggle('right-intent', currentX > 30);
-          hintEl.classList.toggle('left-intent', currentX < -30);
-        }, { passive: true });
+    function markFrontendTask(taskId, actionType) {
+      if (actionType === 'done') completedIds.add(taskId);
+      else skippedIds.add(taskId);
+      undoStack.push({ taskId, actionType });
+      resetSwipeGuideState();
+      renderFrontendTasks(false);
+    }
 
-        cardEl.addEventListener('touchend', () => {
-          if (!isDragging) return;
-          isDragging = false;
-          cardEl.classList.remove('dragging');
-          if (currentX > 95) {
-            cardEl.style.transform = 'translateX(110%)';
-            setTimeout(onSwipeRight, 140);
-          } else if (currentX < -95) {
-            cardEl.style.transform = 'translateX(-110%)';
-            setTimeout(onSwipeLeft, 140);
+    undoBtn.addEventListener('click', () => {
+      if (undoStack.length === 0) return;
+      const last = undoStack.pop();
+      completedIds.delete(last.taskId);
+      skippedIds.delete(last.taskId);
+      renderFrontendTasks(false);
+    });
+
+    function resetSwipeGuideState() {
+      swipeGuide.classList.remove('swiping-left', 'swiping-right', 'is-ready');
+    }
+
+    /* 卡片左右滑動 + 任務正下方提示膠囊動態置中放大 */
+    function attachCardSwipe(card, taskId) {
+      let startX = 0;
+      let startY = 0;
+      let currentX = 0;
+      let isPointerDown = false;
+      let swipeAxis = null;
+      const TRIGGER_THRESHOLD = 105;
+
+      const handleStart = (x, y) => {
+        startX = x;
+        startY = y;
+        currentX = 0;
+        isPointerDown = true;
+        swipeAxis = null;
+      };
+
+      const handleMove = (x, y) => {
+        if (!isPointerDown) return;
+        const dx = x - startX;
+        const dy = y - startY;
+        if (!swipeAxis && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+          swipeAxis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+          if (swipeAxis === 'x') {
+            card.dataset.swiping = 'true';
+            card.dataset.justDragged = 'true';
+            if (window.fisheyeWave) window.fisheyeWave.pinnedCard = card;
+          }
+        }
+        if (swipeAxis === 'x') {
+          currentX = dx;
+          const rotate = Math.max(-3.5, Math.min(3.5, dx * 0.018));
+          card.style.transform = `translate3d(${dx}px, 0, 0) scale(1.03) rotate(${rotate}deg)`;
+          card.style.opacity = Math.max(0.55, 1 - Math.abs(dx) / 380);
+          if (dx > 12) {
+            swipeGuide.classList.add('swiping-right');
+            swipeGuide.classList.remove('swiping-left');
+            swipeGuide.classList.toggle('is-ready', dx >= TRIGGER_THRESHOLD);
+          } else if (dx < -12) {
+            swipeGuide.classList.add('swiping-left');
+            swipeGuide.classList.remove('swiping-right');
+            swipeGuide.classList.toggle('is-ready', dx <= -TRIGGER_THRESHOLD);
           } else {
-            cardEl.style.transform = '';
-            hintEl.classList.remove('right-intent', 'left-intent');
+            resetSwipeGuideState();
           }
-          currentX = 0;
-        });
-      }
-
-      // 6. 渲染交班留言板
-      function renderHandovers() {
-        const listEl = document.getElementById('handoverList');
-        if (state.handovers.length === 0) {
-          listEl.innerHTML = `<div style="text-align:center;color:#8C7362;font-size:0.88rem;padding:10px;">目前無交班留言，一切順利！</div>`;
-          return;
         }
-        listEl.innerHTML = '';
-        state.handovers.forEach(item => {
-          const row = document.createElement('div');
-          row.className = 'handover-item' + (item.resolved ? ' resolved' : '');
-          const dt = new Date(item.createdAt);
-          const timeStr = `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
-          row.innerHTML = `
-            <div>
-              <div style="font-weight:800;">${escapeHtml(item.text)}</div>
-              <div class="handover-meta">來自 ${escapeHtml(item.author)} ・ ${timeStr}</div>
-            </div>
-            <button type="button" class="handover-check-btn">${item.resolved ? '已確認' : '標記已讀'}</button>
-          `;
-          row.querySelector('.handover-check-btn').addEventListener('click', () => {
-            item.resolved = !item.resolved;
-            saveState();
-            renderHandovers();
-          });
-          listEl.appendChild(row);
-        });
-      }
+      };
 
-      // 7. 管理者後台：任務管理與排班管理
-      function renderAdminTaskList() {
-        const list = document.getElementById('adminTaskList');
-        list.innerHTML = '<div style="font-weight:900;font-size:0.92rem;margin-bottom:4px;">現有常態任務清單：</div>';
-        state.tasks.forEach(t => {
-          const shiftLabels = t.shifts.map(sid => SHIFTS.find(s => s.id === sid)?.label || sid).join('、');
-          const row = document.createElement('div');
-          row.className = 'admin-task-row';
-          row.innerHTML = `
-            <div>
-              <div style="font-weight:900;font-size:0.94rem;">⏰ ${t.time} ｜ ${escapeHtml(t.title)}</div>
-              <div style="font-size:0.8rem;color:#475569;">適用班別：${shiftLabels}（SOP ${t.sop?.length || 0} 步驟）</div>
-            </div>
-            <button type="button" class="admin-del-btn">刪除</button>
-          `;
-          row.querySelector('.admin-del-btn').addEventListener('click', () => {
-            state.tasks = state.tasks.filter(item => item.id !== t.id);
-            saveState();
-            renderAdminTaskList();
-            renderTasks();
-            showToast('🗑️ 已刪除任務');
-          });
-          list.appendChild(row);
-        });
-      }
-
-      function renderRosterGrid() {
-        const grid = document.getElementById('rosterGrid');
-        grid.innerHTML = '';
-        ['週一', '週二', '週三', '週四', '週五', '週六', '週日'].forEach(day => {
-          const card = document.createElement('div');
-          card.className = 'roster-day-card';
-          card.innerHTML = `
-            <div class="roster-day-title">${day}</div>
-            <div class="roster-shift-inputs">
-              ${SHIFTS.map(s => `
-                <div>
-                  <label class="roster-mini-label">${s.label}</label>
-                  <input type="text" class="roster-mini-input" data-day="${day}" data-shift="${s.id}" value="${escapeHtml(state.roster?.[day]?.[s.id] || '')}" placeholder="輸入工讀生姓名" />
-                </div>
-              `).join('')}
-            </div>
-          `;
-          grid.appendChild(card);
-        });
-      }
-
-      function openAdminModal(defaultTab = 'tasksTab') {
-        document.getElementById('adminModalBackdrop').classList.add('open');
-        switchAdminTab(defaultTab);
-        renderAdminTaskList();
-        renderRosterGrid();
-      }
-
-      function switchAdminTab(tabId) {
-        document.querySelectorAll('.admin-tab-btn').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.tab === tabId);
-        });
-        document.getElementById('tasksTab').style.display = tabId === 'tasksTab' ? 'block' : 'none';
-        document.getElementById('rosterTab').style.display = tabId === 'rosterTab' ? 'block' : 'none';
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
-      // 事件綁定
-      document.getElementById('shiftSelectorBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        document.getElementById('shiftDropdownMenu').classList.toggle('open');
-      });
-
-      document.addEventListener('click', () => {
-        document.getElementById('shiftDropdownMenu').classList.remove('open');
-      });
-
-      document.getElementById('undoStepBtn').addEventListener('click', handleUndo);
-      document.getElementById('manageScheduleBtn').addEventListener('click', () => openAdminModal('rosterTab'));
-      document.getElementById('openNewTaskBtn').addEventListener('click', () => openAdminModal('tasksTab'));
-      document.getElementById('closeAdminModalBtn').addEventListener('click', () => {
-        document.getElementById('adminModalBackdrop').classList.remove('open');
-      });
-
-      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchAdminTab(btn.dataset.tab));
-      });
-
-      document.getElementById('newTaskForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const title = document.getElementById('taskTitleInput').value.trim();
-        const time = document.getElementById('taskTimeInput').value || '10:00';
-        const checkedShifts = Array.from(document.querySelectorAll('input[name="taskShifts"]:checked')).map(cb => cb.value);
-        const sopLines = document.getElementById('taskSopInput').value
-          .split('\n')
-          .map(s => s.replace(/^\d+[\.、\)]\s*/, '').trim())
-          .filter(Boolean);
-
-        if (!title || checkedShifts.length === 0) {
-          showToast('請填寫任務名稱並至少勾選一個班別');
-          return;
+      const handleEnd = () => {
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        if (swipeAxis === 'x') {
+          card.dataset.swiping = 'false';
+          if (window.fisheyeWave) window.fisheyeWave.pinnedCard = null;
+          setTimeout(() => { card.dataset.justDragged = 'false'; }, 120);
+          if (currentX >= TRIGGER_THRESHOLD) {
+            markFrontendTask(taskId, 'done');
+            return;
+          } else if (currentX <= -TRIGGER_THRESHOLD) {
+            markFrontendTask(taskId, 'skip');
+            return;
+          }
         }
+        resetSwipeGuideState();
+        swipeAxis = null;
+      };
 
-        state.tasks.push({
-          id: 't_' + Date.now(),
-          title,
-          time,
-          shifts: checkedShifts,
-          sop: sopLines
+      card.addEventListener('touchstart', (e) => {
+        const t = e.touches[0];
+        handleStart(t.clientX, t.clientY);
+      }, { passive: true });
+      card.addEventListener('touchmove', (e) => {
+        const t = e.touches[0];
+        handleMove(t.clientX, t.clientY);
+      }, { passive: true });
+      card.addEventListener('touchend', handleEnd);
+      card.addEventListener('touchcancel', handleEnd);
+
+      card.addEventListener('mousedown', (e) => {
+        if (e.button !== 0 || e.target.closest('button')) return;
+        handleStart(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!isPointerDown) return;
+        handleMove(e.clientX, e.clientY);
+      });
+      window.addEventListener('mouseup', () => {
+        if (!isPointerDown) return;
+        handleEnd();
+      });
+    }
+
+    /* Dock 放大鏡式觸控／游標魚眼波浪 */
+    class DockFisheyeWave {
+      constructor(viewportEl, wrapperEl, guideEl) {
+        this.viewport = viewportEl;
+        this.wrapper = wrapperEl;
+        this.guide = guideEl;
+        this.maxScale = 1.045;
+        this.minScale = 0.945;
+        this.sigma = 120;
+        this.pushStrength = 9;
+        this.isPointerActive = false;
+        this.isHorizontalSwipeLocked = false;
+        this.pinnedCard = null;
+        this.targetY = null;
+        this.currentY = null;
+        this.touchStart = { x: 0, y: 0 };
+        this.waveItems = [];
+        this.cards = [];
+        this.init();
+      }
+      init() {
+        this.refreshItems();
+        const rect = this.viewport.getBoundingClientRect();
+        this.currentY = rect.top + rect.height / 2;
+        this.targetY = this.currentY;
+        this.viewport.addEventListener('pointermove', (e) => {
+          if (e.pointerType === 'mouse' && !this.pinnedCard) {
+            this.isPointerActive = true;
+            this.targetY = e.clientY;
+          }
         });
-        saveState();
-        document.getElementById('newTaskForm').reset();
-        document.getElementById('taskTimeInput').value = '10:00';
-        renderAdminTaskList();
-        renderTasks();
-        showToast('✅ 已新增常態性任務（系統將依時間自動分類）');
+        this.viewport.addEventListener('pointerleave', (e) => {
+          if (e.pointerType === 'mouse') this.isPointerActive = false;
+        });
+        this.viewport.addEventListener('touchstart', (e) => {
+          const t = e.touches[0];
+          this.touchStart = { x: t.clientX, y: t.clientY };
+          this.isHorizontalSwipeLocked = false;
+          this.isPointerActive = true;
+          this.targetY = t.clientY;
+        }, { passive: true });
+        this.viewport.addEventListener('touchmove', (e) => {
+          const t = e.touches[0];
+          const dx = Math.abs(t.clientX - this.touchStart.x);
+          const dy = Math.abs(t.clientY - this.touchStart.y);
+          if (!this.isHorizontalSwipeLocked && dx > 8 && dx > dy) {
+            this.isHorizontalSwipeLocked = true;
+            return;
+          }
+          if (!this.isHorizontalSwipeLocked) this.targetY = t.clientY;
+        }, { passive: true });
+        this.viewport.addEventListener('touchend', () => {
+          this.isPointerActive = false;
+          this.isHorizontalSwipeLocked = false;
+        });
+        this.animate = this.animate.bind(this);
+        requestAnimationFrame(this.animate);
+      }
+      refreshItems() {
+        this.waveItems = Array.from(this.viewport.querySelectorAll('.wave-item'));
+        this.cards = Array.from(this.viewport.querySelectorAll('.task-card'));
+        this.viewport.classList.toggle('is-short-list', this.cards.length <= 3);
+      }
+      animate() {
+        if (!document.body.classList.contains('admin-mode')) {
+          const vRect = this.viewport.getBoundingClientRect();
+          const centerY = vRect.top + vRect.height / 2;
+          if (!this.isPointerActive) this.targetY = centerY;
+          this.currentY += (this.targetY - this.currentY) * 0.18;
+
+          this.waveItems.forEach((el) => {
+            if (el.dataset.swiping === 'true') return;
+            const rect = el.getBoundingClientRect();
+            const elCenterY = rect.top + rect.height / 2;
+            const deltaY = elCenterY - this.currentY;
+            const dist = Math.abs(deltaY);
+            const weight = Math.exp(-(dist * dist) / (2 * this.sigma * this.sigma));
+            const isHeader = el.classList.contains('status-group-header');
+            const maxS = isHeader ? 1.015 : this.maxScale;
+            const minS = isHeader ? 0.98 : this.minScale;
+            const scale = minS + (maxS - minS) * weight;
+            const opacity = isHeader ? (0.82 + 0.18 * weight) : (0.72 + 0.28 * weight);
+            const pushY = Math.sign(deltaY) * (1 - weight) * weight * this.pushStrength * 2.0;
+            el.style.transform = `translate3d(0, ${pushY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+            el.style.opacity = opacity.toFixed(3);
+            el.style.zIndex = isHeader ? 5 : Math.round(weight * 25) + 6;
+          });
+
+          let focusedCard = this.pinnedCard;
+          let minCardDist = Infinity;
+          if (!focusedCard) {
+            this.cards.forEach((card) => {
+              const cRect = card.getBoundingClientRect();
+              const cardCenterY = cRect.top + cRect.height / 2;
+              const dist = Math.abs(cardCenterY - this.currentY);
+              if (dist < minCardDist) {
+                minCardDist = dist;
+                focusedCard = card;
+              }
+            });
+          } else {
+            minCardDist = 0;
+          }
+
+          this.cards.forEach((card) => {
+            card.classList.toggle('is-wave-focused', card === focusedCard && minCardDist < this.sigma * 1.45);
+          });
+
+          if (focusedCard && this.cards.length > 0) {
+            const wRect = this.wrapper.getBoundingClientRect();
+            const cRect = focusedCard.getBoundingClientRect();
+            const listRect = listInner.getBoundingClientRect();
+            const guideLeft = listRect.left - wRect.left;
+            const guideTop = cRect.bottom - wRect.top + 5;
+            this.guide.style.width = `${listRect.width.toFixed(1)}px`;
+            this.guide.style.transform = `translate3d(${guideLeft.toFixed(1)}px, ${guideTop.toFixed(1)}px, 0)`;
+            const inView = cRect.bottom > wRect.top + 14 && cRect.top < wRect.bottom - 24;
+            this.guide.classList.toggle('is-visible', inView);
+          } else {
+            this.guide.classList.remove('is-visible');
+          }
+        }
+        requestAnimationFrame(this.animate);
+      }
+    }
+
+    /* ============================================================
+       前台彈窗：SOP 指引 / 臨時任務指引滑動選擇器 / 交班
+       ============================================================ */
+    const sopModal = document.getElementById('sopModal');
+    function openSopModal(task) {
+      activeSopTaskId = task.id;
+      const g = STATUS_GROUPS.find((x) => x.key === task.status);
+      document.getElementById('sopModalTitle').textContent = `📌 ${task.title}`;
+      document.getElementById('sopModalMeta').textContent = `執行時間：${task.time} ｜ 分類：${g ? g.label : ''}`;
+      document.getElementById('sopModalSteps').innerHTML = task.steps.map((s) => `<li>${s}</li>`).join('');
+      sopModal.classList.add('is-open');
+    }
+    document.getElementById('closeSopModalBtn').addEventListener('click', () => sopModal.classList.remove('is-open'));
+    sopModal.addEventListener('click', (e) => { if (e.target === sopModal) sopModal.classList.remove('is-open'); });
+    document.getElementById('sopModalDoneBtn').addEventListener('click', () => {
+      if (activeSopTaskId) markFrontendTask(activeSopTaskId, 'done');
+      sopModal.classList.remove('is-open');
+    });
+    document.getElementById('sopModalSkipBtn').addEventListener('click', () => {
+      if (activeSopTaskId) markFrontendTask(activeSopTaskId, 'skip');
+      sopModal.classList.remove('is-open');
+    });
+
+    /* 左下角「臨時任務指引」 */
+    const tempGuideModal = document.getElementById('tempGuideModal');
+    const tempGuideContent = document.getElementById('tempGuideContent');
+    let selectedTempIndex = 0;
+
+    function openTempGuideModal() {
+      selectedTempIndex = 0;
+      renderTempGuideCarousel();
+      tempGuideModal.classList.add('is-open');
+    }
+
+    function renderTempGuideCarousel() {
+      const list = appData.tempTasks;
+      if (!list || list.length === 0) {
+        tempGuideContent.innerHTML = `<div style="text-align:center;padding:30px 12px;color:#8C7362;font-weight:800;">目前後台尚未建立臨時活動任務。</div>`;
+        return;
+      }
+      if (selectedTempIndex >= list.length) selectedTempIndex = 0;
+      const activeTask = list[selectedTempIndex];
+      tempGuideContent.innerHTML = `
+        <div class="temp-carousel-stage">
+          <div class="temp-carousel-track" id="tempCarouselTrack">
+            ${list.map((t, idx) => `
+              <div class="temp-type-card ${idx === selectedTempIndex ? 'is-selected' : ''}" data-idx="${idx}">
+                <div style="font-size:0.76rem;font-weight:900;color:#D97706;margin-bottom:4px;">🏷️ ${t.category || '臨時活動'}（${idx + 1}/${list.length}）</div>
+                <div style="font-size:1rem;font-weight:900;color:#332219;margin-bottom:4px;">${t.title}</div>
+                <div style="font-size:0.8rem;font-weight:700;color:#8C7362;">共 ${t.steps.length} 個執行步驟 · 左右滑動切換類型</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="temp-dots-bar">
+            ${list.map((_, idx) => `<button type="button" class="temp-dot ${idx === selectedTempIndex ? 'is-active' : ''}" data-dot="${idx}"></button>`).join('')}
+          </div>
+        </div>
+        <div class="temp-sop-sheet">
+          <div style="font-size:0.88rem;font-weight:900;color:#4E3629;margin-bottom:8px;">📋 「${activeTask.title}」執行 SOP：</div>
+          <ol style="margin:0;padding-left:20px;line-height:1.78;font-size:0.92rem;font-weight:700;">
+            ${activeTask.steps.map((s) => `<li>${s}</li>`).join('')}
+          </ol>
+        </div>
+      `;
+
+      const track = document.getElementById('tempCarouselTrack');
+      const cards = track.querySelectorAll('.temp-type-card');
+      cards.forEach((card) => {
+        card.addEventListener('click', () => {
+          selectedTempIndex = Number(card.dataset.idx);
+          renderTempGuideCarousel();
+          const targetCard = document.querySelector(`#tempCarouselTrack .temp-type-card[data-idx="${selectedTempIndex}"]`);
+          if (targetCard) targetCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        });
+      });
+      tempGuideContent.querySelectorAll('.temp-dot').forEach((dot) => {
+        dot.addEventListener('click', () => {
+          selectedTempIndex = Number(dot.dataset.dot);
+          renderTempGuideCarousel();
+          const targetCard = document.querySelector(`#tempCarouselTrack .temp-type-card[data-idx="${selectedTempIndex}"]`);
+          if (targetCard) targetCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        });
       });
 
-      document.getElementById('saveRosterBtn').addEventListener('click', () => {
-        document.querySelectorAll('.roster-mini-input').forEach(input => {
-          const d = input.dataset.day;
-          const s = input.dataset.shift;
-          if (!state.roster[d]) state.roster[d] = {};
-          state.roster[d][s] = input.value.trim() || '未排班';
-        });
-        saveState();
-        renderShiftSelector();
-        showToast('💾 排班表已儲存');
-      });
+      let scrollTimer = null;
+      track.addEventListener('scroll', () => {
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+          const trackRect = track.getBoundingClientRect();
+          const center = trackRect.left + trackRect.width / 2;
+          let closestIdx = selectedTempIndex;
+          let minDiff = Infinity;
+          cards.forEach((c, idx) => {
+            const r = c.getBoundingClientRect();
+            const diff = Math.abs(r.left + r.width / 2 - center);
+            if (diff < minDiff) {
+              minDiff = diff;
+              closestIdx = idx;
+            }
+          });
+          if (closestIdx !== selectedTempIndex) {
+            selectedTempIndex = closestIdx;
+            renderTempGuideCarousel();
+          }
+        }, 120);
+      }, { passive: true });
+    }
 
-      document.getElementById('handoverForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const input = document.getElementById('handoverInput');
-        const text = input.value.trim();
-        if (!text) return;
-        const shiftObj = SHIFTS.find(s => s.id === state.selectedShift);
-        const staff = state.roster?.[state.selectedDay]?.[state.selectedShift] || '';
-        state.handovers.unshift({
-          id: 'h_' + Date.now(),
-          text,
-          author: `${state.selectedDay}${shiftObj ? shiftObj.label : ''}${staff ? ' (' + staff + ')' : ''}`,
-          createdAt: Date.now(),
-          resolved: false
-        });
-        input.value = '';
-        saveState();
-        renderHandovers();
-        showToast('📌 交班留言已張貼');
-      });
+    document.getElementById('openTempGuideBtn').addEventListener('click', openTempGuideModal);
+    document.getElementById('closeTempGuideBtn').addEventListener('click', () => tempGuideModal.classList.remove('is-open'));
+    tempGuideModal.addEventListener('click', (e) => { if (e.target === tempGuideModal) tempGuideModal.classList.remove('is-open'); });
 
-      function renderAll() {
-        renderTodayDateBadge();
-        renderShiftSelector();
-        renderTasks();
-        renderHandovers();
-        updateUndoButton();
+    /* 交班按鈕與視窗 */
+    const handoverModal = document.getElementById('handoverModal');
+    document.getElementById('openHandoverBtn').addEventListener('click', () => {
+      const dayObj = DAYS.find((d) => d.key === currentDayKey);
+      const shiftObj = SHIFTS[currentShiftKey];
+      const all = appData.schedule[currentDayKey][currentShiftKey];
+      const done = all.filter((t) => completedIds.has(t.id)).length;
+      const left = all.length - done - all.filter((t) => skippedIds.has(t.id)).length;
+      document.getElementById('handoverSummary').textContent =
+        `值班時段：${dayObj.label} ${shiftObj.label} ｜ 已完成 ${done} 項、剩餘 ${left} 項`;
+      handoverModal.classList.add('is-open');
+    });
+    document.getElementById('closeHandoverBtn').addEventListener('click', () => handoverModal.classList.remove('is-open'));
+    handoverModal.addEventListener('click', (e) => { if (e.target === handoverModal) handoverModal.classList.remove('is-open'); });
+    document.getElementById('confirmHandoverBtn').addEventListener('click', () => {
+      handoverModal.classList.remove('is-open');
+      alert('已記錄本時段交班資訊！');
+    });
+
+    /* ============================================================
+       前後台模式切換（右上按鈕 或 連點 3 下左上徽章）
+       ============================================================ */
+    const toggleAdminBtn = document.getElementById('toggleAdminBtn');
+    const toggleAdminLabel = document.getElementById('toggleAdminLabel');
+    const brandPill = document.getElementById('brandPill');
+
+    function enterAdminMode() {
+      document.body.classList.add('admin-mode');
+      toggleAdminLabel.textContent = '返回前台值班';
+      switchAdminLayer(1);
+    }
+    function exitAdminMode() {
+      document.body.classList.remove('admin-mode');
+      toggleAdminLabel.textContent = '管理排班';
+      renderFrontendTasks(true);
+    }
+
+    toggleAdminBtn.addEventListener('click', () => {
+      if (document.body.classList.contains('admin-mode')) exitAdminMode();
+      else enterAdminMode();
+    });
+
+    let brandClickCount = 0;
+    let brandClickTimer = null;
+    brandPill.addEventListener('click', () => {
+      brandClickCount += 1;
+      clearTimeout(brandClickTimer);
+      brandClickTimer = setTimeout(() => { brandClickCount = 0; }, 650);
+      if (brandClickCount >= 3) {
+        brandClickCount = 0;
+        if (document.body.classList.contains('admin-mode')) exitAdminMode();
+        else enterAdminMode();
+      }
+    });
+
+    /* ============================================================
+       後台三層切換控制
+       ============================================================ */
+    const layer1El = document.getElementById('adminLayer1');
+    const layer2El = document.getElementById('adminLayer2');
+    const layer3El = document.getElementById('adminLayer3');
+    let editingDayKey = currentDayKey;
+    let editingShiftKey = currentShiftKey;
+    let expandedTaskId = null;
+
+    function switchAdminLayer(layerNum) {
+      [layer1El, layer2El, layer3El].forEach((el) => el.classList.remove('is-active'));
+      if (layerNum === 1) {
+        renderAdminScheduleTable();
+        layer1El.classList.add('is-active');
+      } else if (layerNum === 2) {
+        renderAdminLayer2();
+        layer2El.classList.add('is-active');
+      } else if (layerNum === 3) {
+        renderAdminLayer3();
+        layer3El.classList.add('is-active');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* 第一層：手繪手帳時段總表 */
+    function renderAdminScheduleTable() {
+      const tbody = document.getElementById('adminScheduleBody');
+      tbody.innerHTML = '';
+      Object.values(SHIFTS).forEach((shift) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<th class="row-head">${shift.label}<br><span style="font-size:0.75rem;color:#4A7896;">${shift.rangeText}</span></th>`;
+        DAYS.forEach((day) => {
+          const td = document.createElement('td');
+          sortShiftTasks(day.key, shift.key);
+          const list = appData.schedule[day.key][shift.key];
+          const preview = list.map((t) => `${t.time} ${t.title}`).join('、') || '尚無任務（點擊新增）';
+          td.innerHTML = `
+            <button type="button" class="shift-cell-btn" data-day="${day.key}" data-shift="${shift.key}">
+              <div class="shift-cell-top">
+                <span style="font-size:0.8rem;font-weight:900;color:#4A7896;">編輯時段 ✎</span>
+                <span class="shift-count-pill">${list.length} 項</span>
+              </div>
+              <div class="shift-preview-list">${preview}</div>
+            </button>
+          `;
+          td.querySelector('.shift-cell-btn').addEventListener('click', () => {
+            editingDayKey = day.key;
+            editingShiftKey = shift.key;
+            expandedTaskId = null;
+            document.getElementById('l2NewTaskHolder').innerHTML = '';
+            switchAdminLayer(2);
+          });
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById('goTempTasksBtn').addEventListener('click', () => {
+      document.getElementById('l3NewTempHolder').innerHTML = '';
+      switchAdminLayer(3);
+    });
+    document.getElementById('backToGridFromL2').addEventListener('click', () => switchAdminLayer(1));
+    document.getElementById('backToGridFromL3').addEventListener('click', () => switchAdminLayer(1));
+
+    /* ============================================================
+       雙模式時間選擇器工廠（上下滑動滾輪 + 直接鍵盤輸入 + 時段範圍驗證）
+       ============================================================ */
+    function clampShiftTime(hour, minute, shiftObj) {
+      let h = Number.isFinite(hour) ? Math.floor(hour) : shiftObj.minHour;
+      let m = Number.isFinite(minute) ? Math.floor(minute) : 0;
+      let clamped = false;
+      if (h < shiftObj.minHour) { h = shiftObj.minHour; clamped = true; }
+      if (h > shiftObj.maxHour) { h = shiftObj.maxHour; clamped = true; }
+      if (m < 0) { m = 0; clamped = true; }
+      if (m > 59) { m = 59; clamped = true; }
+      if (h === shiftObj.maxHour && m > 0) {
+        m = 0;
+        clamped = true;
+      }
+      return { h, m, clamped };
+    }
+    function formatTwo(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function createWheelTimePicker(initialTimeStr, shiftObj, onChangeCallback) {
+      const parts = String(initialTimeStr || '').split(':');
+      const init = clampShiftTime(parseInt(parts[0], 10), parseInt(parts[1], 10), shiftObj);
+      let state = { h: init.h, m: init.m };
+      const wrap = document.createElement('div');
+      wrap.className = 'wheel-time-picker';
+      wrap.innerHTML = `
+        <div class="wheel-col" data-unit="hour" title="上下滑動或點擊直接輸入小時">
+          <button type="button" class="wheel-adj-btn" data-dir="1">▲</button>
+          <span class="wheel-preview-prev" data-prev></span>
+          <input type="text" inputmode="numeric" maxlength="2" class="wheel-direct-input" data-input="h" value="${formatTwo(state.h)}" />
+          <span class="wheel-preview-next" data-next></span>
+          <button type="button" class="wheel-adj-btn" data-dir="-1">▼</button>
+        </div>
+        <span class="wheel-colon">:</span>
+        <div class="wheel-col" data-unit="minute" title="上下滑動或點擊直接輸入分鐘">
+          <button type="button" class="wheel-adj-btn" data-dir="1">▲</button>
+          <span class="wheel-preview-prev" data-prev></span>
+          <input type="text" inputmode="numeric" maxlength="2" class="wheel-direct-input" data-input="m" value="${formatTwo(state.m)}" />
+          <span class="wheel-preview-next" data-next></span>
+          <button type="button" class="wheel-adj-btn" data-dir="-1">▼</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:2px;">
+          <span class="time-range-hint">允許範圍 ${shiftObj.rangeText}（可滑動或打字）</span>
+          <span class="time-range-warn" data-warn>已自動調整至 ${shiftObj.label} 範圍內</span>
+        </div>
+      `;
+      const hCol = wrap.querySelector('[data-unit="hour"]');
+      const mCol = wrap.querySelector('[data-unit="minute"]');
+      const hInput = wrap.querySelector('[data-input="h"]');
+      const mInput = wrap.querySelector('[data-input="m"]');
+      const warnEl = wrap.querySelector('[data-warn]');
+
+      function syncDisplay(showWarn = false) {
+        hInput.value = formatTwo(state.h);
+        mInput.value = formatTwo(state.m);
+        const prevH = state.h > shiftObj.minHour ? formatTwo(state.h - 1) : '—';
+        const nextH = state.h < shiftObj.maxHour ? formatTwo(state.h + 1) : '—';
+        hCol.querySelector('[data-prev]').textContent = prevH;
+        hCol.querySelector('[data-next]').textContent = nextH;
+
+        const maxM = state.h === shiftObj.maxHour ? 0 : 59;
+        const prevM = state.m > 0 ? formatTwo(state.m - 1) : '—';
+        const nextM = state.m < maxM ? formatTwo(state.m + 1) : '—';
+        mCol.querySelector('[data-prev]').textContent = prevM;
+        mCol.querySelector('[data-next]').textContent = nextM;
+
+        warnEl.classList.toggle('is-shown', showWarn);
+        if (onChangeCallback) {
+          onChangeCallback(`${formatTwo(state.h)}:${formatTwo(state.m)}`);
+        }
       }
 
-      renderAll();
-      // 每分鐘自動重新評估時間分類標籤（已過時提醒 / 即將執行）
-      setInterval(renderTasks, 60000);
-    })();
+      function stepHour(delta) {
+        const res = clampShiftTime(state.h + delta, state.m, shiftObj);
+        state.h = res.h;
+        state.m = res.m;
+        syncDisplay(false);
+      }
+      function stepMinute(delta) {
+        let nextM = state.m + delta;
+        let nextH = state.h;
+        if (nextM > 59) { nextM = 0; nextH += 1; }
+        if (nextM < 0) { nextM = 55; nextH -= 1; }
+        const res = clampShiftTime(nextH, nextM, shiftObj);
+        state.h = res.h;
+        state.m = res.m;
+        syncDisplay(false);
+      }
+
+      hCol.querySelectorAll('.wheel-adj-btn').forEach((btn) => {
+        btn.addEventListener('click', () => stepHour(Number(btn.dataset.dir)));
+      });
+      mCol.querySelectorAll('.wheel-adj-btn').forEach((btn) => {
+        btn.addEventListener('click', () => stepMinute(Number(btn.dataset.dir)));
+      });
+
+      function attachColumnScroll(colEl, stepFn, stepSize) {
+        let startY = null;
+        colEl.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          stepFn(e.deltaY < 0 ? stepSize : -stepSize);
+        }, { passive: false });
+        colEl.addEventListener('touchstart', (e) => {
+          startY = e.touches[0].clientY;
+        }, { passive: true });
+        colEl.addEventListener('touchmove', (e) => {
+          if (startY === null) return;
+          const dy = e.touches[0].clientY - startY;
+          if (Math.abs(dy) >= 16) {
+            stepFn(dy < 0 ? stepSize : -stepSize);
+            startY = e.touches[0].clientY;
+          }
+        }, { passive: true });
+        colEl.addEventListener('touchend', () => { startY = null; });
+      }
+      attachColumnScroll(hCol, stepHour, 1);
+      attachColumnScroll(mCol, stepMinute, 5);
+
+      hInput.addEventListener('change', () => {
+        const res = clampShiftTime(parseInt(hInput.value, 10), state.m, shiftObj);
+        state.h = res.h;
+        state.m = res.m;
+        syncDisplay(res.clamped);
+      });
+      mInput.addEventListener('change', () => {
+        const res = clampShiftTime(state.h, parseInt(mInput.value, 10), shiftObj);
+        state.h = res.h;
+        state.m = res.m;
+        syncDisplay(res.clamped);
+      });
+      hInput.addEventListener('focus', () => hInput.select());
+      mInput.addEventListener('focus', () => mInput.select());
+
+      syncDisplay(false);
+      wrap.getValue = () => `${formatTwo(state.h)}:${formatTwo(state.m)}`;
+      return wrap;
+    }
+
+    /* ============================================================
+       第二層：指定時段任務檢視與編輯頁面
+       ============================================================ */
+    function renderAdminLayer2() {
+      const dayObj = DAYS.find((d) => d.key === editingDayKey);
+      const shiftObj = SHIFTS[editingShiftKey];
+      document.getElementById('l2CurrentShiftTitle').textContent =
+        `${dayObj.label}・${shiftObj.label}（${shiftObj.rangeText}）`;
+      sortShiftTasks(editingDayKey, editingShiftKey);
+      const list = appData.schedule[editingDayKey][editingShiftKey];
+      const container = document.getElementById('l2TaskList');
+      container.innerHTML = '';
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="ink-card" style="text-align:center;color:#4A7896;font-weight:800;">此時段目前沒有常態性任務，請點擊上方「新增任務」建立。</div>`;
+        return;
+      }
+
+      list.forEach((task) => {
+        const isEditing = expandedTaskId === task.id;
+        const item = document.createElement('div');
+        item.className = `admin-task-item ${isEditing ? 'is-editing' : ''}`;
+        const statusLabel = (STATUS_GROUPS.find((g) => g.key === task.status) || {}).label || '';
+        item.innerHTML = `
+          <div class="admin-task-summary">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;flex-wrap:wrap;">
+              <span class="admin-time-badge">⏰ ${task.time}</span>
+              <span style="font-size:0.78rem;font-weight:900;padding:2px 9px;border-radius:999px;background:#F0F6FA;color:#4A7896;border:1.5px solid #BDD7E6;">${statusLabel}</span>
+              <span style="font-size:0.98rem;font-weight:900;color:#1E3A5F;">${task.title}</span>
+            </div>
+            <span style="font-size:0.82rem;font-weight:900;color:#4A7896;">${isEditing ? '▲ 收合' : '✎ 點擊編輯'}</span>
+          </div>
+          <div class="admin-task-editor" id="editor_${task.id}"></div>
+        `;
+        item.querySelector('.admin-task-summary').addEventListener('click', () => {
+          expandedTaskId = isEditing ? null : task.id;
+          renderAdminLayer2();
+        });
+        if (isEditing) {
+          buildRoutineEditorUI(item.querySelector(`#editor_${task.id}`), task, shiftObj, false);
+        }
+        container.appendChild(item);
+      });
+    }
+
+    function buildRoutineEditorUI(hostEl, taskData, shiftObj, isNew) {
+      let draftTitle = taskData.title || '';
+      let draftStatus = taskData.status || 'current';
+      let draftTime = taskData.time || `${formatTwo(shiftObj.minHour)}:30`;
+      let draftCloud = Boolean(taskData.hasCloud);
+      let draftSteps = Array.isArray(taskData.steps) && taskData.steps.length ? [...taskData.steps] : [''];
+
+      hostEl.innerHTML = `
+        <svg class="editor-corner-deco" width="46" height="46" viewBox="0 0 48 48" fill="none">
+          <path d="M18 14 V31 C18 35.5 21.5 39 26 39 C30.5 39 34 35.5 34 31 V12 C34 9 31.5 6.5 28.5 6.5 C25.5 6.5 23 9 23 12 V29 C23 30.8 24.4 32 26 32 C27.6 32 29 30.8 29 29 V15" stroke="#4A7896" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <div class="ink-field-group">
+          <label class="ink-label">📌 任務名稱</label>
+          <input type="text" class="ink-input" data-field="title" value="${draftTitle.replace(/"/g, '&quot;')}" placeholder="請輸入常態性任務名稱" />
+        </div>
+        <div class="ink-field-group">
+          <label class="ink-label">⏰ 任務時間（修改後將自動重新排列任務順序）</label>
+          <div data-time-slot></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;margin-bottom:13px;">
+          <div>
+            <label class="ink-label">🏷️ 顯示分類區塊</label>
+            <select class="ink-select" data-field="status">
+              <option value="overdue" ${draftStatus === 'overdue' ? 'selected' : ''}>🟣 已過時提醒</option>
+              <option value="current" ${draftStatus === 'current' ? 'selected' : ''}>🟠 當下代辦</option>
+              <option value="upcoming" ${draftStatus === 'upcoming' ? 'selected' : ''}>🔵 未開始／彈性／預覽</option>
+            </select>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.86rem;font-weight:900;padding-bottom:8px;cursor:pointer;">
+            <input type="checkbox" data-field="cloud" ${draftCloud ? 'checked' : ''} /> 附帶雲端連結標籤
+          </label>
+        </div>
+        <div class="ink-field-group">
+          <label class="ink-label">📋 SOP 執行步驟</label>
+          <div class="sop-editor-list" data-steps-list></div>
+          <button type="button" class="mini-icon-btn" data-add-step>＋ 新增 SOP 步驟</button>
+        </div>
+        <div class="editor-action-bar">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${!isNew ? `<button type="button" class="btn-sketch" data-dist-btn>🗓️ 編輯該任務時段分布</button>` : ''}
+            ${!isNew ? `<button type="button" class="btn-sketch" style="color:#B91C1C;border-color:#B91C1C;" data-del-btn>🗑 刪除</button>` : ''}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${isNew ? `<button type="button" class="btn-sketch" data-cancel-new>取消</button>` : ''}
+            <button type="button" class="btn-ink-primary" data-save-all>${isNew ? '✓ 儲存新增任務' : '✓ 套用至所有相同任務'}</button>
+          </div>
+        </div>
+      `;
+
+      const timePicker = createWheelTimePicker(draftTime, shiftObj, (val) => {
+        draftTime = val;
+      });
+      hostEl.querySelector('[data-time-slot]').appendChild(timePicker);
+
+      const stepsContainer = hostEl.querySelector('[data-steps-list]');
+      function renderStepsInputs() {
+        stepsContainer.innerHTML = '';
+        draftSteps.forEach((stepText, idx) => {
+          const row = document.createElement('div');
+          row.className = 'sop-step-row';
+          row.innerHTML = `
+            <span class="sop-step-num">${idx + 1}</span>
+            <input type="text" class="ink-input" value="${stepText.replace(/"/g, '&quot;')}" placeholder="輸入第 ${idx + 1} 步驟內容" />
+            <button type="button" class="mini-icon-btn" data-move="-1" title="上移">↑</button>
+            <button type="button" class="mini-icon-btn" data-move="1" title="下移">↓</button>
+            <button type="button" class="mini-icon-btn" data-remove title="刪除步驟">✕</button>
+          `;
+          const inp = row.querySelector('input');
+          inp.addEventListener('input', () => { draftSteps[idx] = inp.value; });
+          row.querySelector('[data-move="-1"]').addEventListener('click', () => {
+            if (idx > 0) {
+              [draftSteps[idx - 1], draftSteps[idx]] = [draftSteps[idx], draftSteps[idx - 1]];
+              renderStepsInputs();
+            }
+          });
+          row.querySelector('[data-move="1"]').addEventListener('click', () => {
+            if (idx < draftSteps.length - 1) {
+              [draftSteps[idx + 1], draftSteps[idx]] = [draftSteps[idx], draftSteps[idx + 1]];
+              renderStepsInputs();
+            }
+          });
+          row.querySelector('[data-remove]').addEventListener('click', () => {
+            if (draftSteps.length > 1) {
+              draftSteps.splice(idx, 1);
+              renderStepsInputs();
+            }
+          });
+          stepsContainer.appendChild(row);
+        });
+      }
+      renderStepsInputs();
+
+      hostEl.querySelector('[data-add-step]').addEventListener('click', () => {
+        draftSteps.push('');
+        renderStepsInputs();
+      });
+
+      const titleInp = hostEl.querySelector('[data-field="title"]');
+      const statusSel = hostEl.querySelector('[data-field="status"]');
+      const cloudChk = hostEl.querySelector('[data-field="cloud"]');
+
+      if (isNew) {
+        hostEl.querySelector('[data-cancel-new]').addEventListener('click', () => {
+          document.getElementById('l2NewTaskHolder').innerHTML = '';
+        });
+        hostEl.querySelector('[data-save-all]').addEventListener('click', () => {
+          const cleanTitle = titleInp.value.trim();
+          if (!cleanTitle) { titleInp.focus(); return; }
+          const cleanSteps = draftSteps.map((s) => s.trim()).filter(Boolean);
+          appData.schedule[editingDayKey][editingShiftKey].push({
+            id: `${editingDayKey}_${editingShiftKey}_${Date.now()}`,
+            title: cleanTitle,
+            time: timePicker.getValue(),
+            status: statusSel.value,
+            hasCloud: cloudChk.checked,
+            steps: cleanSteps.length ? cleanSteps : ['確認任務執行項目']
+          });
+          sortShiftTasks(editingDayKey, editingShiftKey);
+          saveAppData();
+          document.getElementById('l2NewTaskHolder').innerHTML = '';
+          renderAdminLayer2();
+        });
+      } else {
+        hostEl.querySelector('[data-save-all]').addEventListener('click', () => {
+          const originalTitle = taskData.title;
+          const cleanTitle = titleInp.value.trim() || originalTitle;
+          const newTime = timePicker.getValue();
+          const newStatus = statusSel.value;
+          const newCloud = cloudChk.checked;
+          const cleanSteps = draftSteps.map((s) => s.trim()).filter(Boolean);
+          const finalSteps = cleanSteps.length ? cleanSteps : ['確認任務執行項目'];
+          DAYS.forEach((d) => {
+            Object.keys(SHIFTS).forEach((sKey) => {
+              appData.schedule[d.key][sKey].forEach((t) => {
+                if (t.id === taskData.id || t.title === originalTitle) {
+                  t.title = cleanTitle;
+                  t.status = newStatus;
+                  t.hasCloud = newCloud;
+                  t.steps = [...finalSteps];
+                  if (sKey === editingShiftKey) {
+                    t.time = newTime;
+                  }
+                }
+              });
+              sortShiftTasks(d.key, sKey);
+            });
+          });
+          saveAppData();
+          expandedTaskId = null;
+          renderAdminLayer2();
+        });
+        hostEl.querySelector('[data-dist-btn]').addEventListener('click', () => {
+          openTaskDistributionModal(taskData, editingShiftKey);
+        });
+        hostEl.querySelector('[data-del-btn]').addEventListener('click', () => {
+          const arr = appData.schedule[editingDayKey][editingShiftKey];
+          const idx = arr.findIndex((t) => t.id === taskData.id);
+          if (idx !== -1) arr.splice(idx, 1);
+          saveAppData();
+          expandedTaskId = null;
+          renderAdminLayer2();
+        });
+      }
+    }
+
+    document.getElementById('l2AddTaskBtn').addEventListener('click', () => {
+      const holder = document.getElementById('l2NewTaskHolder');
+      const shiftObj = SHIFTS[editingShiftKey];
+      holder.innerHTML = `<div class="ink-card" style="background:#F8FBFE;"><div class="ink-washi-tape"></div><div id="newRoutineEditorInner"></div></div>`;
+      buildRoutineEditorUI(
+        document.getElementById('newRoutineEditorInner'),
+        { title: '', time: `${formatTwo(shiftObj.minHour)}:30`, status: 'current', hasCloud: false, steps: [''] },
+        shiftObj,
+        true
+      );
+    });
+
+    /* ============================================================
+       「編輯該任務時段分布」彈窗（週一至週五開始時間設定）
+       ============================================================ */
+    const distModal = document.getElementById('distModal');
+    const distDaysContainer = document.getElementById('distDaysContainer');
+    let distTargetTask = null;
+    let distShiftKey = 'pm';
+    let distControls = [];
+
+    function openTaskDistributionModal(task, shiftKey) {
+      distTargetTask = task;
+      distShiftKey = shiftKey;
+      const shiftObj = SHIFTS[shiftKey];
+      document.getElementById('distModalTitle').textContent = `🗓️ 「${task.title}」時段分布`;
+      document.getElementById('distModalSub').textContent =
+        `勾選該任務於週一至週五「${shiftObj.label}（${shiftObj.rangeText}）」的執行日與個別開始時間：`;
+      distDaysContainer.innerHTML = '';
+      distControls = [];
+      DAYS.forEach((d) => {
+        const existing = appData.schedule[d.key][shiftKey].find((t) => t.title === task.title);
+        const row = document.createElement('div');
+        row.className = 'dist-day-row';
+        const leftLabel = document.createElement('label');
+        leftLabel.style.cssText = 'display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:0.92rem;cursor:pointer;';
+        leftLabel.innerHTML = `<input type="checkbox" ${existing ? 'checked' : ''} /> <span>${d.label}（${shiftObj.label}）</span>`;
+        const chk = leftLabel.querySelector('input');
+        const pickerSlot = document.createElement('div');
+        const picker = createWheelTimePicker(existing ? existing.time : task.time, shiftObj, null);
+        pickerSlot.appendChild(picker);
+        pickerSlot.style.opacity = existing ? '1' : '0.42';
+        pickerSlot.style.pointerEvents = existing ? 'auto' : 'none';
+        chk.addEventListener('change', () => {
+          pickerSlot.style.opacity = chk.checked ? '1' : '0.42';
+          pickerSlot.style.pointerEvents = chk.checked ? 'auto' : 'none';
+        });
+        row.appendChild(leftLabel);
+        row.appendChild(pickerSlot);
+        distDaysContainer.appendChild(row);
+        distControls.push({ dayKey: d.key, chk, picker });
+      });
+      distModal.classList.add('is-open');
+    }
+
+    document.getElementById('saveDistBtn').addEventListener('click', () => {
+      if (!distTargetTask) return;
+      distControls.forEach(({ dayKey, chk, picker }) => {
+        const list = appData.schedule[dayKey][distShiftKey];
+        const idx = list.findIndex((t) => t.title === distTargetTask.title);
+        if (chk.checked) {
+          if (idx !== -1) {
+            list[idx].time = picker.getValue();
+          } else {
+            list.push({
+              id: `${dayKey}_${distShiftKey}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+              status: distTargetTask.status,
+              time: picker.getValue(),
+              title: distTargetTask.title,
+              hasCloud: distTargetTask.hasCloud,
+              steps: [...distTargetTask.steps]
+            });
+          }
+          sortShiftTasks(dayKey, distShiftKey);
+        } else if (idx !== -1) {
+          list.splice(idx, 1);
+        }
+      });
+      saveAppData();
+      distModal.classList.remove('is-open');
+      renderAdminLayer2();
+    });
+
+    document.getElementById('closeDistModalBtn').addEventListener('click', () => distModal.classList.remove('is-open'));
+    document.getElementById('cancelDistBtn').addEventListener('click', () => distModal.classList.remove('is-open'));
+    distModal.addEventListener('click', (e) => { if (e.target === distModal) distModal.classList.remove('is-open'); });
+
+    /* ============================================================
+       第三層：臨時的獨立任務（臨時活動，無時段選項，可依序輸入 SOP）
+       ============================================================ */
+    let expandedTempId = null;
+
+    function renderAdminLayer3() {
+      const container = document.getElementById('l3TempTaskList');
+      container.innerHTML = '';
+      if (appData.tempTasks.length === 0) {
+        container.innerHTML = `<div class="ink-card" style="text-align:center;color:#4A7896;font-weight:800;">尚無臨時活動任務，請點擊上方「新增臨時活動任務」。</div>`;
+        return;
+      }
+      appData.tempTasks.forEach((task) => {
+        const isEditing = expandedTempId === task.id;
+        const item = document.createElement('div');
+        item.className = `admin-task-item ${isEditing ? 'is-editing' : ''}`;
+        item.innerHTML = `
+          <div class="admin-task-summary">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span class="admin-time-badge">🏷️ ${task.category || '臨時活動'}</span>
+              <span style="font-size:0.98rem;font-weight:900;color:#1E3A5F;">${task.title}</span>
+              <span style="font-size:0.78rem;font-weight:700;color:#4A7896;">（${task.steps.length} 步驟 SOP）</span>
+            </div>
+            <span style="font-size:0.82rem;font-weight:900;color:#4A7896;">${isEditing ? '▲ 收合' : '✎ 編輯 SOP'}</span>
+          </div>
+          <div class="admin-task-editor" id="temp_editor_${task.id}"></div>
+        `;
+        item.querySelector('.admin-task-summary').addEventListener('click', () => {
+          expandedTempId = isEditing ? null : task.id;
+          renderAdminLayer3();
+        });
+        if (isEditing) {
+          buildTempEditorUI(item.querySelector(`#temp_editor_${task.id}`), task, false);
+        }
+        container.appendChild(item);
+      });
+    }
+
+    function buildTempEditorUI(hostEl, taskData, isNew) {
+      let draftCategory = taskData.category || '器材架設';
+      let draftTitle = taskData.title || '';
+      let draftSteps = Array.isArray(taskData.steps) && taskData.steps.length ? [...taskData.steps] : [''];
+
+      hostEl.innerHTML = `
+        <div style="display:grid;grid-template-columns:160px 1fr;gap:10px;margin-bottom:13px;">
+          <div>
+            <label class="ink-label">🏷️ 活動類型標籤</label>
+            <input type="text" class="ink-input" data-field="cat" value="${draftCategory.replace(/"/g, '&quot;')}" placeholder="例如：器材架設" />
+          </div>
+          <div>
+            <label class="ink-label">📌 臨時活動任務名稱（無固定時段限制）</label>
+            <input type="text" class="ink-input" data-field="title" value="${draftTitle.replace(/"/g, '&quot;')}" placeholder="例如：活動器材架設、佈置會議場地" />
+          </div>
+        </div>
+        <div class="ink-field-group">
+          <label class="ink-label">📋 依序輸入執行 SOP 步驟</label>
+          <div class="sop-editor-list" data-steps-list></div>
+          <button type="button" class="mini-icon-btn" data-add-step>＋ 新增下一步驟</button>
+        </div>
+        <div class="editor-action-bar">
+          <div>
+            ${!isNew ? `<button type="button" class="btn-sketch" style="color:#B91C1C;border-color:#B91C1C;" data-del-btn>🗑 刪除</button>` : ''}
+          </div>
+          <div style="display:flex;gap:8px;">
+            ${isNew ? `<button type="button" class="btn-sketch" data-cancel-new>取消</button>` : ''}
+            <button type="button" class="btn-ink-primary" data-save-temp>✓ 儲存臨時任務</button>
+          </div>
+        </div>
+      `;
+
+      const stepsBox = hostEl.querySelector('[data-steps-list]');
+      function renderSteps() {
+        stepsBox.innerHTML = '';
+        draftSteps.forEach((st, idx) => {
+          const row = document.createElement('div');
+          row.className = 'sop-step-row';
+          row.innerHTML = `
+            <span class="sop-step-num">${idx + 1}</span>
+            <input type="text" class="ink-input" value="${st.replace(/"/g, '&quot;')}" placeholder="輸入第 ${idx + 1} 步驟 SOP" />
+            <button type="button" class="mini-icon-btn" data-move="-1">↑</button>
+            <button type="button" class="mini-icon-btn" data-move="1">↓</button>
+            <button type="button" class="mini-icon-btn" data-remove>✕</button>
+          `;
+          const inp = row.querySelector('input');
+          inp.addEventListener('input', () => { draftSteps[idx] = inp.value; });
+          row.querySelector('[data-move="-1"]').addEventListener('click', () => {
+            if (idx > 0) {
+              [draftSteps[idx - 1], draftSteps[idx]] = [draftSteps[idx], draftSteps[idx - 1]];
+              renderSteps();
+            }
+          });
+          row.querySelector('[data-move="1"]').addEventListener('click', () => {
+            if (idx < draftSteps.length - 1) {
+              [draftSteps[idx + 1], draftSteps[idx]] = [draftSteps[idx], draftSteps[idx + 1]];
+              renderSteps();
+            }
+          });
+          row.querySelector('[data-remove]').addEventListener('click', () => {
+            if (draftSteps.length > 1) {
+              draftSteps.splice(idx, 1);
+              renderSteps();
+            }
+          });
+          stepsBox.appendChild(row);
+        });
+      }
+      renderSteps();
+
+      hostEl.querySelector('[data-add-step]').addEventListener('click', () => {
+        draftSteps.push('');
+        renderSteps();
+      });
+
+      const catInp = hostEl.querySelector('[data-field="cat"]');
+      const titleInp = hostEl.querySelector('[data-field="title"]');
+
+      if (isNew) {
+        hostEl.querySelector('[data-cancel-new]').addEventListener('click', () => {
+          document.getElementById('l3NewTempHolder').innerHTML = '';
+        });
+        hostEl.querySelector('[data-save-temp]').addEventListener('click', () => {
+          const cleanTitle = titleInp.value.trim();
+          if (!cleanTitle) { titleInp.focus(); return; }
+          const cleanSteps = draftSteps.map((s) => s.trim()).filter(Boolean);
+          appData.tempTasks.push({
+            id: `temp_${Date.now()}`,
+            category: catInp.value.trim() || '臨時活動',
+            title: cleanTitle,
+            steps: cleanSteps.length ? cleanSteps : ['依照老師指示完成場地與器材確認']
+          });
+          saveAppData();
+          document.getElementById('l3NewTempHolder').innerHTML = '';
+          renderAdminLayer3();
+        });
+      } else {
+        hostEl.querySelector('[data-save-temp]').addEventListener('click', () => {
+          taskData.category = catInp.value.trim() || '臨時活動';
+          taskData.title = titleInp.value.trim() || taskData.title;
+          const cleanSteps = draftSteps.map((s) => s.trim()).filter(Boolean);
+          taskData.steps = cleanSteps.length ? cleanSteps : ['依照老師指示完成場地與器材確認'];
+          saveAppData();
+          expandedTempId = null;
+          renderAdminLayer3();
+        });
+        hostEl.querySelector('[data-del-btn]').addEventListener('click', () => {
+          appData.tempTasks = appData.tempTasks.filter((t) => t.id !== taskData.id);
+          saveAppData();
+          expandedTempId = null;
+          renderAdminLayer3();
+        });
+      }
+    }
+
+    document.getElementById('l3AddTempTaskBtn').addEventListener('click', () => {
+      const holder = document.getElementById('l3NewTempHolder');
+      holder.innerHTML = `<div class="ink-card" style="background:#F8FBFE;"><div class="ink-washi-tape"></div><div id="newTempEditorInner"></div></div>`;
+      buildTempEditorUI(
+        document.getElementById('newTempEditorInner'),
+        { category: '器材架設', title: '', steps: [''] },
+        true
+      );
+    });
+
+    /* ============================================================
+       啟動初始化
+       ============================================================ */
+    updateShiftLabel();
+    window.fisheyeWave = new DockFisheyeWave(viewport, wrapper, swipeGuide);
+    renderFrontendTasks(true);
   </script>
 </body>
 </html>
