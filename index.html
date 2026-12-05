@@ -21,28 +21,23 @@
       --accent-amber: #D97706;
       --accent-green: #10B981;
       --shadow-warm: #DFD0BC;
-
       /* 前台三態色票 */
       --overdue-bg: #F3E8FF;
       --overdue-border: #9E84E2;
       --overdue-dot: #7C3AED;
       --overdue-text: #5B36B8;
-
       --current-bg: #FEF3C7;
       --current-border: #E6AB3C;
       --current-dot: #D97706;
       --current-text: #9A5B13;
-
       --upcoming-bg: #E0F2FE;
       --upcoming-border: #78AEE9;
       --upcoming-dot: #0284C7;
       --upcoming-text: #1E56A0;
-
       --done-bg: #10B981;
       --done-border: #4E3629;
       --skip-bg: #FFFDF9;
       --skip-border: #9A8473;
-
       /* ================= 後台：藍色水墨 × 手繪圓點手帳風格 ================= */
       --admin-bg: #F4F7FA;
       --admin-dot: #CBD5E1;
@@ -52,12 +47,10 @@
       --admin-light: #E6F2F8;
       --admin-shadow: #BDD7E6;
     }
-
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
-
     body {
       margin: 0;
       font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
@@ -70,14 +63,12 @@
       min-height: 100vh;
       transition: background-color 0.3s ease, color 0.3s ease;
     }
-
     body.admin-mode {
       background-color: var(--admin-bg);
       background-image: radial-gradient(var(--admin-dot) 1.25px, transparent 1.25px);
       background-size: 18px 18px;
       color: var(--admin-dark);
     }
-
     /* ================= 開頭「掀開手帳」3D 轉場動畫 ================= */
     .intro-splash {
       position: fixed;
@@ -261,7 +252,6 @@
     .journal-slogan span {
       color: #E11D48;
     }
-
     /* ================= 上方固定浮動窗口（HUD） ================= */
     .sticky-hud {
       position: sticky;
@@ -324,16 +314,17 @@
       border-color: var(--admin-dark);
       box-shadow: 2px 2px 0 var(--admin-dark);
     }
+    /* 後台模式：排班管理後台膠囊（已移除「藍色水墨」文字） */
     .admin-mode-badge {
       display: none;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       padding: 4px 12px;
       border-radius: 999px;
       background: var(--admin-light);
       border: 2px solid var(--admin-ink);
       color: var(--admin-dark);
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 900;
       box-shadow: 2px 2px 0 var(--admin-shadow);
     }
@@ -345,7 +336,51 @@
     body.admin-mode #undoBtn {
       display: none !important;
     }
-
+    /* 上方浮動橫條內的「檢視時段」與「調整任務」切換選項（僅後台顯示） */
+    .hud-admin-tabs {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      justify-content: center;
+      min-width: 280px;
+    }
+    body.admin-mode .hud-admin-tabs {
+      display: flex;
+    }
+    .hud-admin-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 6px 14px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: var(--admin-dark);
+      background: #FFFFFF;
+      border: 2.2px solid var(--admin-ink);
+      border-radius: 255px 16px 225px 16px / 16px 225px 16px 255px;
+      box-shadow: 2.5px 2.5px 0px var(--admin-shadow);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .hud-admin-tab-btn:hover {
+      background: var(--admin-light);
+      transform: translateY(-1px);
+    }
+    .hud-admin-tab-btn.is-active {
+      background: var(--admin-ink);
+      color: #FFFFFF;
+      box-shadow: 3px 3px 0px var(--admin-dark);
+      transform: translateY(-1px);
+    }
+    .hud-admin-tab-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
     .shift-picker-btn {
       display: inline-flex;
       align-items: center;
@@ -388,7 +423,6 @@
       display: inline-block;
       flex-shrink: 0;
     }
-
     .shift-popover {
       position: absolute;
       top: calc(100% + 9px);
@@ -501,7 +535,6 @@
       border-top: 2px dashed rgba(78, 54, 41, 0.2);
       text-align: center;
     }
-
     /* HUD 手繪風進度條 */
     .hud-progress-wrap {
       flex: 1;
@@ -537,7 +570,6 @@
       align-items: center;
       gap: 8px;
     }
-
     .btn-sketch {
       position: relative;
       display: inline-flex;
@@ -584,14 +616,12 @@
     body.admin-mode .btn-sketch:hover:not(:disabled) {
       background: var(--admin-light);
     }
-
     /* ================= 主容器 ================= */
     .container {
       max-width: 960px;
       margin: 0 auto;
       padding: 16px 18px 92px;
     }
-
     /* ================= 前台：常態性任務主工作區 ================= */
     .section-header {
       display: flex;
@@ -640,7 +670,6 @@
       background: var(--bg-card);
       border: 2px dashed var(--ink-brown);
     }
-
     .viewport-wrapper {
       position: relative;
       width: 100%;
@@ -691,8 +720,7 @@
       max-width: 820px;
       margin: 0 auto;
     }
-
-    /* ================= 嵌入清冊內的狀態群組說明條（正中間對齊 + 手繪風圖示） ================= */
+    /* ================= 嵌入清冊內的狀態群組說明條 ================= */
     .status-group-header {
       display: flex;
       align-items: center;
@@ -748,7 +776,6 @@
       color: var(--upcoming-text);
       border-color: var(--ink-brown);
     }
-
     /* ================= 前台任務卡片與高飽和聚焦態 ================= */
     .task-card {
       position: relative;
@@ -788,8 +815,6 @@
     .task-card[data-status="current"]::before { background: var(--current-dot); }
     .task-card[data-status="upcoming"] { background: #F5FAFF; }
     .task-card[data-status="upcoming"]::before { background: var(--upcoming-dot); }
-
-    /* 當前選中（放大聚焦）的任務卡片：大幅提升色彩飽和度與視覺層次 */
     .task-card.is-wave-focused {
       box-shadow: 5.5px 5.5px 0px var(--ink-brown);
       border-width: 2.8px;
@@ -822,7 +847,6 @@
     .task-card.is-wave-focused[data-status="upcoming"]::before {
       background: #0284C7;
     }
-
     .task-main {
       display: flex;
       flex-direction: column;
@@ -899,8 +923,6 @@
     .btn-skip:hover {
       background: #F5EFE6;
     }
-
-    /* 聚焦任務正下方左右兩側膠囊提示 */
     .focus-swipe-guide {
       position: absolute;
       left: 0;
@@ -995,7 +1017,6 @@
       0%, 100% { opacity: 0.35; transform: translateX(-100%) scale(1); }
       50% { opacity: 0.95; transform: translateX(calc(-100% + 4px)) scale(1); }
     }
-
     .all-done-celebration {
       background: #FFFDF8;
       border: 2.5px dashed var(--ink-brown);
@@ -1021,7 +1042,6 @@
       color: var(--accent-amber);
       font-weight: 900;
     }
-
     /* ================= 前台左下角：臨時任務指引 + 交班按鈕 ================= */
     .bottom-left-dock {
       position: fixed;
@@ -1094,8 +1114,7 @@
       box-shadow: 0 2px 4px rgba(217, 119, 6, 0.35);
       flex-shrink: 0;
     }
-
-    /* ================= 後台模式：雙主分頁切換 + 藍色水墨手帳架構 ================= */
+    /* ================= 後台模式：藍色水墨手帳架構 ================= */
     .admin-view {
       display: none;
     }
@@ -1105,50 +1124,6 @@
     body.admin-mode .admin-view {
       display: block;
     }
-
-    /* 管理頁面頂部雙主分頁切換條 */
-    .admin-main-tabs {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-      padding: 10px 14px;
-      background: rgba(255, 255, 255, 0.86);
-      border: 2.5px solid var(--admin-ink);
-      border-radius: 22px 14px 20px 16px / 16px 20px 14px 22px;
-      box-shadow: 4px 4px 0px var(--admin-shadow);
-    }
-    .admin-main-tab-btn {
-      flex: 1;
-      min-width: 210px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      padding: 11px 18px;
-      font-family: inherit;
-      font-size: 0.96rem;
-      font-weight: 900;
-      color: var(--admin-dark);
-      background: #F8FBFE;
-      border: 2.3px solid var(--admin-ink);
-      border-radius: 255px 16px 225px 16px / 16px 225px 16px 255px;
-      box-shadow: 2.5px 2.5px 0px var(--admin-shadow);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .admin-main-tab-btn:hover {
-      background: var(--admin-light);
-      transform: translateY(-1px);
-    }
-    .admin-main-tab-btn.is-active {
-      background: var(--admin-ink);
-      color: #FFFFFF;
-      box-shadow: 3.5px 3.5px 0px var(--admin-dark);
-      transform: translateY(-1px);
-    }
-
     .admin-layer {
       display: none;
       animation: fadeSlideIn 0.24s ease-out;
@@ -1160,7 +1135,6 @@
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
-
     .ink-card {
       position: relative;
       background: #FFFFFF;
@@ -1214,7 +1188,147 @@
       color: var(--admin-mid);
       margin: 0;
     }
-
+    /* ================= 精簡版 2×5 手帳課表網格（無多餘表頭＋五日外框色＋上下午底色） ================= */
+    .compact-schedule-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 820px) {
+      .compact-schedule-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 480px) {
+      .compact-schedule-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .shift-cell-btn {
+      position: relative;
+      width: 100%;
+      min-height: 132px;
+      border-width: 2.8px;
+      border-style: solid;
+      border-color: var(--day-border, #2C4A6E);
+      border-radius: 18px 22px 17px 20px / 20px 17px 22px 18px;
+      padding: 12px 12px 13px;
+      text-align: left;
+      font-family: inherit;
+      color: #1E3A5F;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 3.5px 3.5px 0px var(--day-shadow, #BDD7E6);
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .shift-cell-btn:hover {
+      transform: translate(-1.5px, -3px);
+      box-shadow: 5px 6px 0px var(--day-border, #2C4A6E);
+      filter: brightness(1.015);
+    }
+    .shift-cell-btn:active {
+      transform: translate(1.5px, 1.5px);
+      box-shadow: 2px 2px 0px var(--day-border, #2C4A6E);
+    }
+    /* 上午班 vs 下午班：專屬底色設計 */
+    .shift-cell-btn.is-am {
+      background: linear-gradient(155deg, #FFFDF5 0%, #FEF5DB 65%, #FCECC2 100%);
+    }
+    .shift-cell-btn.is-pm {
+      background: linear-gradient(155deg, #F5FBFF 0%, #E1F2FE 65%, #CEE9FC 100%);
+    }
+    /* 週一至週五：五種柔和手帳感外框配色 */
+    .shift-cell-btn.day-mon {
+      --day-border: #28466B;
+      --day-shadow: #B8CCE4;
+      --day-pill-bg: #28466B;
+    }
+    .shift-cell-btn.day-tue {
+      --day-border: #C46834;
+      --day-shadow: #F0C9B2;
+      --day-pill-bg: #C46834;
+    }
+    .shift-cell-btn.day-wed {
+      --day-border: #367356;
+      --day-shadow: #B7DEC9;
+      --day-pill-bg: #367356;
+    }
+    .shift-cell-btn.day-thu {
+      --day-border: #664D87;
+      --day-shadow: #D2C3E6;
+      --day-pill-bg: #664D87;
+    }
+    .shift-cell-btn.day-fri {
+      --day-border: #B34457;
+      --day-shadow: #EABDC5;
+      --day-pill-bg: #B34457;
+    }
+    .shift-cell-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+    }
+    .shift-cell-title-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .shift-weather-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.8px solid var(--day-border, #2C4A6E);
+      box-shadow: 1.5px 1.5px 0px rgba(30, 58, 95, 0.18);
+      overflow: hidden;
+    }
+    .shift-slot-label {
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: var(--day-border, #1E3A5F);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .shift-count-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--day-pill-bg, #2C4A6E);
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 900;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .shift-preview-list {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: #3B556E;
+      line-height: 1.48;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .shift-cell-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--day-border, #4A7896);
+      opacity: 0.85;
+      border-top: 1.5px dashed rgba(44, 74, 110, 0.2);
+      padding-top: 5px;
+    }
     /* ================= 手繪風格 5 大任務性質 Hashtag 標籤系統 ================= */
     .nature-tags-grid {
       display: grid;
@@ -1274,8 +1388,6 @@
       font-weight: 700;
       opacity: 0.85;
     }
-
-    /* 5 種手繪標籤各自專屬色票 */
     .tag-theme-clean {
       background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
       color: #065F46;
@@ -1296,8 +1408,6 @@
       background: linear-gradient(135deg, #FDF2F8 0%, #FCE7F3 100%);
       color: #9D174D;
     }
-
-    /* 編輯器與卡片內的小型手繪 Hashtag 貼紙 */
     .tag-selector-wrap {
       display: flex;
       flex-wrap: wrap;
@@ -1338,106 +1448,6 @@
       border: 1.8px solid currentColor;
       border-radius: 255px 12px 225px 12px / 12px 225px 12px 255px;
     }
-
-    /* 第一層：手繪手帳時段表格 */
-    .schedule-grid-wrap {
-      overflow-x: auto;
-      padding-bottom: 6px;
-    }
-    .schedule-table {
-      width: 100%;
-      min-width: 680px;
-      border-collapse: separate;
-      border-spacing: 10px;
-    }
-    .schedule-table th {
-      background: var(--admin-light);
-      border: 2.3px solid var(--admin-ink);
-      border-radius: 14px 18px 14px 16px;
-      padding: 10px 8px;
-      font-size: 0.94rem;
-      font-weight: 900;
-      color: var(--admin-dark);
-      box-shadow: 2.5px 2.5px 0px var(--admin-shadow);
-    }
-    .schedule-table th.row-head {
-      width: 132px;
-      background: #F8FBFE;
-    }
-    .shift-cell-btn {
-      width: 100%;
-      min-height: 112px;
-      background: #FFFFFF;
-      border: 2.3px solid var(--admin-ink);
-      border-radius: 16px 20px 16px 18px;
-      padding: 11px 10px;
-      text-align: left;
-      font-family: inherit;
-      color: var(--admin-dark);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-      box-shadow: 3px 3px 0px var(--admin-shadow);
-      transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .shift-cell-btn:hover {
-      background: var(--admin-light);
-      transform: translate(-1px, -2px);
-      box-shadow: 4px 5px 0px var(--admin-ink);
-    }
-    .shift-cell-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-    }
-    .shift-count-pill {
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: var(--admin-ink);
-      color: #FFFFFF;
-      font-size: 0.74rem;
-      font-weight: 900;
-    }
-    .shift-preview-list {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--admin-mid);
-      line-height: 1.45;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    /* 第一層右下角懸浮手繪便利貼按鈕 */
-    .floating-temp-btn {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      z-index: 96;
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 12px 18px;
-      border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
-      border: 2.5px solid var(--admin-ink);
-      background: linear-gradient(135deg, #FFFFFF 0%, #E1F0F8 100%);
-      color: var(--admin-dark);
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 4px 4px 0px var(--admin-ink);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    .floating-temp-btn:hover {
-      transform: translate(-1px, -3px) rotate(-0.6deg);
-      box-shadow: 5px 6px 0px var(--admin-ink);
-    }
-
     /* 第二層：時段任務編輯器 */
     .layer-topbar {
       display: flex;
@@ -1482,7 +1492,6 @@
       background: var(--admin-light);
       transform: translateY(-1px);
     }
-
     .admin-task-item {
       position: relative;
       background: #FFFFFF;
@@ -1560,7 +1569,6 @@
       background: #F4FAFF;
       box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
     }
-
     /* 雙模式時間選擇器 */
     .wheel-time-picker {
       display: inline-flex;
@@ -1635,7 +1643,6 @@
     .time-range-warn.is-shown {
       display: inline;
     }
-
     /* SOP 步驟編輯列 */
     .sop-editor-list {
       display: flex;
@@ -1701,7 +1708,6 @@
       background: var(--admin-dark);
       transform: translateY(-1px);
     }
-
     /* ================= 通用手繪彈窗 ================= */
     .modal-backdrop {
       position: fixed;
@@ -1760,7 +1766,6 @@
       align-items: center;
       gap: 7px;
     }
-
     .temp-carousel-stage {
       position: relative;
       margin-bottom: 14px;
@@ -1822,7 +1827,6 @@
       border-radius: 16px;
       padding: 14px 16px;
     }
-
     .dist-day-row {
       display: flex;
       align-items: center;
@@ -1835,7 +1839,6 @@
       margin-bottom: 8px;
       flex-wrap: wrap;
     }
-
     @media (max-width: 640px) {
       .task-viewport {
         padding: 20px 14px 50px;
@@ -1852,14 +1855,18 @@
         left: 12px;
         bottom: 12px;
       }
-      .floating-temp-btn {
-        right: 12px;
-        bottom: 12px;
-        font-size: 0.82rem;
-        padding: 10px 14px;
-      }
       .nature-tags-grid {
         grid-template-columns: repeat(2, 1fr);
+      }
+      .hud-admin-tabs {
+        order: 3;
+        width: 100%;
+        justify-content: stretch;
+      }
+      .hud-admin-tab-btn {
+        flex: 1;
+        font-size: 0.8rem;
+        padding: 6px 10px;
       }
     }
   </style>
@@ -1904,7 +1911,6 @@
       <div class="intro-skip-hint">點擊畫面任意處直接翻開 ▸</div>
     </div>
   </div>
-
   <!-- ================= 上方固定浮動窗口（HUD） ================= -->
   <header class="sticky-hud">
     <div class="hud-inner">
@@ -1913,7 +1919,8 @@
           <span class="hud-rr-mini">RR</span>
           <span>資源教室</span>
         </div>
-        <span class="admin-mode-badge">✒️ 藍色水墨 · 排班管理後台</span>
+        <!-- 圖一修改：拿掉「藍色水墨」文字，僅保留鋼筆圖示與「排班管理後台」 -->
+        <span class="admin-mode-badge">✒️ 排班管理後台</span>
         <button class="shift-picker-btn" id="shiftPickerBtn" type="button">
           <span class="sync-dot"></span>
           <span id="currentShiftLabel">週五・下午班</span>
@@ -1941,7 +1948,29 @@
         </div>
       </div>
 
-      <!-- 中央手繪排線進度條 -->
+      <!-- 圖二＋圖三修改：將「檢視各時段任務」與「調整任務內容與流程」整合進上方浮動橫條，並直接沿用說明欄的墨水瓶鋼筆與黃色標籤牌圖示 -->
+      <nav class="hud-admin-tabs" aria-label="管理頁面主選單">
+        <button type="button" class="hud-admin-tab-btn is-active" id="mainTabScheduleBtn">
+          <svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="38" width="24" height="22" rx="5" fill="#E6F2F8" stroke="#2C4A6E" stroke-width="4.2"/>
+            <rect x="15" y="32" width="14" height="6" rx="2" fill="#BDD7E6" stroke="#2C4A6E" stroke-width="3.8"/>
+            <path d="M13 48 Q22 45 31 48 L31 57 L13 57 Z" fill="#4A7896" opacity="0.7"/>
+            <path d="M56 12 L62 18 L39 45 L30 48 L33 39 Z" fill="#FFFDF8" stroke="#2C4A6E" stroke-width="4.2" stroke-linejoin="round"/>
+            <path d="M33 39 L39 45" stroke="#2C4A6E" stroke-width="3.5"/>
+          </svg>
+          <span>檢視各時段任務</span>
+        </button>
+        <button type="button" class="hud-admin-tab-btn" id="mainTabContentBtn">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 22 L34 10 L52 24 L42 52 L14 46 Z" fill="#FEF3C7" stroke="#2C4A6E" stroke-width="4.2" stroke-linejoin="round"/>
+            <circle cx="33" cy="20" r="3.5" fill="#FFF" stroke="#2C4A6E" stroke-width="3.5"/>
+            <path d="M22 32 H38 M21 39 H34" stroke="#2C4A6E" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <span>調整任務內容與流程</span>
+        </button>
+      </nav>
+
+      <!-- 中央手繪排線進度條（前台顯示） -->
       <div class="hud-progress-wrap" aria-label="本班任務完成進度">
         <svg width="22" height="22" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
           <path d="M4.5 6.2C9.8 5.4 18.5 5.3 23.4 6.1C24.2 10.8 24.1 18.2 23.2 22.8C17.8 23.6 9.5 23.5 4.4 22.7C3.7 17.6 3.8 10.9 4.5 6.2Z" fill="#FEF3C7" stroke="#4E3629" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1971,7 +2000,6 @@
         </div>
         <span class="progress-label" id="progressLabel">0%</span>
       </div>
-
       <!-- 右側手繪 SVG 功能按鈕 -->
       <div class="hud-actions">
         <button class="btn-sketch" id="undoBtn" type="button" disabled title="回到上一步操作">
@@ -1991,7 +2019,6 @@
       </div>
     </div>
   </header>
-
   <!-- ================= 主內容區 ================= -->
   <main class="container">
     <!-- ==================== 前台視圖：常態性任務清冊 ==================== -->
@@ -2016,27 +2043,9 @@
         </div>
       </div>
     </section>
-
     <!-- ==================== 後台視圖：雙主分頁切換架構 ==================== -->
     <section class="admin-view" id="adminView">
-      <!-- 頂部雙主選項切換列 -->
-      <nav class="admin-main-tabs" aria-label="管理頁面主選單">
-        <button type="button" class="admin-main-tab-btn is-active" id="mainTabScheduleBtn">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="17" rx="3" />
-            <path d="M3 10 H21 M8 2 V6 M16 2 V6 M9 15 H15" />
-          </svg>
-          <span>1. 檢視各時段任務</span>
-        </button>
-        <button type="button" class="admin-main-tab-btn" id="mainTabContentBtn">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 9 H20 M4 15 H20 M10 3 L8 21 M16 3 L14 21" />
-          </svg>
-          <span>2. 調整任務內容與流程</span>
-        </button>
-      </nav>
-
-      <!-- 選項 1 視圖：檢視各時段任務（時段總表 + 單一時段檢視） -->
+      <!-- 選項 1 視圖：檢視各時段任務（精簡 2×5 時段總表 + 單一時段檢視） -->
       <div class="admin-layer is-active" id="adminLayer1">
         <div class="ink-card ink-hero-banner">
           <div class="ink-washi-tape"></div>
@@ -2052,38 +2061,14 @@
             </svg>
             <div>
               <h2 class="ink-prompt-title">檢視各時段任務 · 週一至週五排程總表</h2>
-              <p class="ink-prompt-sub">點擊下方手帳課表中的任一格，即可檢視該時段任務；若要依性質分類調整內容，可切換至「2. 調整任務內容與流程」</p>
+              <p class="ink-prompt-sub">點擊下方任一時段卡片即可檢視該時段任務；若要依性質分類調整內容，可切換上方「調整任務內容與流程」</p>
             </div>
           </div>
         </div>
+        <!-- 精簡版 2×5 手帳課表（無上方星期列與左側班別列，直接於卡片內整合時段、五日外框色、上下午底色與晨昏日照徽章） -->
         <div class="ink-card">
-          <div class="schedule-grid-wrap">
-            <table class="schedule-table" id="adminScheduleTable">
-              <thead>
-                <tr>
-                  <th class="row-head">班別時段</th>
-                  <th>週一</th>
-                  <th>週二</th>
-                  <th>週三</th>
-                  <th>週四</th>
-                  <th>週五</th>
-                </tr>
-              </thead>
-              <tbody id="adminScheduleBody"></tbody>
-            </table>
-          </div>
+          <div class="compact-schedule-grid" id="adminCompactGrid"></div>
         </div>
-
-        <!-- 右下角浮動手繪按鈕：前往第三層（臨時的獨立任務） -->
-        <button type="button" class="floating-temp-btn" id="goTempTasksBtn">
-          <svg width="24" height="24" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M5 4 H19 L23 8 V24 H5 Z" fill="#FFFDF8" stroke="#2C4A6E" stroke-width="2.2" stroke-linejoin="round"/>
-            <path d="M18 4 V9 H23" stroke="#2C4A6E" stroke-width="2"/>
-            <path d="M14 11 V17" stroke="#D97706" stroke-width="2.5" stroke-linecap="round"/>
-            <circle cx="14" cy="20.5" r="1.5" fill="#D97706"/>
-          </svg>
-          <span>不！我想編輯臨時的獨立任務(臨時活動)</span>
-        </button>
       </div>
 
       <!-- 第二層：指定時段「常態性任務」檢視與編輯頁面 -->
@@ -2111,36 +2096,6 @@
         <div id="l2TaskList"></div>
       </div>
 
-      <!-- 第三層：臨時的獨立任務（臨時活動）管理區 -->
-      <div class="admin-layer" id="adminLayer3">
-        <div class="layer-topbar">
-          <button type="button" class="btn-sketch" id="backToGridFromL3">← 返回時段總表</button>
-          <div class="ink-shift-stamp">
-            <svg width="24" height="24" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M6 4 H22 V24 L14 19 L6 24 Z" fill="#E6F2F8" stroke="#2C4A6E" stroke-width="2" stroke-linejoin="round"/>
-              <path d="M14 9 V13.5" stroke="#2C4A6E" stroke-width="2.2" stroke-linecap="round"/>
-              <circle cx="14" cy="16.2" r="1.3" fill="#2C4A6E"/>
-            </svg>
-            <span>臨時的獨立任務（臨時活動）</span>
-          </div>
-        </div>
-        <div class="ink-card">
-          <div class="ink-washi-tape"></div>
-          <p style="margin:0 0 12px;font-size:0.88rem;font-weight:800;color:var(--admin-mid);">
-            專供老師臨時交辦事項（如活動器材架設、佈置會議場地），不綁定固定星期與班別；建立後會即時顯示於前台左下角「臨時任務指引」供工讀生滑動選取。
-          </p>
-          <button type="button" class="add-task-sketch-btn" id="l3AddTempTaskBtn" style="margin-bottom:0;">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="12" cy="12" r="9.5" fill="#E6F2F8" stroke="#2C4A6E" stroke-width="2"/>
-              <path d="M12 7.5 V16.5 M7.5 12 H16.5" stroke="#2C4A6E" stroke-width="2.4" stroke-linecap="round"/>
-            </svg>
-            <span>新增臨時活動任務</span>
-          </button>
-        </div>
-        <div id="l3NewTempHolder"></div>
-        <div id="l3TempTaskList"></div>
-      </div>
-
       <!-- 選項 2 視圖：調整任務內容與流程（5 大手繪 Hashtag 性質標籤展開篩選） -->
       <div class="admin-layer" id="adminLayerTags">
         <div class="ink-card ink-hero-banner">
@@ -2157,10 +2112,8 @@
             </div>
           </div>
         </div>
-
         <!-- 5 個手繪風格任務性質標籤 -->
         <div class="nature-tags-grid" id="natureTagsGrid"></div>
-
         <!-- 已展開標籤的任務清冊區 -->
         <div class="ink-card" id="tagExpandedSection">
           <div class="layer-topbar" style="margin-bottom:12px;">
@@ -2173,7 +2126,6 @@
       </div>
     </section>
   </main>
-
   <!-- ================= 前台左下角浮動按鈕列：臨時任務指引 + 交班 ================= -->
   <div class="bottom-left-dock" id="bottomLeftDock">
     <button type="button" class="dock-journal-btn" id="openTempGuideBtn">
@@ -2197,7 +2149,6 @@
       <span>交班</span>
     </button>
   </div>
-
   <!-- ================= 彈窗 1：前台常態性任務 SOP 指引 ================= -->
   <div class="modal-backdrop" id="sopModal">
     <div class="journal-modal-box">
@@ -2214,7 +2165,6 @@
       </div>
     </div>
   </div>
-
   <!-- ================= 彈窗 2：前台「臨時任務指引」工讀生滑動選擇類型 ================= -->
   <div class="modal-backdrop" id="tempGuideModal">
     <div class="journal-modal-box">
@@ -2232,7 +2182,6 @@
       <div id="tempGuideContent"></div>
     </div>
   </div>
-
   <!-- ================= 彈窗 3：編輯該任務時段分布（週一至週五） ================= -->
   <div class="modal-backdrop" id="distModal">
     <div class="journal-modal-box is-ink-theme">
@@ -2248,7 +2197,6 @@
       </div>
     </div>
   </div>
-
   <!-- ================= 彈窗 4：交班確認視窗 ================= -->
   <div class="modal-backdrop" id="handoverModal">
     <div class="journal-modal-box">
@@ -2274,7 +2222,6 @@
       </div>
     </div>
   </div>
-
   <script>
     /* ============================================================
        基礎常數、班別定義與手繪 SVG 圖示系統
@@ -2288,10 +2235,31 @@
     ];
     const WEEKDAY_NAMES_FULL = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
     const SHIFTS = {
-      am: { key: 'am', label: '上午班', rangeText: '09:00-13:00', minHour: 9, maxHour: 13 },
-      pm: { key: 'pm', label: '下午班', rangeText: '13:00-17:00', minHour: 13, maxHour: 17 }
+      am: { key: 'am', label: '上午班', shortLabel: '上午', rangeText: '09:00-13:00', minHour: 9, maxHour: 13 },
+      pm: { key: 'pm', label: '下午班', shortLabel: '下午', rangeText: '13:00-17:00', minHour: 13, maxHour: 17 }
     };
-
+    /* 上午 / 下午圓形日照參考圖示（參考圖三扁平圓形插畫風格） */
+    const SHIFT_WEATHER_BADGES = {
+      am: `<span class="shift-weather-badge" title="上午班（09:00–13:00）">
+        <svg width="28" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="18" cy="18" r="18" fill="#F9EDC8"/>
+          <ellipse cx="9" cy="11" rx="5.5" ry="2.2" fill="#FFFDF7" opacity="0.9"/>
+          <circle cx="15.5" cy="17.5" r="5.2" fill="#E89332"/>
+          <path d="M15.5 8.5V10.5M9.2 11.2L10.6 12.6M6.5 17.5H8.5M21.8 11.2L20.4 12.6M9.2 23.8L10.6 22.4" stroke="#E89332" stroke-width="2" stroke-linecap="round"/>
+          <path d="M5 32 L19 18.5 Q23 14.5 27.5 18.5 L35 26 V36 H5 Z" fill="#98C493"/>
+          <path d="M14 36 L25 23 Q28.5 19.5 32 23 L36 27 V36 H14 Z" fill="#7EB37B"/>
+        </svg>
+      </span>`,
+      pm: `<span class="shift-weather-badge" title="下午班（13:00–17:00）">
+        <svg width="28" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="18" cy="18" r="18" fill="#BBE3EE"/>
+          <ellipse cx="26" cy="11.5" rx="6.5" ry="2.6" fill="#DCEFF5" opacity="0.95"/>
+          <ellipse cx="10.5" cy="26.5" rx="6" ry="2.3" fill="#DCEFF5" opacity="0.9"/>
+          <circle cx="18" cy="18" r="5.5" fill="#DF5338"/>
+          <path d="M18 8.2V10.6M18 25.4V27.8M8.2 18H10.6M25.4 18H27.8M11.1 11.1L12.8 12.8M23.2 23.2L24.9 24.9M24.9 11.1L23.2 12.8M12.8 23.2L11.1 24.9" stroke="#DF5338" stroke-width="2.1" stroke-linecap="round"/>
+        </svg>
+      </span>`
+    };
     /* 前台狀態群組（含專屬手繪風 SVG 小圖示） */
     const STATUS_GROUPS = [
       {
@@ -2322,8 +2290,7 @@
         </svg>`
       }
     ];
-
-    /* 5 大任務性質 Hashtag 標籤定義（依標籤意涵設計手繪風 SVG 圖示） */
+    /* 5 大任務性質 Hashtag 標籤定義 */
     const NATURE_TAGS = [
       {
         key: 'clean',
@@ -2387,10 +2354,7 @@
         </svg>`
       }
     ];
-
     const STORAGE_KEY = 'rr_journal_state_v6';
-
-    /* 預設課表與常態性任務資料（內建對應的性質標籤 tags） */
     function buildDefaultData() {
       const schedule = {};
       DAYS.forEach((d) => {
@@ -2464,7 +2428,6 @@
           ]
         };
       });
-
       const tempTasks = [
         {
           id: 'temp_1',
@@ -2502,10 +2465,8 @@
           ]
         }
       ];
-
       return { schedule, tempTasks };
     }
-
     let appData = loadAppData();
     function loadAppData() {
       try {
@@ -2513,7 +2474,6 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.schedule && parsed.tempTasks) {
-            // 相容舊資料補上預設 tags
             DAYS.forEach((d) => {
               Object.keys(SHIFTS).forEach((s) => {
                 (parsed.schedule[d.key][s] || []).forEach((t) => {
@@ -2535,7 +2495,6 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
       } catch (e) {}
     }
-
     function parseMinutes(timeStr) {
       const parts = String(timeStr || '').split(':');
       if (parts.length !== 2) return 9999;
@@ -2548,7 +2507,6 @@
       const list = appData.schedule[dayKey][shiftKey];
       list.sort((a, b) => parseMinutes(a.time) - parseMinutes(b.time));
     }
-
     function renderMiniTagBadges(tagKeys) {
       if (!Array.isArray(tagKeys) || tagKeys.length === 0) return '';
       return tagKeys.map((k) => {
@@ -2557,26 +2515,22 @@
         return `<span class="mini-hashtag-badge ${info.themeClass}">${info.hashtag}</span>`;
       }).join('');
     }
-
     /* 偵測預設星期與時段 */
     const now = new Date();
     const todayJsDay = now.getDay();
     const matchedDay = DAYS.find((d) => d.jsDay === todayJsDay);
     let currentDayKey = matchedDay ? matchedDay.key : 'fri';
     let currentShiftKey = now.getHours() < 13 ? 'am' : 'pm';
-
     (function renderTodayDateBadge() {
       const month = now.getMonth() + 1;
       const date = now.getDate();
       const dayStr = WEEKDAY_NAMES_FULL[now.getDay()];
       document.getElementById('todayDateBadge').textContent = `📅 ${month}月${date}日 (${dayStr})`;
     })();
-
     let completedIds = new Set();
     let skippedIds = new Set();
     let undoStack = [];
     let activeSopTaskId = null;
-
     /* ============================================================
        開頭「掀開手帳」3D 轉場動畫控制
        ============================================================ */
@@ -2605,7 +2559,6 @@
       splash.addEventListener('click', closeSplash);
       setTimeout(closeSplash, 950);
     })();
-
     /* ============================================================
        HUD 兩階段時段選擇器
        ============================================================ */
@@ -2617,7 +2570,6 @@
     const popoverPeriodList = document.getElementById('popoverPeriodList');
     const popoverSelectedDayTitle = document.getElementById('popoverSelectedDayTitle');
     const currentShiftLabel = document.getElementById('currentShiftLabel');
-
     function updateShiftLabel() {
       const dayObj = DAYS.find((d) => d.key === currentDayKey);
       const shiftObj = SHIFTS[currentShiftKey];
@@ -2703,7 +2655,6 @@
         closeShiftPopover();
       }
     });
-
     /* ============================================================
        前台：常態性任務清冊渲染與互動
        ============================================================ */
@@ -2716,7 +2667,6 @@
     const progressFillEdge = document.getElementById('progressFillEdge');
     const progressLabel = document.getElementById('progressLabel');
     const undoBtn = document.getElementById('undoBtn');
-
     function getActiveFrontendTasks() {
       sortShiftTasks(currentDayKey, currentShiftKey);
       const all = appData.schedule[currentDayKey][currentShiftKey];
@@ -2735,12 +2685,10 @@
       }
       progressLabel.textContent = `${pct}%`;
     }
-
     function renderFrontendTasks(scrollToCurrent = false) {
       const allShiftTasks = appData.schedule[currentDayKey][currentShiftKey];
       const activeTasks = getActiveFrontendTasks();
       listInner.innerHTML = '';
-
       if (activeTasks.length === 0) {
         listInner.innerHTML = `
           <div class="all-done-celebration">
@@ -2754,8 +2702,6 @@
         STATUS_GROUPS.forEach((group) => {
           const groupTasks = activeTasks.filter((t) => t.status === group.key);
           if (groupTasks.length === 0) return;
-
-          /* 正中間對齊 + 左右虛線 + 手繪圖示的狀態分類標籤 */
           const headerEl = document.createElement('div');
           headerEl.className = `status-group-header ${group.className} wave-item`;
           headerEl.innerHTML = `
@@ -2767,7 +2713,6 @@
             <span class="status-line"></span>
           `;
           listInner.appendChild(headerEl);
-
           groupTasks.forEach((task) => {
             const card = document.createElement('div');
             card.className = 'task-card wave-item';
@@ -2808,14 +2753,12 @@
           });
         });
       }
-
       routineSectionTitle.textContent = `常態性任務 (${activeTasks.length})`;
       const total = allShiftTasks.length;
       const doneCount = allShiftTasks.filter((t) => completedIds.has(t.id)).length;
       const pct = total === 0 ? 100 : Math.round((doneCount / total) * 100);
       updateHandDrawnProgressBar(pct);
       undoBtn.disabled = undoStack.length === 0;
-
       if (window.fisheyeWave) {
         window.fisheyeWave.refreshItems();
       }
@@ -2830,7 +2773,6 @@
         });
       }
     }
-
     function markFrontendTask(taskId, actionType) {
       if (actionType === 'done') completedIds.add(taskId);
       else skippedIds.add(taskId);
@@ -2838,7 +2780,6 @@
       resetSwipeGuideState();
       renderFrontendTasks(false);
     }
-
     undoBtn.addEventListener('click', () => {
       if (undoStack.length === 0) return;
       const last = undoStack.pop();
@@ -2846,11 +2787,9 @@
       skippedIds.delete(last.taskId);
       renderFrontendTasks(false);
     });
-
     function resetSwipeGuideState() {
       swipeGuide.classList.remove('swiping-left', 'swiping-right', 'is-ready');
     }
-
     function attachCardSwipe(card, taskId) {
       let startX = 0;
       let startY = 0;
@@ -2858,7 +2797,6 @@
       let isPointerDown = false;
       let swipeAxis = null;
       const TRIGGER_THRESHOLD = 105;
-
       const handleStart = (x, y) => {
         startX = x;
         startY = y;
@@ -2914,7 +2852,6 @@
         resetSwipeGuideState();
         swipeAxis = null;
       };
-
       card.addEventListener('touchstart', (e) => {
         const t = e.touches[0];
         handleStart(t.clientX, t.clientY);
@@ -2925,7 +2862,6 @@
       }, { passive: true });
       card.addEventListener('touchend', handleEnd);
       card.addEventListener('touchcancel', handleEnd);
-
       card.addEventListener('mousedown', (e) => {
         if (e.button !== 0 || e.target.closest('button')) return;
         handleStart(e.clientX, e.clientY);
@@ -2939,7 +2875,6 @@
         handleEnd();
       });
     }
-
     /* Dock 放大鏡式觸控／游標魚眼波浪 */
     class DockFisheyeWave {
       constructor(viewportEl, wrapperEl, guideEl) {
@@ -3061,7 +2996,6 @@
         requestAnimationFrame(this.animate);
       }
     }
-
     /* ============================================================
        前台彈窗：SOP 指引 / 臨時任務指引滑動選擇器 / 交班
        ============================================================ */
@@ -3085,7 +3019,6 @@
       if (activeSopTaskId) markFrontendTask(activeSopTaskId, 'skip');
       sopModal.classList.remove('is-open');
     });
-
     /* 左下角「臨時任務指引」 */
     const tempGuideModal = document.getElementById('tempGuideModal');
     const tempGuideContent = document.getElementById('tempGuideContent');
@@ -3098,7 +3031,7 @@
     function renderTempGuideCarousel() {
       const list = appData.tempTasks;
       if (!list || list.length === 0) {
-        tempGuideContent.innerHTML = `<div style="text-align:center;padding:30px 12px;color:#8C7362;font-weight:800;">目前後台尚未建立臨時活動任務。</div>`;
+        tempGuideContent.innerHTML = `<div style="text-align:center;padding:30px 12px;color:#8C7362;font-weight:800;">目前尚未建立臨時活動任務。</div>`;
         return;
       }
       if (selectedTempIndex >= list.length) selectedTempIndex = 0;
@@ -3170,7 +3103,6 @@
     document.getElementById('openTempGuideBtn').addEventListener('click', openTempGuideModal);
     document.getElementById('closeTempGuideBtn').addEventListener('click', () => tempGuideModal.classList.remove('is-open'));
     tempGuideModal.addEventListener('click', (e) => { if (e.target === tempGuideModal) tempGuideModal.classList.remove('is-open'); });
-
     /* 交班按鈕與視窗 */
     const handoverModal = document.getElementById('handoverModal');
     document.getElementById('openHandoverBtn').addEventListener('click', () => {
@@ -3189,14 +3121,12 @@
       handoverModal.classList.remove('is-open');
       alert('已記錄本時段交班資訊！');
     });
-
     /* ============================================================
        前後台模式切換（右上按鈕 或 連點 3 下左上徽章）
        ============================================================ */
     const toggleAdminBtn = document.getElementById('toggleAdminBtn');
     const toggleAdminLabel = document.getElementById('toggleAdminLabel');
     const brandPill = document.getElementById('brandPill');
-
     function enterAdminMode() {
       document.body.classList.add('admin-mode');
       toggleAdminLabel.textContent = '返回前台值班';
@@ -3223,27 +3153,23 @@
         else enterAdminMode();
       }
     });
-
     /* ============================================================
        後台雙主分頁切換控制：
-       1. 檢視各時段任務（schedule / layer2 / layer3）
+       1. 檢視各時段任務（schedule / layer2）
        2. 調整任務內容與流程（tags）
        ============================================================ */
     const mainTabScheduleBtn = document.getElementById('mainTabScheduleBtn');
     const mainTabContentBtn = document.getElementById('mainTabContentBtn');
     const layer1El = document.getElementById('adminLayer1');
     const layer2El = document.getElementById('adminLayer2');
-    const layer3El = document.getElementById('adminLayer3');
     const layerTagsEl = document.getElementById('adminLayerTags');
-
     let editingDayKey = currentDayKey;
     let editingShiftKey = currentShiftKey;
     let expandedTaskId = null;
     let activeNatureTagKey = 'clean';
     let expandedTagGroupKey = null;
-
     function switchAdminLayer(target) {
-      [layer1El, layer2El, layer3El, layerTagsEl].forEach((el) => el.classList.remove('is-active'));
+      [layer1El, layer2El, layerTagsEl].forEach((el) => el.classList.remove('is-active'));
       if (target === 'tags') {
         mainTabScheduleBtn.classList.remove('is-active');
         mainTabContentBtn.classList.add('is-active');
@@ -3255,20 +3181,15 @@
         if (target === 2) {
           renderAdminLayer2();
           layer2El.classList.add('is-active');
-        } else if (target === 3) {
-          renderAdminLayer3();
-          layer3El.classList.add('is-active');
         } else {
-          renderAdminScheduleTable();
+          renderAdminScheduleGrid();
           layer1El.classList.add('is-active');
         }
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-
     mainTabScheduleBtn.addEventListener('click', () => switchAdminLayer('schedule'));
     mainTabContentBtn.addEventListener('click', () => switchAdminLayer('tags'));
-
     /* ============================================================
        手繪 Hashtag 選擇器工廠（供編輯器與新增任務使用）
        ============================================================ */
@@ -3276,7 +3197,6 @@
       const stateSet = new Set(Array.isArray(selectedKeys) ? selectedKeys : []);
       const wrap = document.createElement('div');
       wrap.className = 'tag-selector-wrap';
-
       function renderChips() {
         wrap.innerHTML = '';
         NATURE_TAGS.forEach((tag) => {
@@ -3302,13 +3222,11 @@
       wrap.getTags = () => Array.from(stateSet);
       return wrap;
     }
-
     /* ============================================================
        選項 2：調整任務內容與流程（5 大性質標籤展開篩選與編輯）
        ============================================================ */
     function collectTasksByNatureTag(tagKey) {
       const groupedMap = new Map();
-
       DAYS.forEach((d) => {
         Object.values(SHIFTS).forEach((s) => {
           appData.schedule[d.key][s.key].forEach((task) => {
@@ -3327,7 +3245,6 @@
           });
         });
       });
-
       appData.tempTasks.forEach((tempTask) => {
         const tags = Array.isArray(tempTask.tags) ? tempTask.tags : [];
         if (!tags.includes(tagKey)) return;
@@ -3339,14 +3256,11 @@
           slots: ['不限時段 · 臨時任務指引']
         });
       });
-
       return Array.from(groupedMap.values());
     }
-
     function renderAdminTagsView() {
       const grid = document.getElementById('natureTagsGrid');
       grid.innerHTML = '';
-
       NATURE_TAGS.forEach((tag) => {
         const matched = collectTasksByNatureTag(tag.key);
         const isSelected = activeNatureTagKey === tag.key;
@@ -3369,17 +3283,14 @@
         });
         grid.appendChild(card);
       });
-
       const currentTag = NATURE_TAGS.find((t) => t.key === activeNatureTagKey) || NATURE_TAGS[0];
       document.getElementById('selectedTagHeaderStamp').innerHTML = `
         <span style="display:inline-flex;align-items:center;">${currentTag.svgIcon}</span>
         <span>${currentTag.hashtag}（已展開附有此標籤的任務）</span>
       `;
-
       const listContainer = document.getElementById('tagMatchedTasksList');
       listContainer.innerHTML = '';
       const matchedItems = collectTasksByNatureTag(currentTag.key);
-
       if (matchedItems.length === 0) {
         listContainer.innerHTML = `
           <div style="text-align:center;padding:28px 16px;color:#4A7896;font-weight:800;border:2px dashed #BDD7E6;border-radius:16px;background:#F8FBFE;">
@@ -3388,7 +3299,6 @@
         `;
         return;
       }
-
       matchedItems.forEach((entry) => {
         const task = entry.sampleTask;
         const isEditing = expandedTagGroupKey === entry.groupKey;
@@ -3397,7 +3307,6 @@
         const slotSummary = entry.slots.length > 3
           ? `${entry.slots.slice(0, 3).join('、')} 等 ${entry.slots.length} 個時段`
           : entry.slots.join('、');
-
         item.innerHTML = `
           <div class="admin-task-summary">
             <div style="display:flex;flex-direction:column;gap:6px;min-width:0;flex:1;">
@@ -3414,28 +3323,23 @@
           </div>
           <div class="admin-task-editor" id="tag_editor_${entry.groupKey.replace(/[^a-zA-Z0-9_]/g, '_')}"></div>
         `;
-
         item.querySelector('.admin-task-summary').addEventListener('click', () => {
           expandedTagGroupKey = isEditing ? null : entry.groupKey;
           renderAdminTagsView();
         });
-
         if (isEditing) {
           const host = item.querySelector('.admin-task-editor');
           buildTagContentEditorUI(host, entry);
         }
-
         listContainer.appendChild(item);
       });
     }
-
     function buildTagContentEditorUI(hostEl, entry) {
       const taskData = entry.sampleTask;
       let draftTitle = taskData.title || '';
       let draftStatus = taskData.status || 'current';
       let draftCloud = Boolean(taskData.hasCloud);
       let draftSteps = Array.isArray(taskData.steps) && taskData.steps.length ? [...taskData.steps] : [''];
-
       hostEl.innerHTML = `
         <div class="ink-field-group">
           <label class="ink-label">📌 任務名稱</label>
@@ -3474,10 +3378,8 @@
           </div>
         </div>
       `;
-
       const tagSelector = buildNatureTagSelector(taskData.tags, null);
       hostEl.querySelector('[data-tag-selector-slot]').appendChild(tagSelector);
-
       const stepsContainer = hostEl.querySelector('[data-steps-list]');
       function renderSteps() {
         stepsContainer.innerHTML = '';
@@ -3519,19 +3421,16 @@
         draftSteps.push('');
         renderSteps();
       });
-
       if (entry.kind === 'routine') {
         hostEl.querySelector('[data-dist-btn]').addEventListener('click', () => {
           openTaskDistributionModal(taskData, 'pm');
         });
       }
-
       hostEl.querySelector('[data-save-tag-task]').addEventListener('click', () => {
         const cleanTitle = hostEl.querySelector('[data-field="title"]').value.trim() || taskData.title;
         const cleanSteps = draftSteps.map((s) => s.trim()).filter(Boolean);
         const finalSteps = cleanSteps.length ? cleanSteps : ['確認任務執行項目'];
         const updatedTags = tagSelector.getTags();
-
         if (entry.kind === 'routine') {
           const originalTitle = taskData.title;
           const newStatus = hostEl.querySelector('[data-field="status"]').value;
@@ -3554,13 +3453,11 @@
           taskData.tags = [...updatedTags];
           taskData.steps = [...finalSteps];
         }
-
         saveAppData();
         expandedTagGroupKey = null;
         renderAdminTagsView();
       });
     }
-
     /* 在「調整任務內容與流程」分頁直接新增附帶該標籤的任務 */
     document.getElementById('addTaskUnderTagBtn').addEventListener('click', () => {
       const holder = document.getElementById('tagNewTaskHolder');
@@ -3602,14 +3499,11 @@
           </div>
         </div>
       `;
-
       const selector = buildNatureTagSelector([activeNatureTagKey], null);
       document.getElementById('newTagTaskSelectorSlot').appendChild(selector);
-
       document.getElementById('cancelNewTagTaskBtn').addEventListener('click', () => {
         holder.innerHTML = '';
       });
-
       document.getElementById('saveNewTagTaskBtn').addEventListener('click', () => {
         const titleVal = document.getElementById('newTagTaskTitle').value.trim();
         if (!titleVal) {
@@ -3628,7 +3522,6 @@
           .filter(Boolean);
         const finalSteps = rawSteps.length ? rawSteps : ['依照 SOP 流程確認完成'];
         const chosenTags = selector.getTags();
-
         DAYS.forEach((d) => {
           appData.schedule[d.key][shiftKey].push({
             id: `${d.key}_${shiftKey}_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
@@ -3641,56 +3534,56 @@
           });
           sortShiftTasks(d.key, shiftKey);
         });
-
         saveAppData();
         holder.innerHTML = '';
         renderAdminTagsView();
       });
     });
-
     /* ============================================================
-       選項 1：檢視各時段任務（手繪手帳時段總表）
+       選項 1：檢視各時段任務（精簡版 2×5 手帳課表）
+       - 拿掉上方與左側表頭，直接將「週一上午／週一下午…」整合進卡片內
+       - 週一～週五套用五種專屬外框色（day-mon ~ day-fri）
+       - 上午／下午套用雙色底色（is-am / is-pm）與左上角晨昏日照圓形徽章
        ============================================================ */
-    function renderAdminScheduleTable() {
-      const tbody = document.getElementById('adminScheduleBody');
-      tbody.innerHTML = '';
+    function renderAdminScheduleGrid() {
+      const grid = document.getElementById('adminCompactGrid');
+      grid.innerHTML = '';
       Object.values(SHIFTS).forEach((shift) => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `<th class="row-head">${shift.label}<br><span style="font-size:0.75rem;color:#4A7896;">${shift.rangeText}</span></th>`;
         DAYS.forEach((day) => {
-          const td = document.createElement('td');
           sortShiftTasks(day.key, shift.key);
           const list = appData.schedule[day.key][shift.key];
           const preview = list.map((t) => `${t.time} ${t.title}`).join('、') || '尚無任務（點擊新增）';
-          td.innerHTML = `
-            <button type="button" class="shift-cell-btn" data-day="${day.key}" data-shift="${shift.key}">
-              <div class="shift-cell-top">
-                <span style="font-size:0.8rem;font-weight:900;color:#4A7896;">檢視時段 ✎</span>
-                <span class="shift-count-pill">${list.length} 項</span>
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `shift-cell-btn day-${day.key} is-${shift.key}`;
+          btn.dataset.day = day.key;
+          btn.dataset.shift = shift.key;
+          btn.innerHTML = `
+            <div class="shift-cell-top">
+              <div class="shift-cell-title-group">
+                ${SHIFT_WEATHER_BADGES[shift.key]}
+                <span class="shift-slot-label">${day.label}${shift.shortLabel} ✎</span>
               </div>
-              <div class="shift-preview-list">${preview}</div>
-            </button>
+              <span class="shift-count-pill">${list.length} 項</span>
+            </div>
+            <div class="shift-preview-list">${preview}</div>
+            <div class="shift-cell-footer">
+              <span>⏰ ${shift.rangeText}</span>
+              <span>檢視 ▸</span>
+            </div>
           `;
-          td.querySelector('.shift-cell-btn').addEventListener('click', () => {
+          btn.addEventListener('click', () => {
             editingDayKey = day.key;
             editingShiftKey = shift.key;
             expandedTaskId = null;
             document.getElementById('l2NewTaskHolder').innerHTML = '';
             switchAdminLayer(2);
           });
-          tr.appendChild(td);
+          grid.appendChild(btn);
         });
-        tbody.appendChild(tr);
       });
     }
-
-    document.getElementById('goTempTasksBtn').addEventListener('click', () => {
-      document.getElementById('l3NewTempHolder').innerHTML = '';
-      switchAdminLayer(3);
-    });
     document.getElementById('backToGridFromL2').addEventListener('click', () => switchAdminLayer(1));
-    document.getElementById('backToGridFromL3').addEventListener('click', () => switchAdminLayer(1));
-
     /* ============================================================
        雙模式時間選擇器工廠
        ============================================================ */
@@ -3711,12 +3604,10 @@
     function formatTwo(n) {
       return String(n).padStart(2, '0');
     }
-
     function createWheelTimePicker(initialTimeStr, shiftObj, onChangeCallback) {
       const parts = String(initialTimeStr || '').split(':');
       const init = clampShiftTime(parseInt(parts[0], 10), parseInt(parts[1], 10), shiftObj);
       let state = { h: init.h, m: init.m };
-
       const wrap = document.createElement('div');
       wrap.className = 'wheel-time-picker';
       wrap.innerHTML = `
@@ -3740,13 +3631,11 @@
           <span class="time-range-warn" data-warn>已自動調整至 ${shiftObj.label} 範圍內</span>
         </div>
       `;
-
       const hCol = wrap.querySelector('[data-unit="hour"]');
       const mCol = wrap.querySelector('[data-unit="minute"]');
       const hInput = wrap.querySelector('[data-input="h"]');
       const mInput = wrap.querySelector('[data-input="m"]');
       const warnEl = wrap.querySelector('[data-warn]');
-
       function syncDisplay(showWarn = false) {
         hInput.value = formatTwo(state.h);
         mInput.value = formatTwo(state.m);
@@ -3764,7 +3653,6 @@
           onChangeCallback(`${formatTwo(state.h)}:${formatTwo(state.m)}`);
         }
       }
-
       function stepHour(delta) {
         const res = clampShiftTime(state.h + delta, state.m, shiftObj);
         state.h = res.h;
@@ -3781,14 +3669,12 @@
         state.m = res.m;
         syncDisplay(false);
       }
-
       hCol.querySelectorAll('.wheel-adj-btn').forEach((btn) => {
         btn.addEventListener('click', () => stepHour(Number(btn.dataset.dir)));
       });
       mCol.querySelectorAll('.wheel-adj-btn').forEach((btn) => {
         btn.addEventListener('click', () => stepMinute(Number(btn.dataset.dir)));
       });
-
       function attachColumnScroll(colEl, stepFn, stepSize) {
         let startY = null;
         colEl.addEventListener('wheel', (e) => {
@@ -3810,7 +3696,6 @@
       }
       attachColumnScroll(hCol, stepHour, 1);
       attachColumnScroll(mCol, stepMinute, 5);
-
       hInput.addEventListener('change', () => {
         const res = clampShiftTime(parseInt(hInput.value, 10), state.m, shiftObj);
         state.h = res.h;
@@ -3825,12 +3710,10 @@
       });
       hInput.addEventListener('focus', () => hInput.select());
       mInput.addEventListener('focus', () => mInput.select());
-
       syncDisplay(false);
       wrap.getValue = () => `${formatTwo(state.h)}:${formatTwo(state.m)}`;
       return wrap;
     }
-
     /* ============================================================
        第二層：指定時段任務檢視與編輯頁面（含手繪 Hashtag 標籤選擇）
        ============================================================ */
@@ -3843,12 +3726,10 @@
       const list = appData.schedule[editingDayKey][editingShiftKey];
       const container = document.getElementById('l2TaskList');
       container.innerHTML = '';
-
       if (list.length === 0) {
         container.innerHTML = `<div class="ink-card" style="text-align:center;color:#4A7896;font-weight:800;">此時段目前沒有常態性任務，請點擊上方「新增此時段任務」建立。</div>`;
         return;
       }
-
       list.forEach((task) => {
         const isEditing = expandedTaskId === task.id;
         const item = document.createElement('div');
@@ -3876,14 +3757,12 @@
         container.appendChild(item);
       });
     }
-
     function buildRoutineEditorUI(hostEl, taskData, shiftObj, isNew) {
       let draftTitle = taskData.title || '';
       let draftStatus = taskData.status || 'current';
       let draftTime = taskData.time || `${formatTwo(shiftObj.minHour)}:30`;
       let draftCloud = Boolean(taskData.hasCloud);
       let draftSteps = Array.isArray(taskData.steps) && taskData.steps.length ? [...taskData.steps] : [''];
-
       hostEl.innerHTML = `
         <svg class="editor-corner-deco" width="46" height="46" viewBox="0 0 48 48" fill="none">
           <path d="M18 14 V31 C18 35.5 21.5 39 26 39 C30.5 39 34 35.5 34 31 V12 C34 9 31.5 6.5 28.5 6.5 C25.5 6.5 23 9 23 12 V29 C23 30.8 24.4 32 26 32 C27.6 32 29 30.8 29 29 V15" stroke="#4A7896" stroke-width="2.2" stroke-linecap="round"/>
@@ -3929,15 +3808,12 @@
           </div>
         </div>
       `;
-
       const tagSelector = buildNatureTagSelector(taskData.tags, null);
       hostEl.querySelector('[data-tag-slot]').appendChild(tagSelector);
-
       const timePicker = createWheelTimePicker(draftTime, shiftObj, (val) => {
         draftTime = val;
       });
       hostEl.querySelector('[data-time-slot]').appendChild(timePicker);
-
       const stepsContainer = hostEl.querySelector('[data-steps-list]');
       function renderStepsInputs() {
         stepsContainer.innerHTML = '';
@@ -3975,16 +3851,13 @@
         });
       }
       renderStepsInputs();
-
       hostEl.querySelector('[data-add-step]').addEventListener('click', () => {
         draftSteps.push('');
         renderStepsInputs();
       });
-
       const titleInp = hostEl.querySelector('[data-field="title"]');
       const statusSel = hostEl.querySelector('[data-field="status"]');
       const cloudChk = hostEl.querySelector('[data-field="cloud"]');
-
       if (isNew) {
         hostEl.querySelector('[data-cancel-new]').addEventListener('click', () => {
           document.getElementById('l2NewTaskHolder').innerHTML = '';
@@ -4017,7 +3890,6 @@
           const newTags = tagSelector.getTags();
           const cleanSteps = draftSteps.map((s) => s.trim()).filter(Boolean);
           const finalSteps = cleanSteps.length ? cleanSteps : ['確認任務執行項目'];
-
           DAYS.forEach((d) => {
             Object.keys(SHIFTS).forEach((sKey) => {
               appData.schedule[d.key][sKey].forEach((t) => {
@@ -4052,7 +3924,6 @@
         });
       }
     }
-
     document.getElementById('l2AddTaskBtn').addEventListener('click', () => {
       const holder = document.getElementById('l2NewTaskHolder');
       const shiftObj = SHIFTS[editingShiftKey];
@@ -4064,7 +3935,6 @@
         true
       );
     });
-
     /* ============================================================
        「編輯該任務時段分布」彈窗
        ============================================================ */
@@ -4073,7 +3943,6 @@
     let distTargetTask = null;
     let distShiftKey = 'pm';
     let distControls = [];
-
     function openTaskDistributionModal(task, shiftKey) {
       distTargetTask = task;
       distShiftKey = shiftKey;
@@ -4107,7 +3976,6 @@
       });
       distModal.classList.add('is-open');
     }
-
     document.getElementById('saveDistBtn').addEventListener('click', () => {
       if (!distTargetTask) return;
       distControls.forEach(({ dayKey, chk, picker }) => {
@@ -4140,178 +4008,6 @@
     document.getElementById('closeDistModalBtn').addEventListener('click', () => distModal.classList.remove('is-open'));
     document.getElementById('cancelDistBtn').addEventListener('click', () => distModal.classList.remove('is-open'));
     distModal.addEventListener('click', (e) => { if (e.target === distModal) distModal.classList.remove('is-open'); });
-
-    /* ============================================================
-       第三層：臨時的獨立任務（支援選擇 5 大手繪 Hashtag 標籤）
-       ============================================================ */
-    let expandedTempId = null;
-    function renderAdminLayer3() {
-      const container = document.getElementById('l3TempTaskList');
-      container.innerHTML = '';
-      if (appData.tempTasks.length === 0) {
-        container.innerHTML = `<div class="ink-card" style="text-align:center;color:#4A7896;font-weight:800;">尚無臨時活動任務，請點擊上方「新增臨時活動任務」。</div>`;
-        return;
-      }
-      appData.tempTasks.forEach((task) => {
-        const isEditing = expandedTempId === task.id;
-        const item = document.createElement('div');
-        item.className = `admin-task-item ${isEditing ? 'is-editing' : ''}`;
-        item.innerHTML = `
-          <div class="admin-task-summary">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span class="admin-time-badge">🏷️ ${task.category || '臨時活動'}</span>
-              <span style="font-size:0.98rem;font-weight:900;color:#1E3A5F;">${task.title}</span>
-              ${renderMiniTagBadges(task.tags)}
-              <span style="font-size:0.78rem;font-weight:700;color:#4A7896;">（${task.steps.length} 步驟 SOP）</span>
-            </div>
-            <span style="font-size:0.82rem;font-weight:900;color:#4A7896;">${isEditing ? '▲ 收合' : '✎ 編輯 SOP'}</span>
-          </div>
-          <div class="admin-task-editor" id="temp_editor_${task.id}"></div>
-        `;
-        item.querySelector('.admin-task-summary').addEventListener('click', () => {
-          expandedTempId = isEditing ? null : task.id;
-          renderAdminLayer3();
-        });
-        if (isEditing) {
-          buildTempEditorUI(item.querySelector(`#temp_editor_${task.id}`), task, false);
-        }
-        container.appendChild(item);
-      });
-    }
-
-    function buildTempEditorUI(hostEl, taskData, isNew) {
-      let draftCategory = taskData.category || '器材架設';
-      let draftTitle = taskData.title || '';
-      let draftSteps = Array.isArray(taskData.steps) && taskData.steps.length ? [...taskData.steps] : [''];
-
-      hostEl.innerHTML = `
-        <div style="display:grid;grid-template-columns:160px 1fr;gap:10px;margin-bottom:13px;">
-          <div>
-            <label class="ink-label">🏷️ 活動類型標籤</label>
-            <input type="text" class="ink-input" data-field="cat" value="${draftCategory.replace(/"/g, '&quot;')}" placeholder="例如：器材架設" />
-          </div>
-          <div>
-            <label class="ink-label">📌 臨時活動任務名稱（無固定時段限制）</label>
-            <input type="text" class="ink-input" data-field="title" value="${draftTitle.replace(/"/g, '&quot;')}" placeholder="例如：活動器材架設、佈置會議場地" />
-          </div>
-        </div>
-        <div class="ink-field-group">
-          <label class="ink-label">#️⃣ 選擇任務方向與性質標籤（Hashtag）</label>
-          <div data-temp-tag-slot></div>
-        </div>
-        <div class="ink-field-group">
-          <label class="ink-label">📋 依序輸入執行 SOP 步驟</label>
-          <div class="sop-editor-list" data-steps-list></div>
-          <button type="button" class="mini-icon-btn" data-add-step>＋ 新增下一步驟</button>
-        </div>
-        <div class="editor-action-bar">
-          <div>
-            ${!isNew ? `<button type="button" class="btn-sketch" style="color:#B91C1C;border-color:#B91C1C;" data-del-btn>🗑 刪除</button>` : ''}
-          </div>
-          <div style="display:flex;gap:8px;">
-            ${isNew ? `<button type="button" class="btn-sketch" data-cancel-new>取消</button>` : ''}
-            <button type="button" class="btn-ink-primary" data-save-temp>✓ 儲存臨時任務</button>
-          </div>
-        </div>
-      `;
-
-      const tempTagSelector = buildNatureTagSelector(taskData.tags, null);
-      hostEl.querySelector('[data-temp-tag-slot]').appendChild(tempTagSelector);
-
-      const stepsBox = hostEl.querySelector('[data-steps-list]');
-      function renderSteps() {
-        stepsBox.innerHTML = '';
-        draftSteps.forEach((st, idx) => {
-          const row = document.createElement('div');
-          row.className = 'sop-step-row';
-          row.innerHTML = `
-            <span class="sop-step-num">${idx + 1}</span>
-            <input type="text" class="ink-input" value="${st.replace(/"/g, '&quot;')}" placeholder="輸入第 ${idx + 1} 步驟 SOP" />
-            <button type="button" class="mini-icon-btn" data-move="-1">↑</button>
-            <button type="button" class="mini-icon-btn" data-move="1">↓</button>
-            <button type="button" class="mini-icon-btn" data-remove>✕</button>
-          `;
-          const inp = row.querySelector('input');
-          inp.addEventListener('input', () => { draftSteps[idx] = inp.value; });
-          row.querySelector('[data-move="-1"]').addEventListener('click', () => {
-            if (idx > 0) {
-              [draftSteps[idx - 1], draftSteps[idx]] = [draftSteps[idx], draftSteps[idx - 1]];
-              renderSteps();
-            }
-          });
-          row.querySelector('[data-move="1"]').addEventListener('click', () => {
-            if (idx < draftSteps.length - 1) {
-              [draftSteps[idx + 1], draftSteps[idx]] = [draftSteps[idx], draftSteps[idx + 1]];
-              renderSteps();
-            }
-          });
-          row.querySelector('[data-remove]').addEventListener('click', () => {
-            if (draftSteps.length > 1) {
-              draftSteps.splice(idx, 1);
-              renderSteps();
-            }
-          });
-          stepsBox.appendChild(row);
-        });
-      }
-      renderSteps();
-      hostEl.querySelector('[data-add-step]').addEventListener('click', () => {
-        draftSteps.push('');
-        renderSteps();
-      });
-
-      const catInp = hostEl.querySelector('[data-field="cat"]');
-      const titleInp = hostEl.querySelector('[data-field="title"]');
-
-      if (isNew) {
-        hostEl.querySelector('[data-cancel-new]').addEventListener('click', () => {
-          document.getElementById('l3NewTempHolder').innerHTML = '';
-        });
-        hostEl.querySelector('[data-save-temp]').addEventListener('click', () => {
-          const cleanTitle = titleInp.value.trim();
-          if (!cleanTitle) { titleInp.focus(); return; }
-          const cleanSteps = draftSteps.map((s) => s.trim()).filter(Boolean);
-          appData.tempTasks.push({
-            id: `temp_${Date.now()}`,
-            category: catInp.value.trim() || '臨時活動',
-            title: cleanTitle,
-            tags: tempTagSelector.getTags(),
-            steps: cleanSteps.length ? cleanSteps : ['依照老師指示完成場地與器材確認']
-          });
-          saveAppData();
-          document.getElementById('l3NewTempHolder').innerHTML = '';
-          renderAdminLayer3();
-        });
-      } else {
-        hostEl.querySelector('[data-save-temp]').addEventListener('click', () => {
-          taskData.category = catInp.value.trim() || '臨時活動';
-          taskData.title = titleInp.value.trim() || taskData.title;
-          taskData.tags = tempTagSelector.getTags();
-          const cleanSteps = draftSteps.map((s) => s.trim()).filter(Boolean);
-          taskData.steps = cleanSteps.length ? cleanSteps : ['依照老師指示完成場地與器材確認'];
-          saveAppData();
-          expandedTempId = null;
-          renderAdminLayer3();
-        });
-        hostEl.querySelector('[data-del-btn]').addEventListener('click', () => {
-          appData.tempTasks = appData.tempTasks.filter((t) => t.id !== taskData.id);
-          saveAppData();
-          expandedTempId = null;
-          renderAdminLayer3();
-        });
-      }
-    }
-
-    document.getElementById('l3AddTempTaskBtn').addEventListener('click', () => {
-      const holder = document.getElementById('l3NewTempHolder');
-      holder.innerHTML = `<div class="ink-card" style="background:#F8FBFE;"><div class="ink-washi-tape"></div><div id="newTempEditorInner"></div></div>`;
-      buildTempEditorUI(
-        document.getElementById('newTempEditorInner'),
-        { category: '器材架設', title: '', tags: ['equip'], steps: [''] },
-        true
-      );
-    });
-
     /* ============================================================
        啟動初始化
        ============================================================ */
