@@ -422,6 +422,15 @@
       box-shadow: 0 0 8px rgba(16, 185, 129, 0.75);
       display: inline-block;
       flex-shrink: 0;
+      transition: background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .sync-dot.is-offline {
+      background-color: #F59E0B;
+      box-shadow: 0 0 6px rgba(245, 158, 11, 0.65);
+    }
+    .sync-dot.is-error {
+      background-color: #EF4444;
+      box-shadow: 0 0 6px rgba(239, 68, 68, 0.65);
     }
     .shift-popover {
       position: absolute;
@@ -2745,10 +2754,31 @@
       } catch (e) {}
       return buildDefaultData();
     }
-    function saveAppData() {
+    function normalizeAppData(data) {
+      if (!data || !data.schedule || !Array.isArray(data.tempTasks)) return null;
+      const validDays = DAYS.every((d) => data.schedule[d.key] && Array.isArray(data.schedule[d.key].am) && Array.isArray(data.schedule[d.key].pm));
+      if (!validDays) return null;
+      DAYS.forEach((d) => {
+        Object.keys(SHIFTS).forEach((s) => {
+          (data.schedule[d.key][s] || []).forEach((t) => {
+            if (!Array.isArray(t.tags)) t.tags = ['notice'];
+            if (!Array.isArray(t.steps)) t.steps = ['確認任務執行項目'];
+          });
+        });
+      });
+      data.tempTasks.forEach((t) => {
+        if (!Array.isArray(t.tags)) t.tags = ['event'];
+        if (!Array.isArray(t.steps)) t.steps = ['依照 SOP 流程確認完成'];
+      });
+      return data;
+    }
+    function saveAppData(skipCloud = false) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
       } catch (e) {}
+      if (!skipCloud && window.rrCloud) {
+        window.rrCloud.pushState(appData);
+      }
     }
     function parseMinutes(timeStr) {
       const parts = String(timeStr || '').split(':');
@@ -2824,10 +2854,13 @@
       } catch (e) {}
       return null;
     }
-    function saveHandoverRecord(record) {
+    function saveHandoverRecord(record, skipCloud = false) {
       try {
         localStorage.setItem(HANDOVER_STORAGE_KEY, JSON.stringify(record));
       } catch (e) {}
+      if (!skipCloud && window.rrCloud) {
+        window.rrCloud.pushHandover(record);
+      }
     }
     let dismissedHandoverTimestamp = null;
     function renderPrevHandoverBanner() {
@@ -2945,6 +2978,9 @@
           updateShiftLabel();
           closeShiftPopover();
           renderFrontendTasks(true);
+          if (window.rrCloud) {
+            window.rrCloud.subscribeProgressSlot(getProgressSlotKey(currentDayKey, currentShiftKey));
+          }
         });
         popoverPeriodList.appendChild(btn);
       });
@@ -3106,6 +3142,9 @@
       if (actionType === 'done') completedIds.add(taskId);
       else skippedIds.add(taskId);
       saveProgressForCurrentShift();
+      if (window.rrCloud) {
+        window.rrCloud.setTaskProgress(getProgressSlotKey(currentDayKey, currentShiftKey), taskId, actionType);
+      }
       undoStack.push({ taskId, actionType });
       resetSwipeGuideState();
       renderFrontendTasks(false);
@@ -3142,6 +3181,9 @@
         completedIds.delete(last.taskId);
         skippedIds.delete(last.taskId);
         saveProgressForCurrentShift();
+        if (window.rrCloud) {
+          window.rrCloud.removeTaskProgress(getProgressSlotKey(currentDayKey, currentShiftKey), last.taskId);
+        }
       }
       renderFrontendTasks(false);
     });
@@ -3663,6 +3705,9 @@
               localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(parsed.progress));
             } catch (err) {}
             loadProgressForCurrentShift();
+            if (window.rrCloud) {
+              window.rrCloud.pushProgressStore(parsed.progress);
+            }
           }
           renderAdminScheduleGrid();
           renderPrevHandoverBanner();
@@ -4533,11 +4578,220 @@
     document.getElementById('cancelDistBtn').addEventListener('click', () => distModal.classList.remove('is-open'));
     distModal.addEventListener('click', (e) => { if (e.target === distModal) distModal.classList.remove('is-open'); });
     /* ============================================================
-       啟動初始化
+       啟動初始化與雲端同步橋接介面
        ============================================================ */
+    window.rrApp = {
+      getAppData: () => appData,
+      getSlotKey: () => getProgressSlotKey(currentDayKey, currentShiftKey),
+      toast: (msg) => showTodoToast(msg),
+      applyRemoteState: (rawState) => {
+        const normalized = normalizeAppData(rawState);
+        if (!normalized) return;
+        appData = normalized;
+        saveAppData(true);
+        if (document.body.classList.contains('admin-mode')) {
+          if (layerTagsEl.classList.contains('is-active')) renderAdminTagsView();
+          else if (layer2El.classList.contains('is-active')) renderAdminLayer2();
+          else renderAdminScheduleGrid();
+        } else {
+          renderFrontendTasks(false);
+        }
+      },
+      applyRemoteProgress: (slotKey, rawMap) => {
+        if (slotKey !== getProgressSlotKey(currentDayKey, currentShiftKey)) return;
+        const nextCompleted = new Set();
+        const nextSkipped = new Set();
+        if (rawMap && typeof rawMap === 'object') {
+          Object.entries(rawMap).forEach(([taskId, val]) => {
+            const st = typeof val === 'string' ? val : val?.status;
+            if (st === 'done') nextCompleted.add(taskId);
+            else if (st === 'skip') nextSkipped.add(taskId);
+          });
+        }
+        completedIds = nextCompleted;
+        skippedIds = nextSkipped;
+        saveProgressForCurrentShift();
+        if (!document.body.classList.contains('admin-mode')) {
+          renderFrontendTasks(false);
+        }
+      },
+      applyRemoteHandover: (record) => {
+        if (!record || typeof record !== 'object') {
+          try { localStorage.removeItem(HANDOVER_STORAGE_KEY); } catch (e) {}
+        } else {
+          saveHandoverRecord(record, true);
+        }
+        renderPrevHandoverBanner();
+      }
+    };
     updateShiftLabel();
     window.fisheyeWave = new DockFisheyeWave(viewport, wrapper, swipeGuide);
     renderFrontendTasks(true);
+  </script>
+  <!-- Firebase Realtime Database 官方 CDN SDK（即時同步） -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import { getDatabase, ref, onValue, set, remove } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
+
+    const FIREBASE_DB_URL = 'https://ncnu-rr-tast-instructions-default-rtdb.asia-southeast1.firebasedatabase.app/';
+    const PATH_STATE = 'rr_journal/state';
+    const PATH_PROGRESS = 'rr_journal/progress';
+    const PATH_HANDOVER = 'rr_journal/handover';
+
+    const syncDot = document.querySelector('.sync-dot');
+    let isConnected = false;
+    let hasSeededState = false;
+    let stateReadError = false;
+    let unsubscribeProgress = null;
+    let activeProgressSlotKey = null;
+    let lastErrorToastAt = 0;
+
+    function setSyncIndicator(mode) {
+      if (!syncDot) return;
+      syncDot.classList.remove('is-offline', 'is-error');
+      if (mode === 'offline') syncDot.classList.add('is-offline');
+      else if (mode === 'error') syncDot.classList.add('is-error');
+    }
+
+    function notifyCloudError(actionLabel, err) {
+      setSyncIndicator('error');
+      const nowMs = Date.now();
+      if (nowMs - lastErrorToastAt < 1800) return;
+      lastErrorToastAt = nowMs;
+      const code = String(err?.code || err?.message || '').toUpperCase();
+      let msg = `雲端${actionLabel}失敗，目前僅暫存於本機`;
+      if (code.includes('PERMISSION_DENIED') || code.includes('PERMISSION')) {
+        msg = `雲端${actionLabel}失敗：權限不足（請檢查 Firebase Rules）`;
+      } else if (code.includes('NETWORK') || code.includes('OFFLINE')) {
+        msg = `雲端${actionLabel}失敗：網路連線異常，目前暫存於本機`;
+      }
+      if (window.rrApp && window.rrApp.toast) {
+        window.rrApp.toast(msg);
+      }
+    }
+
+    try {
+      const app = initializeApp({ databaseURL: FIREBASE_DB_URL });
+      const db = getDatabase(app);
+
+      setSyncIndicator('offline');
+
+      onValue(ref(db, '.info/connected'), (snap) => {
+        isConnected = snap.val() === true;
+        if (isConnected) {
+          setSyncIndicator(stateReadError ? 'error' : 'online');
+        } else {
+          setSyncIndicator('offline');
+        }
+      });
+
+      /* 監聽 /rr_journal/state：僅在「確認連線成功且資料為 null 且無讀取錯誤」時才寫入預設資料 */
+      onValue(
+        ref(db, PATH_STATE),
+        (snapshot) => {
+          stateReadError = false;
+          if (isConnected) setSyncIndicator('online');
+          const val = snapshot.val();
+          if (val === null) {
+            if (isConnected && !hasSeededState) {
+              hasSeededState = true;
+              const seedData = window.rrApp.getAppData();
+              set(ref(db, PATH_STATE), seedData).catch((err) => {
+                hasSeededState = false;
+                notifyCloudError('初始化', err);
+              });
+            }
+            return;
+          }
+          window.rrApp.applyRemoteState(val);
+        },
+        (err) => {
+          stateReadError = true;
+          notifyCloudError('讀取排程', err);
+        }
+      );
+
+      /* 監聽 /rr_journal/handover */
+      onValue(
+        ref(db, PATH_HANDOVER),
+        (snapshot) => {
+          window.rrApp.applyRemoteHandover(snapshot.val());
+        },
+        (err) => {
+          notifyCloudError('讀取交班紀錄', err);
+        }
+      );
+
+      function subscribeProgressSlot(slotKey) {
+        if (!slotKey || slotKey === activeProgressSlotKey) return;
+        if (typeof unsubscribeProgress === 'function') {
+          unsubscribeProgress();
+          unsubscribeProgress = null;
+        }
+        activeProgressSlotKey = slotKey;
+        unsubscribeProgress = onValue(
+          ref(db, `${PATH_PROGRESS}/${slotKey}`),
+          (snapshot) => {
+            window.rrApp.applyRemoteProgress(slotKey, snapshot.val());
+          },
+          (err) => {
+            notifyCloudError('讀取進度', err);
+          }
+        );
+      }
+
+      window.rrCloud = {
+        subscribeProgressSlot,
+        pushState: (data) => {
+          set(ref(db, PATH_STATE), data).catch((err) => {
+            notifyCloudError('儲存排程', err);
+          });
+        },
+        pushHandover: (record) => {
+          set(ref(db, PATH_HANDOVER), record).catch((err) => {
+            notifyCloudError('送出交班', err);
+          });
+        },
+        setTaskProgress: (slotKey, taskId, status) => {
+          if (!slotKey || !taskId) return;
+          set(ref(db, `${PATH_PROGRESS}/${slotKey}/${taskId}`), {
+            status,
+            updatedAt: new Date().toISOString()
+          }).catch((err) => {
+            notifyCloudError('同步進度', err);
+          });
+        },
+        removeTaskProgress: (slotKey, taskId) => {
+          if (!slotKey || !taskId) return;
+          remove(ref(db, `${PATH_PROGRESS}/${slotKey}/${taskId}`)).catch((err) => {
+            notifyCloudError('復原進度', err);
+          });
+        },
+        pushProgressStore: (store) => {
+          if (!store || typeof store !== 'object') return;
+          const converted = {};
+          const stamp = new Date().toISOString();
+          Object.entries(store).forEach(([slotKey, entry]) => {
+            if (!entry || typeof entry !== 'object') return;
+            const slotObj = {};
+            if (Array.isArray(entry.completed)) {
+              entry.completed.forEach((id) => { slotObj[id] = { status: 'done', updatedAt: entry.updatedAt || stamp }; });
+            }
+            if (Array.isArray(entry.skipped)) {
+              entry.skipped.forEach((id) => { slotObj[id] = { status: 'skip', updatedAt: entry.updatedAt || stamp }; });
+            }
+            converted[slotKey] = slotObj;
+          });
+          set(ref(db, PATH_PROGRESS), converted).catch((err) => {
+            notifyCloudError('還原進度', err);
+          });
+        }
+      };
+
+      subscribeProgressSlot(window.rrApp.getSlotKey());
+    } catch (err) {
+      notifyCloudError('連線初始化', err);
+    }
   </script>
 </body>
 </html>
