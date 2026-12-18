@@ -686,6 +686,76 @@
       background: var(--bg-card);
       border: 2px dashed var(--ink-brown);
     }
+    /* 前台：上一班交班提醒便條 */
+    .handover-reminder-banner {
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 11px 14px;
+      background: linear-gradient(135deg, #FFFDF5 0%, #FEF3C7 100%);
+      border: 2.3px solid var(--ink-brown);
+      border-left: 7px solid var(--accent-amber);
+      border-radius: 16px;
+      box-shadow: 3px 3px 0px var(--shadow-warm);
+      width: 100%;
+      max-width: 100%;
+    }
+    .handover-reminder-banner.is-visible {
+      display: flex;
+      animation: popIn 0.2s ease-out;
+    }
+    .handover-reminder-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .handover-reminder-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .handover-reminder-title {
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: #9A5B13;
+    }
+    .handover-reminder-meta {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+    .handover-reminder-text {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .handover-reminder-close {
+      flex-shrink: 0;
+      border: 1.8px solid var(--ink-brown);
+      background: #FFFDF9;
+      color: var(--ink-brown);
+      border-radius: 999px;
+      width: 26px;
+      height: 26px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .handover-reminder-close:hover {
+      background: #FDE68A;
+    }
     .viewport-wrapper {
       position: relative;
       width: 100%;
@@ -1189,6 +1259,21 @@
       display: flex;
       align-items: center;
       gap: 14px;
+      flex: 1;
+      min-width: 0;
+    }
+    .admin-backup-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .admin-backup-actions .btn-sketch {
+      white-space: nowrap;
+      justify-content: center;
+      font-size: 0.82rem;
+      padding: 6px 12px;
     }
     .ink-prompt-title {
       font-size: 1.22rem;
@@ -1915,6 +2000,9 @@
       z-index: 400;
       transition: opacity 0.22s ease, transform 0.22s ease;
       white-space: nowrap;
+      max-width: calc(100vw - 24px);
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .todo-toast.is-shown {
       opacity: 1;
@@ -1947,6 +2035,39 @@
         flex: 1;
         font-size: 0.8rem;
         padding: 6px 10px;
+      }
+      .handover-reminder-banner {
+        padding: 10px 12px;
+      }
+      .handover-reminder-title {
+        font-size: 0.84rem;
+      }
+      .handover-reminder-text {
+        font-size: 0.86rem;
+      }
+      .ink-hero-banner {
+        padding: 16px 14px;
+      }
+      .ink-hero-left {
+        width: 100%;
+        align-items: flex-start;
+      }
+      .ink-hero-left > svg {
+        width: 48px;
+        height: 48px;
+        flex-shrink: 0;
+      }
+      .ink-prompt-title {
+        font-size: 1.05rem;
+      }
+      .admin-backup-actions {
+        width: 100%;
+      }
+      .admin-backup-actions .btn-sketch {
+        flex: 1 1 0;
+        min-width: 0;
+        font-size: 0.8rem;
+        padding: 7px 10px;
       }
     }
   </style>
@@ -2113,6 +2234,17 @@
         </div>
         <span class="subtle-hint">點擊卡片看指引 · 左右滑動完成/略過</span>
       </div>
+      <!-- 上一班交班提醒 -->
+      <aside class="handover-reminder-banner" id="prevHandoverBanner" aria-label="上一班交班提醒">
+        <div class="handover-reminder-body">
+          <div class="handover-reminder-head">
+            <span class="handover-reminder-title">📌 上一班交班提醒</span>
+            <span class="handover-reminder-meta" id="prevHandoverMeta"></span>
+          </div>
+          <p class="handover-reminder-text" id="prevHandoverText"></p>
+        </div>
+        <button type="button" class="handover-reminder-close" id="dismissPrevHandoverBtn" title="暫時隱藏此提醒" aria-label="關閉提醒">✕</button>
+      </aside>
       <div class="viewport-wrapper" id="viewportWrapper">
         <div class="task-viewport" id="taskViewport">
           <div class="task-list-inner" id="taskListInner"></div>
@@ -2164,6 +2296,11 @@
               <h2 class="ink-prompt-title">檢視各時段任務 · 週一至週五排程總表</h2>
               <p class="ink-prompt-sub">點擊下方任一時段卡片即可檢視該時段任務；若要依性質分類調整內容，可切換上方「調整任務內容與流程」</p>
             </div>
+          </div>
+          <div class="admin-backup-actions">
+            <button type="button" class="btn-sketch" id="exportBackupBtn" title="匯出排程、臨時指引與交班紀錄 JSON 備份">📤 匯出備份</button>
+            <button type="button" class="btn-sketch" id="importBackupBtn" title="從 JSON 備份檔還原資料">📥 匯入還原</button>
+            <input type="file" id="importBackupInput" accept="application/json,.json" style="display:none;" />
           </div>
         </div>
         <!-- 精簡版 2×5 手帳課表（無上方星期列與左側班別列，直接於卡片內整合時段、五日外框色、上下午底色與晨昏日照徽章） -->
@@ -2331,7 +2468,7 @@
         <button type="button" class="btn-sketch" id="closeHandoverBtn">✕</button>
       </div>
       <div id="handoverSummary" style="font-size:0.9rem;font-weight:900;margin-bottom:10px;background:#FFF8EB;padding:10px 12px;border-radius:14px;border:2px solid #4E3629;"></div>
-      <label style="display:block;font-size:0.86rem;font-weight:900;margin-bottom:6px;">留給下一班的備忘事項：</label>
+      <label for="handoverNoteInput" style="display:block;font-size:0.86rem;font-weight:900;margin-bottom:6px;">留給下一班的備忘事項：</label>
       <textarea id="handoverNoteInput" rows="3" style="width:100%;padding:9px 12px;border-radius:14px;border:2px solid #4E3629;background:#FFFDF9;font-family:inherit;font-size:0.9rem;" placeholder="例如：輔具借用單已放桌上、冷氣總電源已關閉..."></textarea>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
         <button type="button" class="card-btn btn-done" id="confirmHandoverBtn">✓ 送出交班紀錄</button>
@@ -2471,6 +2608,8 @@
       }
     ];
     const STORAGE_KEY = 'rr_journal_state_v6';
+    const PROGRESS_STORAGE_KEY = 'rr_journal_progress_v1';
+    const HANDOVER_STORAGE_KEY = 'rr_journal_handover_v1';
     function buildDefaultData() {
       const schedule = {};
       DAYS.forEach((d) => {
@@ -2628,7 +2767,7 @@
       return tagKeys.map((k) => {
         const info = NATURE_TAGS.find((n) => n.key === k);
         if (!info) return '';
-        return `<span class="mini-hashtag-badge ${info.themeClass}">${info.hashtag}</span>`;
+        return `<span class="mini-hashtag-badge ${info.themeClass}">${escapeHtml(info.hashtag)}</span>`;
       }).join('');
     }
     /* 偵測預設星期與時段 */
@@ -2637,6 +2776,77 @@
     const matchedDay = DAYS.find((d) => d.jsDay === todayJsDay);
     let currentDayKey = matchedDay ? matchedDay.key : 'fri';
     let currentShiftKey = now.getHours() < 13 ? 'am' : 'pm';
+    function getTodayDateString() {
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+    function getProgressSlotKey(dayKey, shiftKey) {
+      return `${getTodayDateString()}_${dayKey}_${shiftKey}`;
+    }
+    function loadProgressStore() {
+      try {
+        const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+      } catch (e) {}
+      return {};
+    }
+    function saveProgressForCurrentShift() {
+      try {
+        const store = loadProgressStore();
+        const key = getProgressSlotKey(currentDayKey, currentShiftKey);
+        store[key] = {
+          completed: Array.from(completedIds),
+          skipped: Array.from(skippedIds),
+          updatedAt: new Date().toISOString()
+        };
+        localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(store));
+      } catch (e) {}
+    }
+    function loadProgressForCurrentShift() {
+      const store = loadProgressStore();
+      const key = getProgressSlotKey(currentDayKey, currentShiftKey);
+      const entry = store[key];
+      completedIds = new Set(Array.isArray(entry?.completed) ? entry.completed : []);
+      skippedIds = new Set(Array.isArray(entry?.skipped) ? entry.skipped : []);
+    }
+    function loadHandoverRecord() {
+      try {
+        const raw = localStorage.getItem(HANDOVER_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+      } catch (e) {}
+      return null;
+    }
+    function saveHandoverRecord(record) {
+      try {
+        localStorage.setItem(HANDOVER_STORAGE_KEY, JSON.stringify(record));
+      } catch (e) {}
+    }
+    let dismissedHandoverTimestamp = null;
+    function renderPrevHandoverBanner() {
+      const banner = document.getElementById('prevHandoverBanner');
+      const metaEl = document.getElementById('prevHandoverMeta');
+      const textEl = document.getElementById('prevHandoverText');
+      if (!banner || !metaEl || !textEl) return;
+      const record = loadHandoverRecord();
+      if (!record || record.timestamp === dismissedHandoverTimestamp) {
+        banner.classList.remove('is-visible');
+        return;
+      }
+      const timeStr = record.displayTime ? `・${record.displayTime}` : '';
+      metaEl.textContent = `${record.dateLabel || ''} ${record.dayLabel || ''}${record.shiftLabel || ''}${timeStr}（完成 ${record.done ?? 0}／剩餘 ${record.left ?? 0}）`;
+      textEl.textContent = record.note && record.note.trim()
+        ? record.note.trim()
+        : '本班已完成交班紀錄（無額外備忘事項）。';
+      banner.classList.add('is-visible');
+    }
     (function renderTodayDateBadge() {
       const month = now.getMonth() + 1;
       const date = now.getDate();
@@ -2647,6 +2857,7 @@
     let skippedIds = new Set();
     let undoStack = [];
     let activeSopTaskId = null;
+    loadProgressForCurrentShift();
     /* ============================================================
        開頭「掀開手帳」3D 轉場動畫控制
        ============================================================ */
@@ -2729,8 +2940,7 @@
           e.stopPropagation();
           currentDayKey = dayKey;
           currentShiftKey = s.key;
-          completedIds.clear();
-          skippedIds.clear();
+          loadProgressForCurrentShift();
           undoStack = [];
           updateShiftLabel();
           closeShiftPopover();
@@ -2770,6 +2980,11 @@
       if (!shiftPopover.contains(e.target) && !shiftPickerBtn.contains(e.target)) {
         closeShiftPopover();
       }
+    });
+    document.getElementById('dismissPrevHandoverBtn').addEventListener('click', () => {
+      const record = loadHandoverRecord();
+      if (record) dismissedHandoverTimestamp = record.timestamp;
+      renderPrevHandoverBanner();
     });
     /* ============================================================
        前台：常態性任務清冊渲染與互動
@@ -2837,7 +3052,7 @@
             card.innerHTML = `
               <div class="task-main">
                 <div class="task-meta-row">
-                  <span class="meta-chip">⏰ ${task.time}</span>
+                  <span class="meta-chip">⏰ ${escapeHtml(task.time)}</span>
                 </div>
                 <div class="task-title-row">
                   <span>📌</span>
@@ -2872,6 +3087,7 @@
       const pct = total === 0 ? 100 : Math.round((doneCount / total) * 100);
       updateHandDrawnProgressBar(pct);
       undoBtn.disabled = undoStack.length === 0;
+      renderPrevHandoverBanner();
       if (window.fisheyeWave) {
         window.fisheyeWave.refreshItems();
       }
@@ -2889,6 +3105,7 @@
     function markFrontendTask(taskId, actionType) {
       if (actionType === 'done') completedIds.add(taskId);
       else skippedIds.add(taskId);
+      saveProgressForCurrentShift();
       undoStack.push({ taskId, actionType });
       resetSwipeGuideState();
       renderFrontendTasks(false);
@@ -2924,95 +3141,94 @@
       } else {
         completedIds.delete(last.taskId);
         skippedIds.delete(last.taskId);
+        saveProgressForCurrentShift();
       }
       renderFrontendTasks(false);
     });
     function resetSwipeGuideState() {
       swipeGuide.classList.remove('swiping-left', 'swiping-right', 'is-ready');
     }
+    /* 單一全域滑動狀態與單次 window 事件綁定，避免重繪卡片導致監聽器洩漏 */
+    const SWIPE_TRIGGER_THRESHOLD = 105;
+    let activeSwipe = null;
+    function handleGlobalSwipeMove(x, y) {
+      if (!activeSwipe) return;
+      const { card, startX, startY } = activeSwipe;
+      const dx = x - startX;
+      const dy = y - startY;
+      if (!activeSwipe.swipeAxis && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+        activeSwipe.swipeAxis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+        if (activeSwipe.swipeAxis === 'x') {
+          card.dataset.swiping = 'true';
+          card.dataset.justDragged = 'true';
+          if (window.fisheyeWave) window.fisheyeWave.pinnedCard = card;
+        }
+      }
+      if (activeSwipe.swipeAxis === 'x') {
+        activeSwipe.currentX = dx;
+        const rotate = Math.max(-3.5, Math.min(3.5, dx * 0.018));
+        card.style.transform = `translate3d(${dx}px, 0, 0) scale(1.03) rotate(${rotate}deg)`;
+        card.style.opacity = Math.max(0.55, 1 - Math.abs(dx) / 380);
+        if (dx > 12) {
+          swipeGuide.classList.add('swiping-right');
+          swipeGuide.classList.remove('swiping-left');
+          swipeGuide.classList.toggle('is-ready', dx >= SWIPE_TRIGGER_THRESHOLD);
+        } else if (dx < -12) {
+          swipeGuide.classList.add('swiping-left');
+          swipeGuide.classList.remove('swiping-right');
+          swipeGuide.classList.toggle('is-ready', dx <= -SWIPE_TRIGGER_THRESHOLD);
+        } else {
+          resetSwipeGuideState();
+        }
+      }
+    }
+    function handleGlobalSwipeEnd() {
+      if (!activeSwipe) return;
+      const { card, taskId, swipeAxis, currentX } = activeSwipe;
+      activeSwipe = null;
+      if (swipeAxis === 'x') {
+        card.dataset.swiping = 'false';
+        if (window.fisheyeWave) window.fisheyeWave.pinnedCard = null;
+        setTimeout(() => { card.dataset.justDragged = 'false'; }, 120);
+        if (currentX >= SWIPE_TRIGGER_THRESHOLD) {
+          markFrontendTask(taskId, 'done');
+          return;
+        } else if (currentX <= -SWIPE_TRIGGER_THRESHOLD) {
+          markFrontendTask(taskId, 'skip');
+          return;
+        }
+      }
+      resetSwipeGuideState();
+    }
+    window.addEventListener('mousemove', (e) => {
+      if (!activeSwipe || activeSwipe.inputType !== 'mouse') return;
+      handleGlobalSwipeMove(e.clientX, e.clientY);
+    });
+    window.addEventListener('mouseup', () => {
+      if (!activeSwipe || activeSwipe.inputType !== 'mouse') return;
+      handleGlobalSwipeEnd();
+    });
     function attachCardSwipe(card, taskId) {
-      let startX = 0;
-      let startY = 0;
-      let currentX = 0;
-      let isPointerDown = false;
-      let swipeAxis = null;
-      const TRIGGER_THRESHOLD = 105;
-      const handleStart = (x, y) => {
-        startX = x;
-        startY = y;
-        currentX = 0;
-        isPointerDown = true;
-        swipeAxis = null;
-      };
-      const handleMove = (x, y) => {
-        if (!isPointerDown) return;
-        const dx = x - startX;
-        const dy = y - startY;
-        if (!swipeAxis && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
-          swipeAxis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-          if (swipeAxis === 'x') {
-            card.dataset.swiping = 'true';
-            card.dataset.justDragged = 'true';
-            if (window.fisheyeWave) window.fisheyeWave.pinnedCard = card;
-          }
-        }
-        if (swipeAxis === 'x') {
-          currentX = dx;
-          const rotate = Math.max(-3.5, Math.min(3.5, dx * 0.018));
-          card.style.transform = `translate3d(${dx}px, 0, 0) scale(1.03) rotate(${rotate}deg)`;
-          card.style.opacity = Math.max(0.55, 1 - Math.abs(dx) / 380);
-          if (dx > 12) {
-            swipeGuide.classList.add('swiping-right');
-            swipeGuide.classList.remove('swiping-left');
-            swipeGuide.classList.toggle('is-ready', dx >= TRIGGER_THRESHOLD);
-          } else if (dx < -12) {
-            swipeGuide.classList.add('swiping-left');
-            swipeGuide.classList.remove('swiping-right');
-            swipeGuide.classList.toggle('is-ready', dx <= -TRIGGER_THRESHOLD);
-          } else {
-            resetSwipeGuideState();
-          }
-        }
-      };
-      const handleEnd = () => {
-        if (!isPointerDown) return;
-        isPointerDown = false;
-        if (swipeAxis === 'x') {
-          card.dataset.swiping = 'false';
-          if (window.fisheyeWave) window.fisheyeWave.pinnedCard = null;
-          setTimeout(() => { card.dataset.justDragged = 'false'; }, 120);
-          if (currentX >= TRIGGER_THRESHOLD) {
-            markFrontendTask(taskId, 'done');
-            return;
-          } else if (currentX <= -TRIGGER_THRESHOLD) {
-            markFrontendTask(taskId, 'skip');
-            return;
-          }
-        }
-        resetSwipeGuideState();
-        swipeAxis = null;
-      };
       card.addEventListener('touchstart', (e) => {
         const t = e.touches[0];
-        handleStart(t.clientX, t.clientY);
+        activeSwipe = { card, taskId, startX: t.clientX, startY: t.clientY, currentX: 0, swipeAxis: null, inputType: 'touch' };
       }, { passive: true });
       card.addEventListener('touchmove', (e) => {
+        if (!activeSwipe || activeSwipe.card !== card || activeSwipe.inputType !== 'touch') return;
         const t = e.touches[0];
-        handleMove(t.clientX, t.clientY);
+        handleGlobalSwipeMove(t.clientX, t.clientY);
       }, { passive: true });
-      card.addEventListener('touchend', handleEnd);
-      card.addEventListener('touchcancel', handleEnd);
+      card.addEventListener('touchend', () => {
+        if (!activeSwipe || activeSwipe.card !== card || activeSwipe.inputType !== 'touch') return;
+        handleGlobalSwipeEnd();
+      });
+      card.addEventListener('touchcancel', () => {
+        if (!activeSwipe || activeSwipe.card !== card || activeSwipe.inputType !== 'touch') return;
+        handleGlobalSwipeEnd();
+      });
       card.addEventListener('mousedown', (e) => {
         if (e.button !== 0 || e.target.closest('button')) return;
-        handleStart(e.clientX, e.clientY);
-      });
-      window.addEventListener('mousemove', (e) => {
-        if (!isPointerDown) return;
-        handleMove(e.clientX, e.clientY);
-      });
-      window.addEventListener('mouseup', () => {
-        if (!isPointerDown) return;
-        handleEnd();
+        activeSwipe = { card, taskId, startX: e.clientX, startY: e.clientY, currentX: 0, swipeAxis: null, inputType: 'mouse' };
       });
     }
     /* Dock 放大鏡式觸控／游標魚眼波浪 */
@@ -3210,8 +3426,8 @@
           <div class="temp-carousel-track" id="tempCarouselTrack">
             ${list.map((t, idx) => `
               <div class="temp-type-card ${idx === selectedTempIndex ? 'is-selected' : ''}" data-idx="${idx}">
-                <div style="font-size:0.76rem;font-weight:900;color:#D97706;margin-bottom:4px;">🏷️ ${t.category || '臨時活動'}（${idx + 1}/${list.length}）</div>
-                <div style="font-size:1rem;font-weight:900;color:#332219;margin-bottom:6px;">${t.title}</div>
+                <div style="font-size:0.76rem;font-weight:900;color:#D97706;margin-bottom:4px;">🏷️ ${escapeHtml(t.category || '臨時活動')}（${idx + 1}/${list.length}）</div>
+                <div style="font-size:1rem;font-weight:900;color:#332219;margin-bottom:6px;">${escapeHtml(t.title)}</div>
                 <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px;">${renderMiniTagBadges(t.tags)}</div>
                 <div style="font-size:0.8rem;font-weight:700;color:#8C7362;">共 ${t.steps.length} 個執行步驟 · 左右滑動切換類型</div>
               </div>
@@ -3222,9 +3438,9 @@
           </div>
         </div>
         <div class="temp-sop-sheet">
-          <div style="font-size:0.88rem;font-weight:900;color:#4E3629;margin-bottom:8px;">📋 「${activeTask.title}」執行 SOP：</div>
+          <div style="font-size:0.88rem;font-weight:900;color:#4E3629;margin-bottom:8px;">📋 「${escapeHtml(activeTask.title)}」執行 SOP：</div>
           <ol style="margin:0;padding-left:20px;line-height:1.78;font-size:0.92rem;font-weight:700;">
-            ${activeTask.steps.map((s) => `<li>${s}</li>`).join('')}
+            ${activeTask.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
           </ol>
         </div>
       `;
@@ -3305,6 +3521,7 @@
     });
     /* 交班按鈕與視窗 */
     const handoverModal = document.getElementById('handoverModal');
+    const handoverNoteInput = document.getElementById('handoverNoteInput');
     document.getElementById('openHandoverBtn').addEventListener('click', () => {
       const dayObj = DAYS.find((d) => d.key === currentDayKey);
       const shiftObj = SHIFTS[currentShiftKey];
@@ -3318,8 +3535,33 @@
     document.getElementById('closeHandoverBtn').addEventListener('click', () => handoverModal.classList.remove('is-open'));
     handoverModal.addEventListener('click', (e) => { if (e.target === handoverModal) handoverModal.classList.remove('is-open'); });
     document.getElementById('confirmHandoverBtn').addEventListener('click', () => {
+      const dayObj = DAYS.find((d) => d.key === currentDayKey);
+      const shiftObj = SHIFTS[currentShiftKey];
+      const all = appData.schedule[currentDayKey][currentShiftKey];
+      const done = all.filter((t) => completedIds.has(t.id)).length;
+      const left = all.length - done - all.filter((t) => skippedIds.has(t.id)).length;
+      const submitNow = new Date();
+      const dateLabel = `${submitNow.getMonth() + 1}/${submitNow.getDate()}`;
+      const displayTime = `${String(submitNow.getHours()).padStart(2, '0')}:${String(submitNow.getMinutes()).padStart(2, '0')}`;
+      const record = {
+        date: getTodayDateString(),
+        dateLabel,
+        displayTime,
+        dayKey: currentDayKey,
+        dayLabel: dayObj.label,
+        shiftKey: currentShiftKey,
+        shiftLabel: shiftObj.label,
+        done,
+        left,
+        note: handoverNoteInput.value.trim(),
+        timestamp: submitNow.toISOString()
+      };
+      saveHandoverRecord(record);
+      dismissedHandoverTimestamp = null;
+      handoverNoteInput.value = '';
       handoverModal.classList.remove('is-open');
-      alert('已記錄本時段交班資訊！');
+      renderPrevHandoverBanner();
+      showTodoToast('已儲存本時段交班紀錄！');
     });
     /* ============================================================
        前後台模式切換（右上按鈕 或 連點 3 下左上徽章）
@@ -3352,6 +3594,84 @@
         if (document.body.classList.contains('admin-mode')) exitAdminMode();
         else enterAdminMode();
       }
+    });
+    /* ============================================================
+       後台資料備份：匯出 / 匯入 JSON
+       ============================================================ */
+    document.getElementById('exportBackupBtn').addEventListener('click', () => {
+      const payload = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        appData,
+        handover: loadHandoverRecord(),
+        progress: loadProgressStore()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rr-journal-backup-${getTodayDateString()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showTodoToast('已匯出 JSON 備份檔');
+    });
+    const importBackupInput = document.getElementById('importBackupInput');
+    document.getElementById('importBackupBtn').addEventListener('click', () => {
+      importBackupInput.value = '';
+      importBackupInput.click();
+    });
+    importBackupInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          const nextData = parsed && parsed.appData ? parsed.appData : parsed;
+          if (!nextData || !nextData.schedule || !Array.isArray(nextData.tempTasks)) {
+            showTodoToast('匯入失敗：檔案格式不正確');
+            return;
+          }
+          const validDays = DAYS.every((d) => nextData.schedule[d.key] && Array.isArray(nextData.schedule[d.key].am) && Array.isArray(nextData.schedule[d.key].pm));
+          if (!validDays) {
+            showTodoToast('匯入失敗：缺少週一至週五排程資料');
+            return;
+          }
+          if (!confirm('確定要以此備份檔覆蓋目前的任務排程與指引資料嗎？')) return;
+          appData = nextData;
+          DAYS.forEach((d) => {
+            Object.keys(SHIFTS).forEach((s) => {
+              appData.schedule[d.key][s].forEach((t) => {
+                if (!Array.isArray(t.tags)) t.tags = ['notice'];
+                if (!Array.isArray(t.steps)) t.steps = ['確認任務執行項目'];
+              });
+            });
+          });
+          appData.tempTasks.forEach((t) => {
+            if (!Array.isArray(t.tags)) t.tags = ['event'];
+            if (!Array.isArray(t.steps)) t.steps = ['依照 SOP 流程確認完成'];
+          });
+          saveAppData();
+          if (parsed.handover && typeof parsed.handover === 'object') {
+            saveHandoverRecord(parsed.handover);
+            dismissedHandoverTimestamp = null;
+          }
+          if (parsed.progress && typeof parsed.progress === 'object') {
+            try {
+              localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(parsed.progress));
+            } catch (err) {}
+            loadProgressForCurrentShift();
+          }
+          renderAdminScheduleGrid();
+          renderPrevHandoverBanner();
+          showTodoToast('已成功匯入並還原備份資料！');
+        } catch (err) {
+          showTodoToast('匯入失敗：無法解析 JSON 檔案');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
     });
     /* ============================================================
        後台雙主分頁切換控制：
@@ -3406,7 +3726,7 @@
           chip.className = `sketch-tag-chip ${tag.themeClass} ${isChecked ? 'is-checked' : ''}`;
           chip.innerHTML = `
             <span style="display:inline-flex;width:18px;height:18px;align-items:center;">${tag.svgIcon}</span>
-            <span>${tag.hashtag}</span>
+            <span>${escapeHtml(tag.hashtag)}</span>
             <span>${isChecked ? '✓' : '＋'}</span>
           `;
           chip.addEventListener('click', () => {
@@ -3472,8 +3792,8 @@
             ${tag.svgIcon}
             <span class="hashtag-count-pill">${matched.length} 項任務</span>
           </div>
-          <div class="hashtag-title-text">${tag.hashtag}</div>
-          <div class="hashtag-desc-text">${tag.desc}</div>
+          <div class="hashtag-title-text">${escapeHtml(tag.hashtag)}</div>
+          <div class="hashtag-desc-text">${escapeHtml(tag.desc)}</div>
         `;
         card.addEventListener('click', () => {
           activeNatureTagKey = tag.key;
@@ -3486,7 +3806,7 @@
       const currentTag = NATURE_TAGS.find((t) => t.key === activeNatureTagKey) || NATURE_TAGS[0];
       document.getElementById('selectedTagHeaderStamp').innerHTML = `
         <span style="display:inline-flex;align-items:center;">${currentTag.svgIcon}</span>
-        <span>${currentTag.hashtag}（已展開附有此標籤的任務）</span>
+        <span>${escapeHtml(currentTag.hashtag)}（已展開附有此標籤的任務）</span>
       `;
       const listContainer = document.getElementById('tagMatchedTasksList');
       listContainer.innerHTML = '';
@@ -3494,7 +3814,7 @@
       if (matchedItems.length === 0) {
         listContainer.innerHTML = `
           <div style="text-align:center;padding:28px 16px;color:#4A7896;font-weight:800;border:2px dashed #BDD7E6;border-radius:16px;background:#F8FBFE;">
-            目前尚未有附帶「${currentTag.hashtag}」的任務，可點擊右上角按鈕新增，或在其他任務編輯中勾選此標籤！
+            目前尚未有附帶「${escapeHtml(currentTag.hashtag)}」的任務，可點擊右上角按鈕新增，或在其他任務編輯中勾選此標籤！
           </div>
         `;
         return;
@@ -3512,11 +3832,11 @@
             <div style="display:flex;flex-direction:column;gap:6px;min-width:0;flex:1;">
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <span class="admin-time-badge">${entry.kind === 'temp' ? '⚡ 臨時活動任務' : '📅 常態性任務'}</span>
-                <span style="font-size:0.98rem;font-weight:900;color:#1E3A5F;">${task.title}</span>
+                <span style="font-size:0.98rem;font-weight:900;color:#1E3A5F;">${escapeHtml(task.title)}</span>
               </div>
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 ${renderMiniTagBadges(task.tags)}
-                <span style="font-size:0.78rem;font-weight:700;color:#4A7896;">｜ ${slotSummary}（${task.steps.length} 步驟 SOP）</span>
+                <span style="font-size:0.78rem;font-weight:700;color:#4A7896;">｜ ${escapeHtml(slotSummary)}（${task.steps.length} 步驟 SOP）</span>
               </div>
             </div>
             <span style="font-size:0.82rem;font-weight:900;color:#4A7896;white-space:nowrap;">${isEditing ? '▲ 收合' : '✎ 調整內容與流程'}</span>
@@ -3543,7 +3863,7 @@
       hostEl.innerHTML = `
         <div class="ink-field-group">
           <label class="ink-label">📌 任務名稱</label>
-          <input type="text" class="ink-input" data-field="title" value="${draftTitle.replace(/"/g, '&quot;')}" />
+          <input type="text" class="ink-input" data-field="title" value="${escapeHtml(draftTitle)}" />
         </div>
         <div class="ink-field-group">
           <label class="ink-label">#️⃣ 任務方向與性質標籤（可複選，勾選後自動歸入對應分類）</label>
@@ -3588,7 +3908,7 @@
           row.className = 'sop-step-row';
           row.innerHTML = `
             <span class="sop-step-num">${idx + 1}</span>
-            <input type="text" class="ink-input" value="${st.replace(/"/g, '&quot;')}" placeholder="輸入第 ${idx + 1} 步驟內容" />
+            <input type="text" class="ink-input" value="${escapeHtml(st)}" placeholder="輸入第 ${idx + 1} 步驟內容" />
             <button type="button" class="mini-icon-btn" data-move="-1">↑</button>
             <button type="button" class="mini-icon-btn" data-move="1">↓</button>
             <button type="button" class="mini-icon-btn" data-remove>✕</button>
@@ -3666,7 +3986,7 @@
         <div class="ink-card" style="background:#F8FBFE;margin-bottom:16px;">
           <div class="ink-washi-tape"></div>
           <div style="font-size:0.94rem;font-weight:900;color:#1E3A5F;margin-bottom:10px;">
-            ✨ 新增任務（預設套用 ${currentTag.hashtag}）
+            ✨ 新增任務（預設套用 ${escapeHtml(currentTag.hashtag)}）
           </div>
           <div class="ink-field-group">
             <label class="ink-label">📌 任務名稱</label>
@@ -3762,13 +4082,13 @@
             <div class="shift-cell-top">
               <div class="shift-cell-title-group">
                 ${SHIFT_WEATHER_BADGES[shift.key]}
-                <span class="shift-slot-label">${day.label}${shift.shortLabel} ✎</span>
+                <span class="shift-slot-label">${escapeHtml(day.label)}${escapeHtml(shift.shortLabel)} ✎</span>
               </div>
               <span class="shift-count-pill">${list.length} 項</span>
             </div>
-            <div class="shift-preview-list">${preview}</div>
+            <div class="shift-preview-list">${escapeHtml(preview)}</div>
             <div class="shift-cell-footer">
-              <span>⏰ ${shift.rangeText}</span>
+              <span>⏰ ${escapeHtml(shift.rangeText)}</span>
               <span>檢視 ▸</span>
             </div>
           `;
@@ -3938,21 +4258,21 @@
         item.innerHTML = `
           <div class="admin-task-summary">
             <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;flex-wrap:wrap;">
-              <span class="admin-time-badge">⏰ ${task.time}</span>
-              <span style="font-size:0.78rem;font-weight:900;padding:2px 9px;border-radius:999px;background:#F0F6FA;color:#4A7896;border:1.5px solid #BDD7E6;">${statusLabel}</span>
-              <span style="font-size:0.98rem;font-weight:900;color:#1E3A5F;">${task.title}</span>
+              <span class="admin-time-badge">⏰ ${escapeHtml(task.time)}</span>
+              <span style="font-size:0.78rem;font-weight:900;padding:2px 9px;border-radius:999px;background:#F0F6FA;color:#4A7896;border:1.5px solid #BDD7E6;">${escapeHtml(statusLabel)}</span>
+              <span style="font-size:0.98rem;font-weight:900;color:#1E3A5F;">${escapeHtml(task.title)}</span>
               ${renderMiniTagBadges(task.tags)}
             </div>
             <span style="font-size:0.82rem;font-weight:900;color:#4A7896;">${isEditing ? '▲ 收合' : '✎ 點擊編輯'}</span>
           </div>
-          <div class="admin-task-editor" id="editor_${task.id}"></div>
+          <div class="admin-task-editor" id="editor_${escapeHtml(task.id)}"></div>
         `;
         item.querySelector('.admin-task-summary').addEventListener('click', () => {
           expandedTaskId = isEditing ? null : task.id;
           renderAdminLayer2();
         });
         if (isEditing) {
-          buildRoutineEditorUI(item.querySelector(`#editor_${task.id}`), task, shiftObj, false);
+          buildRoutineEditorUI(item.querySelector('.admin-task-editor'), task, shiftObj, false);
         }
         container.appendChild(item);
       });
@@ -3969,7 +4289,7 @@
         </svg>
         <div class="ink-field-group">
           <label class="ink-label">📌 任務名稱</label>
-          <input type="text" class="ink-input" data-field="title" value="${draftTitle.replace(/"/g, '&quot;')}" placeholder="請輸入常態性任務名稱" />
+          <input type="text" class="ink-input" data-field="title" value="${escapeHtml(draftTitle)}" placeholder="請輸入常態性任務名稱" />
         </div>
         <div class="ink-field-group">
           <label class="ink-label">#️⃣ 選擇任務方向與性質標籤（Hashtag）</label>
@@ -4022,7 +4342,7 @@
           row.className = 'sop-step-row';
           row.innerHTML = `
             <span class="sop-step-num">${idx + 1}</span>
-            <input type="text" class="ink-input" value="${stepText.replace(/"/g, '&quot;')}" placeholder="輸入第 ${idx + 1} 步驟內容" />
+            <input type="text" class="ink-input" value="${escapeHtml(stepText)}" placeholder="輸入第 ${idx + 1} 步驟內容" />
             <button type="button" class="mini-icon-btn" data-move="-1" title="上移">↑</button>
             <button type="button" class="mini-icon-btn" data-move="1" title="下移">↓</button>
             <button type="button" class="mini-icon-btn" data-remove title="刪除步驟">✕</button>
@@ -4115,12 +4435,16 @@
           openTaskDistributionModal(taskData, editingShiftKey);
         });
         hostEl.querySelector('[data-del-btn]').addEventListener('click', () => {
+          const dayObj = DAYS.find((d) => d.key === editingDayKey);
+          const confirmed = confirm(`確定要刪除「${dayObj ? dayObj.label : ''}${shiftObj.label}」的任務「${taskData.title}」嗎？`);
+          if (!confirmed) return;
           const arr = appData.schedule[editingDayKey][editingShiftKey];
           const idx = arr.findIndex((t) => t.id === taskData.id);
           if (idx !== -1) arr.splice(idx, 1);
           saveAppData();
           expandedTaskId = null;
           renderAdminLayer2();
+          showTodoToast(`已刪除任務：「${taskData.title}」`);
         });
       }
     }
